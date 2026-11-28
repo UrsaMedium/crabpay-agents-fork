@@ -36,11 +36,14 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
               children: [
                 Container(
                   height: layout.topPadding * 2 + layout.padding / 2,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: .topCenter,
                       end: .bottomCenter,
-                      colors: [Colors.black, Colors.transparent],
+                      colors: [
+                        context.appColorScheme.surfaceContainerLowest,
+                        context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0),
+                      ],
                     ),
                   ),
                 ),
@@ -78,6 +81,7 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                       ),
                                     ),
                                     child: IconButton(
+                                      iconSize: layout.appBarIconSize,
                                       onPressed: onBackButtonPressed,
                                       icon: Icon(Icons.arrow_back_rounded),
                                     ),
@@ -180,7 +184,7 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                       enabled: highGraphics,
                                       filter: .blur(sigmaX: 12, sigmaY: 12),
                                       child: Container(
-                                        alignment: .centerEnd,
+                                        alignment: .center,
                                         height: layout.tapTargetSize,
                                         width: layout.tapTargetSize,
                                         decoration: BoxDecoration(

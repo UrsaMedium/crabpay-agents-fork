@@ -110,7 +110,7 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
             child: Container(
               height: layout.gradientBarHeight,
               decoration: BoxDecoration(
-                borderRadius: .circular(layout.gradientBarRadius),
+                borderRadius: .circular(layout.sheetTopRadius),
                 border: .all(color: Colors.white, width: layout.gradientBorderWidth),
               ),
             ),
