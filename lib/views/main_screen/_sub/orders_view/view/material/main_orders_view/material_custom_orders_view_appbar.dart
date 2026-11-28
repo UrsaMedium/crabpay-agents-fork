@@ -25,11 +25,14 @@ class MaterialCustomOrdersViewAppbar extends StatelessWidget implements Preferre
       children: [
         Container(
           height: layout.appBarScrimHeight,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: .topCenter,
               end: .bottomCenter,
-              colors: [Colors.black, Colors.transparent],
+              colors: [
+                context.appColorScheme.surfaceContainerLowest,
+                context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0),
+              ],
             ),
           ),
         ),
@@ -69,8 +72,9 @@ class MaterialCustomOrdersViewAppbar extends StatelessWidget implements Preferre
                                   ),
                                 ),
                                 child: IconButton(
+                                  iconSize: layout.appBarIconSize,
                                   onPressed: onBackButtonPressed,
-                                  icon: Icon(Icons.arrow_back_rounded, size: layout.appBarIconSize),
+                                  icon: Icon(Icons.arrow_back_rounded),
                                 ),
                               ),
                             ),
@@ -183,7 +187,7 @@ class MaterialCustomOrdersViewAppbar extends StatelessWidget implements Preferre
                               enabled: highGraphics,
                               filter: .blur(sigmaX: 12, sigmaY: 12),
                               child: Container(
-                                alignment: .centerEnd,
+                                alignment: .center,
                                 height: layout.appBarButtonSize,
                                 width: layout.appBarButtonSize,
                                 decoration: BoxDecoration(
@@ -192,11 +196,9 @@ class MaterialCustomOrdersViewAppbar extends StatelessWidget implements Preferre
                                   ),
                                 ),
                                 child: IconButton(
+                                  iconSize: layout.appBarIconSize,
                                   onPressed: changeSearchState,
-                                  icon: Icon(
-                                    isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
-                                    size: layout.appBarIconSize,
-                                  ),
+                                  icon: Icon(isSearchOpen ? Icons.close_rounded : Icons.search_rounded),
                                 ),
                               ),
                             ),
