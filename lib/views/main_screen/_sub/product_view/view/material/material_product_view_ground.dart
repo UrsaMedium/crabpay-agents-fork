@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialProductView extends StatelessWidget {
   final String tag;
+  final ProductViewLayout layout;
   final VoidCallback onBackButtonPressed;
   final VoidCallback onAdminProductPanelPressed;
   final VoidCallback onFavoritePressed;
@@ -27,6 +28,7 @@ class MaterialProductView extends StatelessWidget {
   const MaterialProductView({
     super.key,
     required this.tag,
+    required this.layout,
     required this.onBackButtonPressed,
     required this.onAdminProductPanelPressed,
     required this.onFavoritePressed,
@@ -44,132 +46,139 @@ class MaterialProductView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: context.appColorScheme.surfaceContainerLow,
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      appBar: MaterialProductViewAppbar(
-        onBackButtonPressed: onBackButtonPressed,
-        onAdminProductPanelPressed: onAdminProductPanelPressed,
-        onFavoritePressed: onFavoritePressed,
-      ),
-      body: GestureDetector(
-        onVerticalDragEnd: (details) => onVerticalSwipe(details),
-        child: Builder(
-          builder: (context) {
-            final descPosition = context.select<ProductViewCubit, double?>(
-              (cubit) => cubit.state.descPosition,
-            );
-            final buyPosition = context.select<ProductViewCubit, double?>(
-              (cubit) => cubit.state.buyPosition,
-            );
-            final isPageReady = context.select<ProductViewCubit, bool>(
-              (cubit) => cubit.state.isPageReady,
-            );
+    return Center(
+      child: SizedBox(
+        width: layout.pageWidth,
+        child: Scaffold(
+          resizeToAvoidBottomInset: true,
+          backgroundColor: context.appColorScheme.surfaceContainerLow,
+          extendBody: true,
+          extendBodyBehindAppBar: true,
+          appBar: MaterialProductViewAppbar(
+            height: layout.appBarHeight + layout.padding,
+            layout: layout,
+            onBackButtonPressed: onBackButtonPressed,
+            onAdminProductPanelPressed: onAdminProductPanelPressed,
+            onFavoritePressed: onFavoritePressed,
+          ),
+          body: GestureDetector(
+            onVerticalDragEnd: (details) => onVerticalSwipe(details),
+            child: Builder(
+              builder: (context) {
+                final descPosition = context.select<ProductViewCubit, double?>(
+                  (cubit) => cubit.state.descPosition,
+                );
+                final buyPosition = context.select<ProductViewCubit, double?>(
+                  (cubit) => cubit.state.buyPosition,
+                );
+                final isPageReady = context.select<ProductViewCubit, bool>(
+                  (cubit) => cubit.state.isPageReady,
+                );
 
-            return Stack(
-              children: [
-                Column(
-                  mainAxisAlignment: .spaceBetween,
+                return Stack(
                   children: [
-                    HeroFlightObserverWithFallBack(
-                      onHeroLanded: onPageTransitionEnd,
-                      onHeroFlightStarted: () {},
-                      builder: (context, onFlightStarted, onFlightEnded) {
-                        return Hero(
-                          tag: tag,
-                          createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                          flightShuttleBuilder:
-                              (
-                                flightContext,
-                                animation,
-                                flightDirection,
-                                fromHeroContext,
-                                toHeroContext,
-                              ) {
-                                return HeroFlightObserver(
-                                  onFlightStarted: onFlightStarted,
-                                  onFlightEnded: onFlightEnded,
-                                  child: toHeroContext.widget,
-                                );
-                              },
-                          child: ClipRRect(
-                            borderRadius: .zero,
-                            clipBehavior: .antiAlias,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeInOutCubic,
-                              width: MediaQuery.widthOf(context),
-                              height: isPageReady ? descPosition! + 24 : MediaQuery.widthOf(context),
-                              child: CachedNetworkImage(
-                                imageUrl:
-                                    'https://deviantakuma.com/crabpay/images/products/${context.read<ProductViewCubit>().state.product!.image}.png',
-                                fit: BoxFit.cover,
-                                errorWidget: (context, error, stackTrace) => Container(
-                                  color: context.appColorScheme.onInverseSurface,
-                                  alignment: Alignment.center,
-                                  child: Text(context.l10n.emptyKey),
-                                ),
-                                placeholder: (context, url) => MaterialShimeringPlaceHolder(
-                                  width: MediaQuery.widthOf(context),
-                                  height: isPageReady ? descPosition! + 24 : MediaQuery.widthOf(context),
-                                  cornerRadius: 0,
-                                  color: context.appColorScheme.surfaceContainerHigh,
+                    Column(
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                        HeroFlightObserverWithFallBack(
+                          onHeroLanded: onPageTransitionEnd,
+                          onHeroFlightStarted: () {},
+                          builder: (context, onFlightStarted, onFlightEnded) {
+                            return Hero(
+                              tag: tag,
+                              createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                              flightShuttleBuilder:
+                                  (
+                                    flightContext,
+                                    animation,
+                                    flightDirection,
+                                    fromHeroContext,
+                                    toHeroContext,
+                                  ) {
+                                    return HeroFlightObserver(
+                                      onFlightStarted: onFlightStarted,
+                                      onFlightEnded: onFlightEnded,
+                                      child: toHeroContext.widget,
+                                    );
+                                  },
+                              child: ClipRRect(
+                                borderRadius: .zero,
+                                clipBehavior: .antiAlias,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeInOutCubic,
+                                  width: layout.pageWidth,
+                                  height: isPageReady ? descPosition! + layout.heroBottomInset : layout.pageWidth,
+                                  child: CachedNetworkImage(
+                                    imageUrl:
+                                        'https://deviantakuma.com/crabpay/images/products/${context.read<ProductViewCubit>().state.product!.image}.png',
+                                    fit: BoxFit.cover,
+                                    errorWidget: (context, error, stackTrace) => Container(
+                                      color: context.appColorScheme.onInverseSurface,
+                                      alignment: Alignment.center,
+                                      child: Text(context.l10n.emptyKey),
+                                    ),
+                                    placeholder: (context, url) => MaterialShimeringPlaceHolder(
+                                      width: layout.pageWidth,
+                                      height: isPageReady ? descPosition! + layout.heroBottomInset : layout.pageWidth,
+                                      cornerRadius: 0,
+                                      color: context.appColorScheme.surfaceContainerHigh,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            );
+                          },
+                        ),
+                        Expanded(
+                          child: Container(
+                            color: context.appColorScheme.surfaceContainerLow,
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: Container(
-                        color: context.appColorScheme.surfaceContainerLow,
+
+                    AnimatedPositioned(
+                      top: (isPageReady ? descPosition : buyPosition)! - keyboardHeight < layout.topPadding
+                          ? layout.topPadding
+                          : (isPageReady ? descPosition : buyPosition)! - keyboardHeight,
+                      left: 0,
+                      right: 0,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOutCubic,
+                      child: MaterialProductDescriptionLayer(
+                        layout: layout,
+                        isPageReady: isPageReady,
+                        onScrollAction: (p0) => onScrollAction(p0),
+                      ),
+                    ),
+
+                    AnimatedPositioned(
+                      top: (isPageReady ? buyPosition : MediaQuery.heightOf(context))! - keyboardHeight < layout.topPadding
+                          ? layout.topPadding + layout.appBarHeight + layout.padding
+                          : (isPageReady ? buyPosition : MediaQuery.heightOf(context))! - keyboardHeight,
+                      left: 0,
+                      right: 0,
+                      height: context.read<ProductViewCubit>().state.buyLayerHeight,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOutCubic,
+                      child: MaterialProductBuyLayer(
+                        layout: layout,
+                        isPageReady: isPageReady,
+                        onScrollAction: (p0) => onScrollAction(p0),
+                        onResetImageFieldPressed: onResetImageFieldPressed,
+                        onAddFieldPressed: onAddFieldPressed,
+                        onDeleteLastAddedItem: onDeleteLastAddedItem,
+                        onCartIconPressed: onCartIconPressed,
+                        onAddCartItemPressed: onAddCartItemPressed,
+                        onUserInput: (p0, p1) => onUserInput(p0, p1),
                       ),
                     ),
                   ],
-                ),
-
-                AnimatedPositioned(
-                  top: (isPageReady ? descPosition : buyPosition)! - keyboardHeight < MediaQuery.paddingOf(context).top
-                      ? MediaQuery.paddingOf(context).top
-                      : (isPageReady ? descPosition : buyPosition)! - keyboardHeight,
-                  left: 0,
-                  right: 0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOutCubic,
-                  child: MaterialProductDescriptionLayer(
-                    isPageReady: isPageReady,
-                    onScrollAction: (p0) => onScrollAction(p0),
-                  ),
-                ),
-
-                AnimatedPositioned(
-                  top:
-                      (isPageReady ? buyPosition : MediaQuery.heightOf(context))! - keyboardHeight <
-                          MediaQuery.paddingOf(context).top
-                      ? MediaQuery.paddingOf(context).top + 54
-                      : (isPageReady ? buyPosition : MediaQuery.heightOf(context))! - keyboardHeight,
-                  left: 0,
-                  right: 0,
-                  height: context.read<ProductViewCubit>().state.buyLayerHeight,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOutCubic,
-                  child: MaterialProductBuyLayer(
-                    isPageReady: isPageReady,
-                    onScrollAction: (p0) => onScrollAction(p0),
-                    onResetImageFieldPressed: onResetImageFieldPressed,
-                    onAddFieldPressed: onAddFieldPressed,
-                    onDeleteLastAddedItem: onDeleteLastAddedItem,
-                    onCartIconPressed: onCartIconPressed,
-                    onAddCartItemPressed: onAddCartItemPressed,
-                    onUserInput: (p0, p1) => onUserInput(p0, p1),
-                  ),
-                ),
-              ],
-            );
-          },
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

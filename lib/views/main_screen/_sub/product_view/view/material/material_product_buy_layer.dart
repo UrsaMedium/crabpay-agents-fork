@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class MaterialProductBuyLayer extends StatelessWidget {
+  final ProductViewLayout layout;
   final VoidCallback onResetImageFieldPressed;
   final VoidCallback onAddFieldPressed;
   final VoidCallback onDeleteLastAddedItem;
@@ -20,6 +21,7 @@ class MaterialProductBuyLayer extends StatelessWidget {
   final Function(ScrollNotification) onScrollAction;
   const MaterialProductBuyLayer({
     super.key,
+    required this.layout,
     required this.onResetImageFieldPressed,
     required this.onAddFieldPressed,
     required this.onDeleteLastAddedItem,
@@ -36,7 +38,7 @@ class MaterialProductBuyLayer extends StatelessWidget {
       key: context.read<ProductViewCubit>().state.buyLayerKey,
       decoration: BoxDecoration(
         color: context.appColorScheme.surfaceContainer,
-        borderRadius: BorderRadius.vertical(top: .circular(24)),
+        borderRadius: BorderRadius.vertical(top: .circular(layout.sheetTopRadius)),
       ),
       clipBehavior: .antiAlias,
 
@@ -56,20 +58,13 @@ class MaterialProductBuyLayer extends StatelessWidget {
                     );
                     return !createBuyLayer
                         ? Padding(
-                            padding: const EdgeInsets.only(
-                              left: 32.0,
-                              top: 16,
-                              bottom: 8,
-                              right: 80,
-                            ),
-                            child: SizedBox(
-                              child: Text(
-                                context.l10n.readDescription,
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: .w700,
-                                  color: context.appColorScheme.tertiary,
-                                ),
+                            padding: layout.fieldsPadding,
+                            child: Text(
+                              context.l10n.readDescription,
+                              style: TextStyle(
+                                fontSize: layout.sectionHeaderFontSize,
+                                fontWeight: .w700,
+                                color: context.appColorScheme.tertiary,
                               ),
                             ),
                           )
@@ -81,6 +76,7 @@ class MaterialProductBuyLayer extends StatelessWidget {
                                   maxHeight: MediaQuery.heightOf(context) * .7,
                                 ),
                                 child: MaterialBuyLayerFields(
+                                  layout: layout,
                                   layer: layer,
                                   onScrollAction: (p0) => onScrollAction(p0),
                                   onUserInput: (p0, p1) => onUserInput(p0, p1),
@@ -89,17 +85,19 @@ class MaterialProductBuyLayer extends StatelessWidget {
                               if (layer == ProductViewLayers.buyLayer)
                                 Positioned(
                                   top: 0,
-                                  bottom: 4,
-                                  left: 8,
-                                  right: 8,
+                                  bottom: layout.padding / 2,
+                                  left: layout.padding,
+                                  right: layout.padding,
                                   child: Column(
                                     mainAxisAlignment: .spaceBetween,
                                     children: [
                                       MaterialBuyLayerCostDisplay(
+                                        layout: layout,
                                         onAddFieldPressed: onAddFieldPressed,
                                         onResetImageFieldPressed: onResetImageFieldPressed,
                                       ),
                                       MaterialBuyLayerButtonRow(
+                                        layout: layout,
                                         onAddCartItemPressed: onAddCartItemPressed,
                                         onCartIconPressed: onCartIconPressed,
                                         onDeleteLastAddedItem: onDeleteLastAddedItem,
@@ -123,10 +121,10 @@ class MaterialProductBuyLayer extends StatelessWidget {
                     ],
                   ).createShader(bounds),
                   child: Container(
-                    height: 46,
+                    height: layout.gradientBarHeight,
                     decoration: BoxDecoration(
-                      borderRadius: .circular(22),
-                      border: .all(color: Colors.white, width: 2),
+                      borderRadius: .circular(layout.gradientBarRadius),
+                      border: .all(color: Colors.white, width: layout.gradientBorderWidth),
                     ),
                   ),
                 ),
@@ -139,11 +137,13 @@ class MaterialProductBuyLayer extends StatelessWidget {
 }
 
 class MaterialBuyLayerFields extends StatelessWidget {
+  final ProductViewLayout layout;
   final Function(String, String) onUserInput;
   final Function(ScrollNotification) onScrollAction;
   final ProductViewLayers layer;
   const MaterialBuyLayerFields({
     super.key,
+    required this.layout,
     required this.onUserInput,
     required this.onScrollAction,
     required this.layer,
@@ -173,20 +173,13 @@ class MaterialBuyLayerFields extends StatelessWidget {
     List<Widget> result = [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.only(
-            left: 32.0,
-            top: 16,
-            bottom: 8,
-            right: 80,
-          ),
-          child: SizedBox(
-            child: Text(
-              layer != ProductViewLayers.buyLayer ? context.l10n.readDescription : context.l10n.fillAllTheFields,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: .w700,
-                color: context.appColorScheme.tertiary,
-              ),
+          padding: layout.fieldsPadding,
+          child: Text(
+            layer != ProductViewLayers.buyLayer ? context.l10n.readDescription : context.l10n.fillAllTheFields,
+            style: TextStyle(
+              fontSize: layout.sectionHeaderFontSize,
+              fontWeight: .w700,
+              color: context.appColorScheme.tertiary,
             ),
           ),
         ),
@@ -265,28 +258,30 @@ class MaterialBuyLayerFields extends StatelessWidget {
       result.add(
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.all(layout.padding),
             child: MaterialShimeringPlaceHolder(
               width: double.maxFinite,
-              height: 64,
-              cornerRadius: 16,
+              height: layout.shimmerHeight,
+              cornerRadius: layout.shimmerRadius,
               color: context.appColorScheme.surfaceContainerHigh,
             ),
           ),
         ),
       );
     }
-    result.add(SliverToBoxAdapter(child: SizedBox(height: 66)));
+    result.add(SliverToBoxAdapter(child: SizedBox(height: layout.fieldsBottomSpacer)));
     return result;
   }
 }
 
 class MaterialBuyLayerButtonRow extends StatelessWidget {
+  final ProductViewLayout layout;
   final VoidCallback onDeleteLastAddedItem;
   final VoidCallback onCartIconPressed;
   final VoidCallback onAddCartItemPressed;
   const MaterialBuyLayerButtonRow({
     super.key,
+    required this.layout,
     required this.onDeleteLastAddedItem,
     required this.onCartIconPressed,
     required this.onAddCartItemPressed,
@@ -295,9 +290,9 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: layout.buttonRowPadding,
       child: SizedBox(
-        height: 50,
+        height: layout.buttonRowHeight,
         width: double.maxFinite,
         child: Builder(
           builder: (context) {
@@ -314,21 +309,21 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
               children: [
                 if (itemsCount > 0)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: EdgeInsets.only(right: layout.padding),
                     child: ClipRRect(
-                      borderRadius: .circular(30),
+                      borderRadius: .circular(layout.pillRadius),
                       child: BackdropFilter(
                         enabled: highGraphics,
                         filter: .blur(sigmaX: 12, sigmaY: 12),
                         child: Container(
-                          height: 45,
+                          height: layout.tapTargetSize,
                           alignment: .center,
-                          padding: .only(left: 16, right: 16),
+                          padding: .only(left: layout.screenEdgePadding, right: layout.screenEdgePadding),
                           decoration: BoxDecoration(
                             color: context.appColorScheme.primary.withValues(
                               alpha: highGraphics ? .5 : .95,
                             ),
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(layout.pillRadius),
                             border: BoxBorder.all(
                               color: context.appColorScheme.outline,
                             ),
@@ -344,7 +339,7 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
                                         color: context.appColorScheme.onPrimary,
                                       ),
                                     ),
-                              VerticalDivider(width: 4),
+                              VerticalDivider(width: layout.dividerWidth),
                               IconButton(
                                 onPressed: onCartIconPressed,
                                 icon: Badge(
@@ -377,7 +372,7 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
                                   child: Icon(
                                     color: context.appColorScheme.onPrimary,
                                     Icons.shopping_cart_checkout_rounded,
-                                    size: 30,
+                                    size: layout.cartIconSize,
                                   ),
                                 ),
                               ),
@@ -389,7 +384,7 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
                   ),
                 Flexible(
                   child: ClipRRect(
-                    borderRadius: .circular(30),
+                    borderRadius: .circular(layout.pillRadius),
                     child: BackdropFilter(
                       enabled: highGraphics,
                       filter: .blur(sigmaX: 12, sigmaY: 12),
@@ -411,7 +406,7 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
                               foregroundColor: isEveryFieldSatisfied
                                   ? context.appColorScheme.onPrimary
                                   : context.appColorScheme.primary,
-                              minimumSize: Size(double.maxFinite, 45),
+                              minimumSize: Size(double.maxFinite, layout.tapTargetSize),
                               side: BorderSide(
                                 color: isEveryFieldSatisfied
                                     ? context.appColorScheme.primary.withValues(
@@ -422,14 +417,14 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
                                       ),
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
+                                borderRadius: BorderRadius.circular(layout.pillRadius),
                               ),
                             ),
                             child: Text(
                               context.l10n.addToCart,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontSize: layout.buttonFontSize,
                               ),
                             ),
                           );
@@ -448,10 +443,12 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
 }
 
 class MaterialBuyLayerCostDisplay extends StatelessWidget {
+  final ProductViewLayout layout;
   final VoidCallback onResetImageFieldPressed;
   final VoidCallback onAddFieldPressed;
   const MaterialBuyLayerCostDisplay({
     super.key,
+    required this.layout,
     required this.onResetImageFieldPressed,
     required this.onAddFieldPressed,
   });
@@ -462,7 +459,7 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
       (bloc) => bloc.state.highGraphics,
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 8, right: 16),
+      padding: layout.costDisplayPadding,
       child: Row(
         children: [
           Spacer(),
@@ -486,7 +483,7 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
               ],
             ),
           ClipRRect(
-            borderRadius: BorderRadiusGeometry.circular(30),
+            borderRadius: BorderRadiusGeometry.circular(layout.pillRadius),
             child: BackdropFilter(
               enabled: highGraphics,
               filter: .blur(sigmaX: 12, sigmaY: 12),
@@ -496,17 +493,17 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
                     (cubit) => cubit.state.precalculatedPrice,
                   );
                   return Container(
-                    height: 44,
-                    width: 100,
+                    height: layout.priceDisplayHeight,
+                    width: layout.priceDisplayWidth,
                     alignment: .center,
-                    padding: .only(left: 16, right: 16),
+                    padding: .only(left: layout.screenEdgePadding, right: layout.screenEdgePadding),
                     decoration: BoxDecoration(
                       color: precalculatedPrice == 0
                           ? context.appColorScheme.surfaceContainerHigh.withValues(alpha: highGraphics ? .5 : .95)
                           : context.appColorScheme.onPrimary.withValues(
                               alpha: highGraphics ? .5 : .95,
                             ),
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(layout.pillRadius),
                       border: BoxBorder.all(
                         color: precalculatedPrice == 0
                             ? context.appColorScheme.surfaceContainer.withValues(alpha: highGraphics ? .5 : .95)

@@ -6,6 +6,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/car
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_event.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart';
 import 'package:flutter/widgets.dart';
@@ -59,6 +60,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
     _productViewCubit = ProductViewCubit(
       databaseBloc: context.read<DatabaseBloc>(),
       cartBloc: context.read<CartBloc>(),
+      layoutCubit: context.read<AppLayoutCubit>(),
       isAdmin: context.read<AuthBloc>().state.currentUser.isAdmin,
       isAnonymous: context.read<AuthBloc>().state.currentUser.isAnonymous,
       userId: context.read<AuthBloc>().state.currentUser.id,
@@ -71,13 +73,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
 
   @override
   void didChangeDependencies() {
-    final layoutBoundries = {
-      'height': MediaQuery.heightOf(context),
-      'width': MediaQuery.widthOf(context),
-      'paddingTop': MediaQuery.paddingOf(context).top,
-      'paddingBottom': View.of(context).padding.bottom / View.of(context).devicePixelRatio,
-    };
-    _productViewCubit.setLayoutBoundries(layoutBoundries);
+    _productViewCubit.setScreenHeight(MediaQuery.heightOf(context));
     super.didChangeDependencies();
   }
 
@@ -231,8 +227,12 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
       value: _productViewCubit,
       child: Builder(
         builder: (context) {
+          final layout = context.select<ProductViewCubit, ProductViewLayout>(
+            (cubit) => cubit.state.layout,
+          );
           return MaterialProductView(
             tag: heroTag,
+            layout: layout,
             onAdminProductPanelPressed: _onAdminProductPanelPressed,
             onBackButtonPressed: _onBackButtonPressed,
             onFavoritePressed: () => _onFavoritePressed(context),

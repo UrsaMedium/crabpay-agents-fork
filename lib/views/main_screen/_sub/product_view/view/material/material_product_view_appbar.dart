@@ -6,12 +6,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialProductViewAppbar extends StatelessWidget implements PreferredSizeWidget {
   final double height;
+  final ProductViewLayout layout;
   final VoidCallback onBackButtonPressed;
   final VoidCallback onAdminProductPanelPressed;
   final VoidCallback onFavoritePressed;
   const MaterialProductViewAppbar({
     super.key,
     this.height = kToolbarHeight,
+    required this.layout,
     required this.onBackButtonPressed,
     required this.onAdminProductPanelPressed,
     required this.onFavoritePressed,
@@ -33,7 +35,7 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
           : Stack(
               children: [
                 Container(
-                  height: MediaQuery.paddingOf(context).top * 2 + 4,
+                  height: layout.topPadding * 2 + layout.padding / 2,
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: .topCenter,
@@ -44,9 +46,9 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                    top: MediaQuery.paddingOf(context).top,
-                    left: 8,
-                    right: 8,
+                    top: layout.topPadding,
+                    left: layout.padding,
+                    right: layout.padding,
                   ),
                   child: Builder(
                     builder: (context) {
@@ -56,20 +58,20 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                       return Row(
                         mainAxisAlignment: .spaceBetween,
                         mainAxisSize: .max,
-                        spacing: 4,
+                        spacing: layout.padding / 2,
                         children: [
                           Stack(
                             children: [
                               Material(
-                                borderRadius: .circular(24),
+                                borderRadius: .circular(layout.tapTargetSize / 2),
                                 clipBehavior: .antiAlias,
                                 color: Colors.transparent,
                                 child: BackdropFilter(
                                   enabled: highGraphics,
                                   filter: .blur(sigmaX: 12, sigmaY: 12),
                                   child: Container(
-                                    height: 46,
-                                    width: 46,
+                                    height: layout.tapTargetSize,
+                                    width: layout.tapTargetSize,
                                     decoration: BoxDecoration(
                                       color: context.appColorScheme.surfaceContainerHigh.withValues(
                                         alpha: highGraphics ? .5 : .97,
@@ -102,10 +104,10 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                     ],
                                   ).createShader(bounds),
                                   child: Container(
-                                    height: 46,
-                                    width: 46,
+                                    height: layout.tapTargetSize,
+                                    width: layout.tapTargetSize,
                                     decoration: BoxDecoration(
-                                      borderRadius: .circular(22),
+                                      borderRadius: .circular(layout.gradientBarRadius),
                                       border: .all(color: Colors.white),
                                     ),
                                   ),
@@ -114,13 +116,13 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                             ],
                           ),
                           Row(
-                            spacing: 8,
+                            spacing: layout.padding,
                             children: [
                               if (context.read<ProductViewCubit>().state.isAdmin)
                                 Stack(
                                   children: [
                                     Material(
-                                      borderRadius: .circular(24),
+                                      borderRadius: .circular(layout.tapTargetSize / 2),
                                       clipBehavior: .antiAlias,
                                       color: Colors.transparent,
                                       child: BackdropFilter(
@@ -128,8 +130,8 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                         filter: .blur(sigmaX: 12, sigmaY: 12),
                                         child: Container(
                                           alignment: .centerEnd,
-                                          height: 46,
-                                          width: 46,
+                                          height: layout.tapTargetSize,
+                                          width: layout.tapTargetSize,
                                           decoration: BoxDecoration(
                                             color: context.appColorScheme.surfaceContainerHigh.withValues(
                                               alpha: highGraphics ? .5 : .97,
@@ -157,10 +159,10 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                           ],
                                         ).createShader(bounds),
                                         child: Container(
-                                          height: 46,
-                                          width: 46,
+                                          height: layout.tapTargetSize,
+                                          width: layout.tapTargetSize,
                                           decoration: BoxDecoration(
-                                            borderRadius: .circular(22),
+                                            borderRadius: .circular(layout.gradientBarRadius),
                                             border: .all(color: Colors.white),
                                           ),
                                         ),
@@ -171,7 +173,7 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                               Stack(
                                 children: [
                                   Material(
-                                    borderRadius: .circular(24),
+                                    borderRadius: .circular(layout.tapTargetSize / 2),
                                     clipBehavior: .antiAlias,
                                     color: Colors.transparent,
                                     child: BackdropFilter(
@@ -179,8 +181,8 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                       filter: .blur(sigmaX: 12, sigmaY: 12),
                                       child: Container(
                                         alignment: .centerEnd,
-                                        height: 46,
-                                        width: 46,
+                                        height: layout.tapTargetSize,
+                                        width: layout.tapTargetSize,
                                         decoration: BoxDecoration(
                                           color: context.appColorScheme.surfaceContainerHigh.withValues(
                                             alpha: highGraphics ? .5 : .97,
@@ -195,7 +197,7 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                               (cubit) => cubit.state.isFavorite,
                                             );
                                             return IconButton(
-                                              iconSize: 32,
+                                              iconSize: layout.appBarIconSize,
                                               onPressed: onFavoritePressed,
                                               icon: isFavoriteLoading
                                                   ? const CircularProgressIndicator()
@@ -223,10 +225,10 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                                         ],
                                       ).createShader(bounds),
                                       child: Container(
-                                        height: 46,
-                                        width: 46,
+                                        height: layout.tapTargetSize,
+                                        width: layout.tapTargetSize,
                                         decoration: BoxDecoration(
-                                          borderRadius: .circular(22),
+                                          borderRadius: .circular(layout.gradientBarRadius),
                                           border: .all(color: Colors.white),
                                         ),
                                       ),

@@ -9,10 +9,12 @@ import 'package:markdown/markdown.dart' as md;
 
 class MaterialProductDescriptionLayer extends StatelessWidget {
   final Function(ScrollNotification) onScrollAction;
+  final ProductViewLayout layout;
   final bool isPageReady;
   const MaterialProductDescriptionLayer({
     super.key,
     required this.onScrollAction,
+    required this.layout,
     required this.isPageReady,
   });
 
@@ -23,24 +25,24 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.appColorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.only(
-          topLeft: .circular(24),
-          topRight: .circular(24),
+          topLeft: .circular(layout.sheetTopRadius),
+          topRight: .circular(layout.sheetTopRadius),
         ),
       ),
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: layout.descriptionPadding,
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: layout.descriptionHeaderPadding,
                   child: Text(
                     context.read<ProductViewCubit>().state.product!.name,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: context.appColorScheme.primaryFixedDim,
-                      fontSize: 24,
+                      fontSize: layout.titleFontSize,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -60,12 +62,12 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                         },
                         child: SingleChildScrollView(
                           child: Column(
-                            spacing: 8,
+                            spacing: layout.padding,
                             crossAxisAlignment: .start,
                             children: [
                               Text(
                                 context.l10n.description,
-                                style: TextStyle(fontWeight: .bold, fontSize: 18),
+                                style: TextStyle(fontWeight: .bold, fontSize: layout.sectionHeaderFontSize),
                               ),
                               MarkdownBody(
                                 selectable: true,
@@ -99,10 +101,10 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
               ],
             ).createShader(bounds),
             child: Container(
-              height: 46,
+              height: layout.gradientBarHeight,
               decoration: BoxDecoration(
-                borderRadius: .circular(22),
-                border: .all(color: Colors.white, width: 2),
+                borderRadius: .circular(layout.gradientBarRadius),
+                border: .all(color: Colors.white, width: layout.gradientBorderWidth),
               ),
             ),
           ),

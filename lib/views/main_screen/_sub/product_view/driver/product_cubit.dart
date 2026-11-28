@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
@@ -6,12 +7,211 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_state.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_state.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 enum ProductViewLayers { groundLayer, descriptionLayer, buyLayer }
+
+/// Every layout value the product view needs, derived once per layout sync so
+/// the views can render them without any arithmetic.
+@immutable
+class ProductViewLayout extends Equatable {
+  /// Capped page width, so wide web viewports are letterboxed.
+  final double pageWidth;
+
+  /// Platform safe area at the top of the screen.
+  final double topPadding;
+
+  /// Platform safe area at the bottom of the screen.
+  final double bottomPadding;
+
+  /// Inner content padding.
+  final double padding;
+
+  /// Page margin between the screen edge and the content.
+  final double screenEdgePadding;
+
+  /// Base corner radius.
+  final double cornerRadius;
+
+  /// Height of the in-app top bar, derived from the capped width.
+  final double appBarHeight;
+
+  final double titleFontSize;
+  final double sectionHeaderFontSize;
+  final double buttonFontSize;
+
+  /// Minimum size of tappable buttons, never below 48x48.
+  final double tapTargetSize;
+
+  /// Size of the icons inside the app bar buttons.
+  final double appBarIconSize;
+
+  /// Size of the shopping cart icon inside the buy button row.
+  final double cartIconSize;
+
+  /// Corner radius of the description and buy sheets.
+  final double sheetTopRadius;
+
+  /// Corner radius of the pill-shaped buttons and the price display.
+  final double pillRadius;
+
+  /// Height of the highlight border drawn over the sheet handle area.
+  final double gradientBarHeight;
+  final double gradientBarRadius;
+  final double gradientBorderWidth;
+
+  /// Thickness of the vertical divider inside the cart counter pill.
+  final double dividerWidth;
+
+  /// Size of the floating price display pill.
+  final double priceDisplayWidth;
+  final double priceDisplayHeight;
+
+  /// Size of the placeholder shown while product fields load.
+  final double shimmerHeight;
+  final double shimmerRadius;
+
+  /// Height of the buy button row, tap-target safe.
+  final double buttonRowHeight;
+
+  /// Extra scroll space below the fields so content clears the button row.
+  final double fieldsBottomSpacer;
+
+  /// Overlap between the hero image and the description sheet.
+  final double heroBottomInset;
+
+  final EdgeInsets descriptionPadding;
+  final EdgeInsets descriptionHeaderPadding;
+  final EdgeInsets fieldsPadding;
+  final EdgeInsets buttonRowPadding;
+  final EdgeInsets costDisplayPadding;
+
+  const ProductViewLayout({
+    required this.pageWidth,
+    required this.topPadding,
+    required this.bottomPadding,
+    required this.padding,
+    required this.screenEdgePadding,
+    required this.cornerRadius,
+    required this.appBarHeight,
+    required this.titleFontSize,
+    required this.sectionHeaderFontSize,
+    required this.buttonFontSize,
+    required this.tapTargetSize,
+    required this.appBarIconSize,
+    required this.cartIconSize,
+    required this.sheetTopRadius,
+    required this.pillRadius,
+    required this.gradientBarHeight,
+    required this.gradientBarRadius,
+    required this.gradientBorderWidth,
+    required this.dividerWidth,
+    required this.priceDisplayWidth,
+    required this.priceDisplayHeight,
+    required this.shimmerHeight,
+    required this.shimmerRadius,
+    required this.buttonRowHeight,
+    required this.fieldsBottomSpacer,
+    required this.heroBottomInset,
+    required this.descriptionPadding,
+    required this.descriptionHeaderPadding,
+    required this.fieldsPadding,
+    required this.buttonRowPadding,
+    required this.costDisplayPadding,
+  });
+
+  factory ProductViewLayout.fromAppLayout(AppLayoutState layout) {
+    final double pageWidth = math.max(0.0, layout.width);
+    final double topPadding = math.max(0.0, layout.topPadding);
+    final double bottomPadding = math.max(0.0, layout.bottomPadding);
+    final double padding = math.max(0.0, layout.standardPadding);
+    final double screenEdgePadding = math.max(0.0, layout.screenEdgePadding);
+    final double cornerRadius = math.max(0.0, layout.cornerRadius);
+    final double appBarHeight = math.max(0.0, layout.appBarHeight);
+    final double tapTargetSize = math.max(48.0, appBarHeight);
+    final double pillRadius = cornerRadius * 1.5;
+    final double priceDisplayWidth = pageWidth * 0.256;
+    final double buttonRowHeight = tapTargetSize + padding;
+
+    return ProductViewLayout(
+      pageWidth: pageWidth,
+      topPadding: topPadding,
+      bottomPadding: bottomPadding,
+      padding: padding,
+      screenEdgePadding: screenEdgePadding,
+      cornerRadius: cornerRadius,
+      appBarHeight: appBarHeight,
+      titleFontSize: layout.largeFontSize,
+      sectionHeaderFontSize: layout.bigFontSize,
+      buttonFontSize: layout.mediumFontSize,
+      tapTargetSize: tapTargetSize,
+      appBarIconSize: appBarHeight * 2 / 3,
+      cartIconSize: appBarHeight * 0.625,
+      sheetTopRadius: cornerRadius,
+      pillRadius: pillRadius,
+      gradientBarHeight: tapTargetSize - 2.0,
+      gradientBarRadius: tapTargetSize / 2 - 2.0,
+      gradientBorderWidth: 2.0,
+      dividerWidth: padding / 2,
+      priceDisplayWidth: priceDisplayWidth,
+      priceDisplayHeight: tapTargetSize - 4.0,
+      shimmerHeight: pageWidth * 0.164,
+      shimmerRadius: screenEdgePadding,
+      buttonRowHeight: buttonRowHeight,
+      fieldsBottomSpacer: buttonRowHeight + padding * 2,
+      heroBottomInset: padding * 3,
+      descriptionPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding),
+      descriptionHeaderPadding: EdgeInsets.all(padding),
+      fieldsPadding: EdgeInsets.only(
+        left: screenEdgePadding * 2,
+        top: screenEdgePadding,
+        bottom: padding,
+        right: priceDisplayWidth - screenEdgePadding,
+      ),
+      buttonRowPadding: EdgeInsets.all(padding),
+      costDisplayPadding: EdgeInsets.only(top: padding, right: screenEdgePadding),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    pageWidth,
+    topPadding,
+    bottomPadding,
+    padding,
+    screenEdgePadding,
+    cornerRadius,
+    appBarHeight,
+    titleFontSize,
+    sectionHeaderFontSize,
+    buttonFontSize,
+    tapTargetSize,
+    appBarIconSize,
+    cartIconSize,
+    sheetTopRadius,
+    pillRadius,
+    gradientBarHeight,
+    gradientBarRadius,
+    gradientBorderWidth,
+    dividerWidth,
+    priceDisplayWidth,
+    priceDisplayHeight,
+    shimmerHeight,
+    shimmerRadius,
+    buttonRowHeight,
+    fieldsBottomSpacer,
+    heroBottomInset,
+    descriptionPadding,
+    descriptionHeaderPadding,
+    fieldsPadding,
+    buttonRowPadding,
+    costDisplayPadding,
+  ];
+}
 
 @immutable
 class ProductViewState extends Equatable {
@@ -24,7 +224,8 @@ class ProductViewState extends Equatable {
   final bool isFavoriteLoading;
   final bool isCartLoading;
   final ProductViewLayers layer;
-  final Map<String, double>? layoutBoundries;
+  final ProductViewLayout layout;
+  final double? screenHeight;
   final GlobalKey descriptionLayerKey;
   final double? descHeight;
   final double? descPosition;
@@ -65,7 +266,7 @@ class ProductViewState extends Equatable {
     this.isCartLoading = false,
     required this.buyLayerKey,
     this.buyLayerHeight,
-    this.layoutBoundries,
+    this.screenHeight,
     required this.descriptionLayerKey,
     this.descHeight,
     this.descPosition,
@@ -74,6 +275,7 @@ class ProductViewState extends Equatable {
     this.tintColor,
     this.isPageReady = false,
     this.createBuyLayer = false,
+    required this.layout,
   });
 
   ProductViewState copyWith({
@@ -85,7 +287,8 @@ class ProductViewState extends Equatable {
     ProductViewLayers? layer,
     bool? isFavorite,
     bool? isFavoriteLoading,
-    Map<String, double>? layoutBoundries,
+    ProductViewLayout? layout,
+    double? screenHeight,
     GlobalKey? descriptionLayerKey,
     double? descHeight,
     double? descPosition,
@@ -135,7 +338,8 @@ class ProductViewState extends Equatable {
       isCartLoading: isCartLoading ?? this.isCartLoading,
       buyLayerKey: buyLayerKey ?? this.buyLayerKey,
       buyLayerHeight: buyLayerHeight ?? this.buyLayerHeight,
-      layoutBoundries: layoutBoundries ?? this.layoutBoundries,
+      layout: layout ?? this.layout,
+      screenHeight: screenHeight ?? this.screenHeight,
       buyPosition: buyPosition ?? this.buyPosition,
     );
   }
@@ -150,7 +354,8 @@ class ProductViewState extends Equatable {
     layer,
     isFavorite,
     isFavoriteLoading,
-    layoutBoundries,
+    layout,
+    screenHeight,
     descriptionLayerKey,
     descHeight,
     descPosition,
@@ -168,32 +373,39 @@ class ProductViewState extends Equatable {
     isCartLoading,
     buyLayerKey,
     buyLayerHeight,
-    layoutBoundries,
     buyPosition,
   ];
 }
 
 class ProductViewCubit extends Cubit<ProductViewState> {
+  static const double _kGroundBuyPanelOffset = 54.0;
+  static const double _kDescriptionTopOverlap = 64.0;
+  static const double _kDescriptionBuyGap = 46.0;
+
   final DatabaseBloc _databaseBloc;
   final CartBloc _cartBloc;
+  final AppLayoutCubit _appLayoutCubit;
   late final StreamSubscription _databaseSubscription;
   late final StreamSubscription _cartSubscription;
+  late final StreamSubscription _layoutSubscription;
   ProductViewCubit({
     required DatabaseBloc databaseBloc,
     required CartBloc cartBloc,
+    required AppLayoutCubit layoutCubit,
     required bool isAdmin,
     required bool isAnonymous,
     required String userId,
     required Product product,
     required List<ProductField>? productFields,
     required Color? tintColor,
-    // required Map<String, double> layoutBoundries,
   }) : _databaseBloc = databaseBloc,
        _cartBloc = cartBloc,
+       _appLayoutCubit = layoutCubit,
        super(
          ProductViewState(
            buyLayerKey: GlobalKey(),
            descriptionLayerKey: GlobalKey(),
+           layout: ProductViewLayout.fromAppLayout(layoutCubit.state),
          ),
        ) {
     //
@@ -229,6 +441,27 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     _cartSubscription = _cartBloc.stream.listen((cartState) {
       _syncCartData(cartState);
     });
+    _layoutSubscription = _appLayoutCubit.stream.listen((layoutState) {
+      _syncLayout(layoutState);
+    });
+  }
+
+  void _syncLayout(AppLayoutState appLayout) {
+    final newLayout = ProductViewLayout.fromAppLayout(appLayout);
+    final double? screenHeight = state.screenHeight;
+    if (screenHeight == null) {
+      emit(state.copyWith(layout: newLayout));
+      return;
+    }
+    final double descPosition = screenHeight - newLayout.bottomPadding - newLayout.pageWidth;
+    emit(
+      state.copyWith(
+        layout: newLayout,
+        descPosition: descPosition,
+        descMinPosition: descPosition,
+        buyPosition: screenHeight - newLayout.bottomPadding - _kGroundBuyPanelOffset,
+      ),
+    );
   }
 
   void _syncDabaseData(DatabaseState databaseState) {
@@ -281,13 +514,15 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     }
   }
 
-  void setLayoutBoundries(Map<String, double> layoutBoundries) {
-    final descPosition = layoutBoundries['height']! - layoutBoundries['paddingBottom']! - layoutBoundries['width']!;
-    final buyPosition = layoutBoundries['height']! - layoutBoundries['paddingBottom']! - 54;
+  void setScreenHeight(double screenHeight) {
+    if (!screenHeight.isFinite || screenHeight <= 0) return;
+    final double bottomPadding = state.layout.bottomPadding;
+    final double descPosition = screenHeight - bottomPadding - state.layout.pageWidth;
+    final double buyPosition = screenHeight - bottomPadding - _kGroundBuyPanelOffset;
 
     emit(
       state.copyWith(
-        layoutBoundries: layoutBoundries,
+        screenHeight: screenHeight,
         descPosition: descPosition,
         descMinPosition: descPosition,
         buyPosition: buyPosition,
@@ -299,7 +534,11 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     final buyContext = state.buyLayerKey.currentContext;
     final descContext = state.descriptionLayerKey.currentContext;
 
-    if (buyContext != null && descContext != null) {
+    if (buyContext != null && descContext != null && state.screenHeight != null) {
+      final double screenHeight = state.screenHeight!;
+      final double bottomPadding = state.layout.bottomPadding;
+      final double groundDescPosition = screenHeight - bottomPadding - state.layout.pageWidth;
+      final double groundBuyPosition = screenHeight - bottomPadding - _kGroundBuyPanelOffset;
       final buyRenderBox = buyContext.findRenderObject() as RenderBox;
       final descRenderBox = descContext.findRenderObject() as RenderBox;
       final buyLayerHeight = buyRenderBox.size.height;
@@ -309,10 +548,10 @@ class ProductViewCubit extends Cubit<ProductViewState> {
         case ProductViewLayers.groundLayer:
           if (isUp) {
             final descTopPosition =
-                state.layoutBoundries!['height']! -
-                state.layoutBoundries!['paddingBottom']! -
+                screenHeight -
+                bottomPadding -
                 (descLayerHeight > state.descMinPosition! ? descLayerHeight : state.descMinPosition!) -
-                64;
+                _kDescriptionTopOverlap;
             emit(
               state.copyWith(
                 layer: ProductViewLayers.descriptionLayer,
@@ -324,9 +563,8 @@ class ProductViewCubit extends Cubit<ProductViewState> {
           break;
         case ProductViewLayers.descriptionLayer:
           if (isUp) {
-            final buyTopPosition =
-                state.layoutBoundries!['height']! - state.layoutBoundries!['paddingBottom']! - buyLayerHeight;
-            final descTopPosition = buyTopPosition - 46;
+            final buyTopPosition = screenHeight - bottomPadding - buyLayerHeight;
+            final descTopPosition = buyTopPosition - _kDescriptionBuyGap;
             emit(
               state.copyWith(
                 layer: ProductViewLayers.buyLayer,
@@ -335,14 +573,11 @@ class ProductViewCubit extends Cubit<ProductViewState> {
               ),
             );
           } else {
-            final buyTopPosition = state.layoutBoundries!['height']! - state.layoutBoundries!['paddingBottom']! - 54;
-            final descTopPosition =
-                state.layoutBoundries!['height']! - state.layoutBoundries!['paddingBottom']! - state.layoutBoundries!['width']!;
             emit(
               state.copyWith(
                 layer: ProductViewLayers.groundLayer,
-                descPosition: descTopPosition,
-                buyPosition: buyTopPosition,
+                descPosition: groundDescPosition,
+                buyPosition: groundBuyPosition,
               ),
             );
           }
@@ -350,16 +585,15 @@ class ProductViewCubit extends Cubit<ProductViewState> {
         case ProductViewLayers.buyLayer:
           if (!isUp) {
             final descTopPosition =
-                state.layoutBoundries!['height']! -
-                state.layoutBoundries!['paddingBottom']! -
+                screenHeight -
+                bottomPadding -
                 (descLayerHeight > state.descMinPosition! ? descLayerHeight : state.descMinPosition!) -
-                64;
-            final buyTopPosition = state.layoutBoundries!['height']! - state.layoutBoundries!['paddingBottom']! - 54;
+                _kDescriptionTopOverlap;
             emit(
               state.copyWith(
                 layer: ProductViewLayers.descriptionLayer,
                 descPosition: descTopPosition,
-                buyPosition: buyTopPosition,
+                buyPosition: groundBuyPosition,
               ),
             );
           }
@@ -417,6 +651,7 @@ class ProductViewCubit extends Cubit<ProductViewState> {
   Future<void> close() {
     _databaseSubscription.cancel();
     _cartSubscription.cancel();
+    _layoutSubscription.cancel();
     return super.close();
   }
 }
