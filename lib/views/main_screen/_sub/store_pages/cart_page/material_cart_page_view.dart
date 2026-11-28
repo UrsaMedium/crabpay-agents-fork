@@ -117,7 +117,6 @@ class _ListOfCartItemsWidget extends StatelessWidget {
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
                   return CartItemWidgetDriver(
-                    layout: layout,
                     onACartItemDelete: onACartItemDelete,
                     cartItem: cartItemsToBuy[index],
                     product: context.read<CartPageCubit>().state.products.firstWhere(

@@ -15,4 +15,3 @@ Requirements:
 7. Verify with `dart format` on the changed directory and `flutter analyze`.
 
 Target directory:
-<PASTE TARGET DIRECTORY PATH HERE>

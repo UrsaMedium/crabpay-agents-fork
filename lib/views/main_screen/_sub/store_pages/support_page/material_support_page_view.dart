@@ -54,13 +54,6 @@ class MaterialSupportPageView extends StatelessWidget {
                     return ChatBubbleDriver(
                       message: messages[messages.length - 1 - index],
                       author: context.read<SupportPageCubit>().state.currentUser,
-                      cornerRadius: layout.bubbleCornerRadius,
-                      bottomMargin: layout.bubbleBottomMargin,
-                      nearHorizontalPadding: layout.bubbleNearHorizontalPadding,
-                      farHorizontalPadding: layout.bubbleFarHorizontalPadding,
-                      contentPadding: layout.bubbleContentPadding,
-                      textFontSize: layout.bubbleTextFontSize,
-                      timestampFontSize: layout.bubbleTimestampFontSize,
                     );
                   },
                 ),

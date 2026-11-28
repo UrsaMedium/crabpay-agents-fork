@@ -1,29 +1,18 @@
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/chat_message_model.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/driver/chat_bubble_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChatBubbleDriver extends StatefulWidget {
   final ChatMessage message;
   final AppAuthUser author;
-  final double? cornerRadius;
-  final double? bottomMargin;
-  final double? nearHorizontalPadding;
-  final double? farHorizontalPadding;
-  final EdgeInsets? contentPadding;
-  final double? textFontSize;
-  final double? timestampFontSize;
   const ChatBubbleDriver({
     super.key,
     required this.message,
     required this.author,
-    this.cornerRadius,
-    this.bottomMargin,
-    this.nearHorizontalPadding,
-    this.farHorizontalPadding,
-    this.contentPadding,
-    this.textFontSize,
-    this.timestampFontSize,
   });
 
   @override
@@ -31,20 +20,40 @@ class ChatBubbleDriver extends StatefulWidget {
 }
 
 class _ChatBubbleDriverState extends State<ChatBubbleDriver> {
+  late final ChatBubbleCubit _chatBubbleCubit;
+
+  @override
+  void initState() {
+    _chatBubbleCubit = ChatBubbleCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _chatBubbleCubit.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialChatBubble(
-      content: widget.message.content,
-      isMe: widget.message.senderId == widget.author.id,
-      createdAt: widget.message.createdAt,
-      sending: widget.message.sending ?? false,
-      cornerRadius: widget.cornerRadius,
-      bottomMargin: widget.bottomMargin,
-      nearHorizontalPadding: widget.nearHorizontalPadding,
-      farHorizontalPadding: widget.farHorizontalPadding,
-      contentPadding: widget.contentPadding,
-      textFontSize: widget.textFontSize,
-      timestampFontSize: widget.timestampFontSize,
+    return BlocProvider.value(
+      value: _chatBubbleCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<ChatBubbleCubit, ChatBubbleLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          return MaterialChatBubble(
+            content: widget.message.content,
+            isMe: widget.message.senderId == widget.author.id,
+            createdAt: widget.message.createdAt,
+            sending: widget.message.sending ?? false,
+            layout: layout,
+          );
+        },
+      ),
     );
   }
 }
@@ -54,56 +63,44 @@ class MaterialChatBubble extends StatelessWidget {
   final String content;
   final DateTime createdAt;
   final bool sending;
-  final double? cornerRadius;
-  final double? bottomMargin;
-  final double? nearHorizontalPadding;
-  final double? farHorizontalPadding;
-  final EdgeInsets? contentPadding;
-  final double? textFontSize;
-  final double? timestampFontSize;
+  final ChatBubbleLayout layout;
   const MaterialChatBubble({
     super.key,
     required this.isMe,
     required this.content,
     required this.createdAt,
     required this.sending,
-    this.cornerRadius,
-    this.bottomMargin,
-    this.nearHorizontalPadding,
-    this.farHorizontalPadding,
-    this.contentPadding,
-    this.textFontSize,
-    this.timestampFontSize,
+    required this.layout,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        bottom: bottomMargin ?? 4.0,
-        right: isMe ? (nearHorizontalPadding ?? 8) : (farHorizontalPadding ?? 64),
-        left: isMe ? (farHorizontalPadding ?? 64) : (nearHorizontalPadding ?? 8),
+        bottom: layout.bottomMargin,
+        right: isMe ? layout.nearHorizontalPadding : layout.farHorizontalPadding,
+        left: isMe ? layout.farHorizontalPadding : layout.nearHorizontalPadding,
       ),
       child: Align(
         alignment: isMe ? AlignmentGeometry.centerRight : AlignmentGeometry.centerLeft,
         child: Container(
           decoration: BoxDecoration(
             color: isMe ? context.appColorScheme.primary : context.appColorScheme.secondary,
-            borderRadius: .circular(cornerRadius ?? 24),
+            borderRadius: .circular(layout.cornerRadius),
           ),
           child: Padding(
-            padding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10),
+            padding: layout.contentPadding,
             child: Wrap(
               alignment: .end,
               crossAxisAlignment: .end,
-              spacing: 8,
-              runSpacing: 4,
+              spacing: layout.wrapSpacing,
+              runSpacing: layout.wrapRunSpacing,
               children: [
                 Text(
                   content,
                   textAlign: .left,
                   style: TextStyle(
-                    fontSize: textFontSize ?? 16,
+                    fontSize: layout.textFontSize,
                     color: isMe ? context.appColorScheme.onPrimary : context.appColorScheme.onSecondary,
                   ),
                 ),
@@ -111,7 +108,7 @@ class MaterialChatBubble extends StatelessWidget {
                   '${createdAt.hour}:${createdAt.minute}',
                   style: TextStyle(
                     color: context.appColorScheme.onPrimary,
-                    fontSize: timestampFontSize ?? 10,
+                    fontSize: layout.timestampFontSize,
                   ),
                 ),
                 if (sending)
@@ -119,7 +116,7 @@ class MaterialChatBubble extends StatelessWidget {
                     '◴',
                     style: TextStyle(
                       color: context.appColorScheme.onPrimary,
-                      fontSize: 13,
+                      fontSize: layout.sendingFontSize,
                     ),
                   ),
               ],

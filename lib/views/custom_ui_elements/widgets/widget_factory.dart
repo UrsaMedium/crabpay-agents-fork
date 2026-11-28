@@ -1,5 +1,8 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/driver/widget_factory_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 final double blurLevel = 50;
@@ -25,21 +28,75 @@ class RadioConstructor extends StatefulWidget {
 }
 
 class _RadioConstructorState extends State<RadioConstructor> {
+  late final WidgetFactoryCubit _widgetFactoryCubit;
   late String? _groupValue = '';
 
+  @override
+  void initState() {
+    _widgetFactoryCubit = WidgetFactoryCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _widgetFactoryCubit.close();
+    super.dispose();
+  }
+
   void radioReacts(String? value) {
+    if (value == null) return;
     setState(() {
       _groupValue = value;
-      widget.collectedDataBridge(widget.feildName, value!);
+      widget.collectedDataBridge(widget.feildName, value);
     });
   }
 
-  List<Widget> choices() {
-    List<Widget> resultList = [];
-    for (final each in widget.expectedData) {
-      resultList.add(
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _widgetFactoryCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          return _MaterialRadioField(
+            layout: layout,
+            fieldName: widget.feildName,
+            expectedData: widget.expectedData,
+            priceImages: widget.priceImages,
+            groupValue: _groupValue,
+            onChanged: radioReacts,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MaterialRadioField extends StatelessWidget {
+  final WidgetFactoryLayout layout;
+  final String fieldName;
+  final List<String> expectedData;
+  final Map<String, double>? priceImages;
+  final String? groupValue;
+  final ValueChanged<String?> onChanged;
+  const _MaterialRadioField({
+    required this.layout,
+    required this.fieldName,
+    required this.expectedData,
+    required this.priceImages,
+    required this.groupValue,
+    required this.onChanged,
+  });
+
+  List<Widget> _choices() {
+    return [
+      for (final each in expectedData)
         InkWell(
-          onTap: () => radioReacts(each),
+          onTap: () => onChanged(each),
           child: Row(
             children: [
               Expanded(
@@ -48,17 +105,15 @@ class _RadioConstructorState extends State<RadioConstructor> {
                   leading: Radio<String>(value: each),
                 ),
               ),
-              if (widget.priceImages != null)
+              if (priceImages != null)
                 Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: Text(widget.priceImages![each].toString()),
+                  padding: EdgeInsets.only(right: layout.priceRightPadding),
+                  child: Text(priceImages![each].toString()),
                 ),
             ],
           ),
         ),
-      );
-    }
-    return resultList;
+    ];
   }
 
   @override
@@ -68,7 +123,7 @@ class _RadioConstructorState extends State<RadioConstructor> {
       clipBehavior: Clip.antiAlias,
       color: context.appColorScheme.surfaceContainerHigh.withValues(alpha: .8),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(layout.cornerRadius),
         side: BorderSide(
           color: context.appColorScheme.primary.withValues(alpha: .3),
         ),
@@ -78,31 +133,24 @@ class _RadioConstructorState extends State<RadioConstructor> {
           Container(
             alignment: Alignment.topLeft,
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: 16.0,
-                left: 24,
-                right: 24,
-                bottom: 0,
-              ),
+              padding: layout.radioHeaderPadding,
               child: Card(
                 elevation: 2,
                 color: context.appColorScheme.surfaceContainerHigh,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(layout.cornerRadius),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(widget.feildName, style: TextStyle(fontSize: 16)),
+                  padding: EdgeInsets.all(layout.headerChipPadding),
+                  child: Text(fieldName, style: TextStyle(fontSize: layout.headerFontSize)),
                 ),
               ),
             ),
           ),
           RadioGroup<String>(
-            groupValue: _groupValue,
-            onChanged: (value) {
-              radioReacts(value);
-            },
-            child: Column(children: choices()),
+            groupValue: groupValue,
+            onChanged: onChanged,
+            child: Column(children: _choices()),
           ),
         ],
       ),
@@ -129,16 +177,68 @@ class DropdownMenuConstructor extends StatefulWidget {
 }
 
 class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
+  late final WidgetFactoryCubit _widgetFactoryCubit;
   final TextEditingController _selectedItem = TextEditingController();
   String selected = '';
 
-  List<DropdownMenuEntry<String>> listOfEntries() {
-    List<DropdownMenuEntry<String>> resultList = [];
-    for (final each in widget.expectedData) {
-      resultList.add(DropdownMenuEntry(value: each, label: each));
-    }
-    return resultList;
+  @override
+  void initState() {
+    _widgetFactoryCubit = WidgetFactoryCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
   }
+
+  @override
+  void dispose() {
+    _widgetFactoryCubit.close();
+    _selectedItem.dispose();
+    super.dispose();
+  }
+
+  void _onSelected(String? value) {
+    if (value == null) return;
+    setState(() {
+      selected = value;
+      widget.collectedDataBridge(widget.fieldName, value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _widgetFactoryCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          return _MaterialDropdownField(
+            layout: layout,
+            fieldName: widget.fieldName,
+            expectedData: widget.expectedData,
+            controller: _selectedItem,
+            onSelected: _onSelected,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MaterialDropdownField extends StatelessWidget {
+  final WidgetFactoryLayout layout;
+  final String fieldName;
+  final List<String> expectedData;
+  final TextEditingController controller;
+  final ValueChanged<String?> onSelected;
+  const _MaterialDropdownField({
+    required this.layout,
+    required this.fieldName,
+    required this.expectedData,
+    required this.controller,
+    required this.onSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -147,8 +247,7 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
       clipBehavior: Clip.antiAlias,
       color: context.appColorScheme.surfaceContainerHigh.withValues(alpha: .8),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-
+        borderRadius: BorderRadius.circular(layout.cornerRadius),
         side: BorderSide(
           color: context.appColorScheme.primary.withValues(alpha: .3),
         ),
@@ -158,38 +257,32 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
           Container(
             alignment: Alignment.topLeft,
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: 0.0,
-                left: 32,
-                right: 24,
-                bottom: 0,
-              ),
+              padding: layout.dropdownHeaderPadding,
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(widget.fieldName, style: TextStyle(fontSize: 16)),
+                padding: EdgeInsets.all(layout.headerChipPadding),
+                child: Text(fieldName, style: TextStyle(fontSize: layout.headerFontSize)),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+            padding: layout.fieldBodyPadding,
             child: DropdownMenu<String>(
               expandedInsets: EdgeInsets.zero,
               inputDecorationTheme: InputDecorationTheme(
                 filled: true,
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(layout.cornerRadius),
                   borderSide: BorderSide(
                     color: context.appColorScheme.primary,
                     width: 1,
                   ),
                 ),
               ),
-              onSelected: (value) => setState(() {
-                selected = value!;
-                widget.collectedDataBridge(widget.fieldName, value);
-              }),
-              controller: _selectedItem,
-              dropdownMenuEntries: listOfEntries(),
+              onSelected: onSelected,
+              controller: controller,
+              dropdownMenuEntries: [
+                for (final each in expectedData) DropdownMenuEntry(value: each, label: each),
+              ],
             ),
           ),
         ],
@@ -219,7 +312,63 @@ class InputFieldConstructor extends StatefulWidget {
 }
 
 class _InputFieldConstructorState extends State<InputFieldConstructor> {
+  late final WidgetFactoryCubit _widgetFactoryCubit;
   final TextEditingController _textFieldController = TextEditingController();
+
+  @override
+  void initState() {
+    _widgetFactoryCubit = WidgetFactoryCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _widgetFactoryCubit.close();
+    _textFieldController.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    widget.collectedDataBridge(
+      widget.fieldName,
+      _textFieldController.text.trim(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _widgetFactoryCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          return _MaterialInputField(
+            layout: layout,
+            fieldName: widget.fieldName,
+            controller: _textFieldController,
+            onChanged: _onChanged,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MaterialInputField extends StatelessWidget {
+  final WidgetFactoryLayout layout;
+  final String fieldName;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  const _MaterialInputField({
+    required this.layout,
+    required this.fieldName,
+    required this.controller,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +377,7 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
       clipBehavior: Clip.antiAlias,
       color: context.appColorScheme.surfaceContainerHigh.withValues(alpha: .8),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(layout.cornerRadius),
         side: BorderSide(
           color: context.appColorScheme.primary.withValues(alpha: .3),
         ),
@@ -238,35 +387,22 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
           Container(
             alignment: Alignment.topLeft,
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: 0.0,
-                left: 32,
-                right: 24,
-                bottom: 0,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(widget.fieldName, style: TextStyle(fontSize: 16)),
-              ),
+              padding: layout.inputHeaderPadding,
+              child: Text(fieldName, style: TextStyle(fontSize: layout.headerFontSize)),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+            padding: layout.fieldBodyPadding,
             child: TextField(
               decoration: InputDecoration(
                 filled: true,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(layout.cornerRadius),
                   borderSide: BorderSide.none,
                 ),
               ),
-              controller: _textFieldController,
-              onChanged: (value) {
-                widget.collectedDataBridge(
-                  widget.fieldName,
-                  _textFieldController.text.trim(),
-                );
-              },
+              controller: controller,
+              onChanged: onChanged,
             ),
           ),
         ],
