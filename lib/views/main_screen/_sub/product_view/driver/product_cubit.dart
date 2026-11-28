@@ -44,6 +44,9 @@ class ProductViewLayout extends Equatable {
   final double sectionHeaderFontSize;
   final double buttonFontSize;
 
+  /// Body text size used by markdown/latex content in the description sheet.
+  final double bodyFontSize;
+
   /// Minimum size of tappable buttons, never below 48x48.
   final double tapTargetSize;
 
@@ -101,6 +104,7 @@ class ProductViewLayout extends Equatable {
     required this.titleFontSize,
     required this.sectionHeaderFontSize,
     required this.buttonFontSize,
+    required this.bodyFontSize,
     required this.tapTargetSize,
     required this.appBarIconSize,
     required this.cartIconSize,
@@ -148,6 +152,7 @@ class ProductViewLayout extends Equatable {
       titleFontSize: layout.largeFontSize,
       sectionHeaderFontSize: layout.bigFontSize,
       buttonFontSize: layout.mediumFontSize,
+      bodyFontSize: layout.mediumFontSize,
       tapTargetSize: tapTargetSize,
       appBarIconSize: appBarHeight * 2 / 3,
       cartIconSize: appBarHeight * 0.625,
@@ -189,6 +194,7 @@ class ProductViewLayout extends Equatable {
     titleFontSize,
     sectionHeaderFontSize,
     buttonFontSize,
+    bodyFontSize,
     tapTargetSize,
     appBarIconSize,
     cartIconSize,

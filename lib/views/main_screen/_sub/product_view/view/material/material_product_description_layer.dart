@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/markdown_style_sheet.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,11 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final markdownStyle = appMarkdownStyleSheet(
+      bodyFontSize: layout.bodyFontSize,
+      headingFontSize: layout.sectionHeaderFontSize,
+    );
+    final latexTextStyle = TextStyle(fontSize: layout.bodyFontSize);
     return Container(
       key: context.read<ProductViewCubit>().state.descriptionLayerKey,
       decoration: BoxDecoration(
@@ -71,10 +77,11 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                               ),
                               MarkdownBody(
                                 selectable: true,
+                                styleSheet: markdownStyle,
                                 data: context.read<ProductViewCubit>().state.product!.description.isEmpty
                                     ? context.l10n.somethingWentWrongWithDescription
                                     : context.read<ProductViewCubit>().state.product!.description,
-                                builders: {'latex': LatexElementBuilder()},
+                                builders: {'latex': LatexElementBuilder(textStyle: latexTextStyle)},
                                 extensionSet: md.ExtensionSet(
                                   [LatexBlockSyntax()],
                                   [LatexInlineSyntax()],
