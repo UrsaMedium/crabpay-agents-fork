@@ -190,7 +190,7 @@ class MaterialSupportPageView extends StatelessWidget {
                                 ),
                                 constraints: BoxConstraints(minHeight: layout.inputBarMinHeight),
                                 child: Row(
-                                  crossAxisAlignment: .end,
+                                  crossAxisAlignment: .center,
                                   children: [
                                     Expanded(
                                       child: TextField(
@@ -200,6 +200,7 @@ class MaterialSupportPageView extends StatelessWidget {
                                         keyboardType: TextInputType.multiline,
                                         maxLines: 4,
                                         minLines: 1,
+                                        textAlignVertical: TextAlignVertical.top,
                                         decoration: InputDecoration(
                                           fillColor: Colors.transparent,
                                           border: InputBorder.none,
@@ -220,15 +221,18 @@ class MaterialSupportPageView extends StatelessWidget {
                                         final isSendingMessage = context.select<SupportPageCubit, bool>(
                                           (cubit) => cubit.state.isSenndingMessage,
                                         );
-                                        return IconButton(
-                                          onPressed: !isChatStarted
-                                              ? null
-                                              : isSendingMessage
-                                              ? null
-                                              : onSendPressed,
-                                          icon: isSendingMessage
-                                              ? CircularProgressIndicator()
-                                              : Icon(Icons.send, size: layout.actionIconSize),
+                                        return Padding(
+                                          padding: .only(right: layout.padding),
+                                          child: IconButton(
+                                            onPressed: !isChatStarted
+                                                ? null
+                                                : isSendingMessage
+                                                ? null
+                                                : onSendPressed,
+                                            icon: isSendingMessage
+                                                ? CircularProgressIndicator()
+                                                : Icon(Icons.send, size: layout.actionIconSize),
+                                          ),
                                         );
                                       },
                                     ),
