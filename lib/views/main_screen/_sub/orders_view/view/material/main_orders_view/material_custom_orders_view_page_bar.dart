@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialCustomOrdersViewPageBar extends StatefulWidget {
+  final OrdersViewLayout layout;
   final Function(int) onPageSelected;
   const MaterialCustomOrdersViewPageBar({
     super.key,
+    required this.layout,
     required this.onPageSelected,
   });
 
@@ -33,6 +35,16 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
       _extractPositions();
     });
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant MaterialCustomOrdersViewPageBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.layout != widget.layout) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _extractPositions();
+      });
+    }
   }
 
   void _extractPositions() {
@@ -74,7 +86,7 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
       (bloc) => bloc.state.highGraphics,
     );
     return Material(
-      borderRadius: .circular(14),
+      borderRadius: .circular(widget.layout.pageBarCornerRadius),
       clipBehavior: .antiAlias,
       color: Colors.transparent,
       child: Stack(
@@ -83,8 +95,7 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
             enabled: highGraphics,
             filter: .blur(sigmaX: 12, sigmaY: 12),
             child: Container(
-              height: 36,
-              // width: 46,
+              height: widget.layout.pageBarHeight,
               decoration: BoxDecoration(
                 color: context.appColorScheme.surfaceContainerHigh.withValues(
                   alpha: highGraphics ? .5 : .97,
@@ -98,38 +109,62 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeInOutCubic,
-                      left: activePosition.dx - 16,
-                      top: activePosition.dy - 2,
-                      width: activeSize.width + 32,
-                      height: activeSize.height + 4,
+                      left: activePosition.dx + widget.layout.pageBarIndicatorHorizontalInset,
+                      top: activePosition.dy + widget.layout.pageBarIndicatorVerticalInset,
+                      width: activeSize.width - widget.layout.pageBarIndicatorHorizontalInset * 2,
+                      height: activeSize.height - widget.layout.pageBarIndicatorVerticalInset * 2,
                       child: Container(
-                        padding: .symmetric(horizontal: 16, vertical: 2),
                         decoration: BoxDecoration(
                           color: context.appColorScheme.secondaryContainer.withValues(alpha: .8),
-                          borderRadius: .circular(16),
+                          borderRadius: .circular(widget.layout.pageBarIndicatorCornerRadius),
                         ),
                       ),
                     ),
                   Row(
-                    mainAxisAlignment: .spaceAround,
                     children: [
-                      GestureDetector(
-                        key: _tab0Key,
-                        onTap: () => widget.onPageSelected(0),
-                        child: Text(
-                          context.l10n.beingDelivered,
-                          style: TextStyle(
-                            color: page == 0 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+                      Expanded(
+                        child: GestureDetector(
+                          key: _tab0Key,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => widget.onPageSelected(0),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: widget.layout.pageBarHeight,
+                            ),
+                            child: Center(
+                              child: Text(
+                                context.l10n.beingDelivered,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: widget.layout.pageBarFontSize,
+                                  color: page == 0 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      GestureDetector(
-                        key: _tab1Key,
-                        onTap: () => widget.onPageSelected(1),
-                        child: Text(
-                          context.l10n.delivered,
-                          style: TextStyle(
-                            color: page == 1 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+                      Expanded(
+                        child: GestureDetector(
+                          key: _tab1Key,
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => widget.onPageSelected(1),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: widget.layout.pageBarHeight,
+                            ),
+                            child: Center(
+                              child: Text(
+                                context.l10n.delivered,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: widget.layout.pageBarFontSize,
+                                  color: page == 1 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -153,9 +188,9 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
                 ],
               ).createShader(bounds),
               child: Container(
-                height: 36,
+                height: widget.layout.pageBarHeight,
                 decoration: BoxDecoration(
-                  borderRadius: .circular(22),
+                  borderRadius: .circular(widget.layout.pageBarBorderCornerRadius),
                   border: .all(color: Colors.white),
                 ),
               ),

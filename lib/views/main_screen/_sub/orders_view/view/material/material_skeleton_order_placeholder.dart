@@ -1,84 +1,97 @@
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MaterialSkeletonOrderPlaceHolder extends StatelessWidget {
-  const MaterialSkeletonOrderPlaceHolder({super.key});
+  final OrdersViewLayout layout;
+  const MaterialSkeletonOrderPlaceHolder({super.key, required this.layout});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16.0),
+      padding: EdgeInsets.only(top: layout.cardTopSpacing),
       child: Card(
         elevation: 4,
         color: context.appColorScheme.surfaceContainerLowest,
         margin: .all(0),
         shape: RoundedRectangleBorder(
-          borderRadius: .circular(16),
+          borderRadius: .circular(layout.cardCornerRadius),
           side: BorderSide(
             color: context.appColorScheme.outline.withValues(alpha: .2),
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: layout.cardInnerPadding,
           child: Column(
-            spacing: 8,
+            spacing: layout.cardSectionSpacing,
             children: [
               Container(
-                margin: const .only(bottom: 8),
-                padding: const .symmetric(horizontal: 16, vertical: 4),
+                margin: EdgeInsets.only(bottom: layout.cardHeaderBottomMargin),
+                padding: layout.cardHeaderPadding,
                 decoration: BoxDecoration(
                   color: context.appColorScheme.surfaceContainerLow,
-                  borderRadius: .circular(12),
+                  borderRadius: .circular(layout.cardInnerCornerRadius),
                 ),
                 child: Row(
                   mainAxisAlignment: .spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
-                          ),
-                          child: Text(
-                            'wer 23, qf32 | 23:43',
-                            style: const TextStyle(
-                              fontWeight: .w600,
-                              color: Colors.transparent,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              'wer 23, qf32 | 23:43',
+                              style: TextStyle(
+                                fontWeight: .w600,
+                                fontSize: layout.cardTitleFontSize,
+                                color: Colors.transparent,
+                              ),
                             ),
                           ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              'Order: eijslo93ie',
+                              style: TextStyle(
+                                fontSize: layout.cardMetaFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                          child: Text(
-                            'Order: eijslo93ie',
-                            style: TextStyle(color: Colors.transparent),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     Builder(
                       builder: (context) {
                         return IconButton(
                           onPressed: null,
                           icon: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                  borderRadius: .circular(8),
+                                  borderRadius: .circular(layout.cardThumbnailCornerRadius),
                                   color: context.appColorScheme.surfaceContainerHighest,
                                 ),
                                 child: Text(
                                   'Support',
-                                  style: TextStyle(color: Colors.transparent),
+                                  style: TextStyle(
+                                    fontSize: layout.cardMetaFontSize,
+                                    color: Colors.transparent,
+                                  ),
                                 ),
                               ),
                               Icon(
                                 Icons.square_rounded,
+                                size: layout.cardIconSize,
                                 color: context.appColorScheme.surfaceContainerHighest,
                               ),
                             ],
@@ -93,99 +106,120 @@ class MaterialSkeletonOrderPlaceHolder extends StatelessWidget {
                 crossAxisAlignment: .start,
                 children: [
                   Container(
-                    margin: .symmetric(horizontal: 8),
+                    margin: .symmetric(horizontal: layout.cardImagesHorizontalMargin),
                     decoration: BoxDecoration(
-                      borderRadius: .circular(8),
+                      borderRadius: .circular(layout.cardThumbnailCornerRadius),
                       color: context.appColorScheme.surfaceContainerHighest,
                     ),
-                    height: 40,
-                    width: 44 * 5,
+                    height: layout.cardThumbnailSize,
+                    width: layout.cardThumbnailSize * 5.5,
                   ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
+                padding: layout.cardStatsPadding,
                 child: Row(
                   mainAxisAlignment: .spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              'Delivered',
+                              style: TextStyle(
+                                fontSize: layout.cardMetaFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                          child: Text(
-                            'Delivered',
-                            style: TextStyle(color: Colors.transparent),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              '2',
+                              style: TextStyle(
+                                fontSize: layout.cardStatValueFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
-                          ),
-                          child: Text(
-                            '2',
-                            style: TextStyle(color: Colors.transparent),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              'Products',
+                              style: TextStyle(
+                                fontSize: layout.cardMetaFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                          child: Text(
-                            'Products',
-                            style: TextStyle(color: Colors.transparent),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              '2',
+                              style: TextStyle(
+                                fontSize: layout.cardStatValueFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
-                          ),
-                          child: Text(
-                            '2',
-                            style: TextStyle(color: Colors.transparent),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              'order PRice',
+                              style: TextStyle(
+                                fontSize: layout.cardMetaFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                          child: Text(
-                            'order PRice',
-                            style: TextStyle(color: Colors.transparent),
+                          Container(
+                            width: layout.cardThumbnailSize * 0.8,
+                            decoration: BoxDecoration(
+                              borderRadius: .circular(layout.cardThumbnailCornerRadius),
+                              color: context.appColorScheme.surfaceContainerHighest,
+                            ),
+                            child: Text(
+                              '3',
+                              style: TextStyle(
+                                fontSize: layout.cardStatValueFontSize,
+                                color: Colors.transparent,
+                              ),
+                            ),
                           ),
-                        ),
-                        Container(
-                          width: 32,
-                          decoration: BoxDecoration(
-                            borderRadius: .circular(8),
-                            color: context.appColorScheme.surfaceContainerHighest,
-                          ),
-                          child: Text(
-                            '3',
-                            style: TextStyle(color: Colors.transparent),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialDeliveredOrdersPage extends StatefulWidget {
+  final OrdersViewLayout layout;
   final VoidCallback onLoadMoreDeliveredOrders;
   final Function(String) onSupportSendMessagePressed;
   final Function(CrabOrder) onOpenCardDetails;
   const MaterialDeliveredOrdersPage({
     super.key,
+    required this.layout,
     required this.onLoadMoreDeliveredOrders,
     required this.onSupportSendMessagePressed,
     required this.onOpenCardDetails,
@@ -28,61 +30,68 @@ class _MaterialDeliveredOrdersPageState extends State<MaterialDeliveredOrdersPag
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.only(left: 16, right: 16),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.only(
-                top: MediaQuery.paddingOf(context).top + 40,
-              ),
-              sliver: Builder(
-                builder: (context) {
-                  final crabOrders = context.select<OrdersViewCubit, List<CrabOrder>>(
-                    (cubit) => cubit.state.crabDeliveredOrders ?? [],
-                  );
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widget.layout.width),
+          child: Padding(
+            padding: widget.layout.pageHorizontalPadding,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: widget.layout.deliveryListTopPadding,
+                  ),
+                  sliver: Builder(
+                    builder: (context) {
+                      final crabOrders = context.select<OrdersViewCubit, List<CrabOrder>>(
+                        (cubit) => cubit.state.crabDeliveredOrders ?? [],
+                      );
 
-                  return crabOrders.isEmpty
-                      ? SliverToBoxAdapter(
-                          child: MaterialSkeletonOrderPlaceHolder(),
-                        )
-                      : SliverList.builder(
-                          itemCount: crabOrders.length,
-                          itemBuilder: (context, index) {
-                            return MaterialOrderCard(
-                              crabOrder: crabOrders[index],
-                              onSupportSendMessagePressed: (message) => widget.onSupportSendMessagePressed(message),
-                              onOrederCardPressed: () => widget.onOpenCardDetails(crabOrders[index]),
+                      return crabOrders.isEmpty
+                          ? SliverToBoxAdapter(
+                              child: MaterialSkeletonOrderPlaceHolder(layout: widget.layout),
+                            )
+                          : SliverList.builder(
+                              itemCount: crabOrders.length,
+                              itemBuilder: (context, index) {
+                                return MaterialOrderCard(
+                                  layout: widget.layout,
+                                  crabOrder: crabOrders[index],
+                                  onSupportSendMessagePressed: (message) => widget.onSupportSendMessagePressed(message),
+                                  onOrederCardPressed: () => widget.onOpenCardDetails(crabOrders[index]),
+                                );
+                              },
                             );
-                          },
-                        );
-                },
-              ),
+                    },
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Builder(
+                    builder: (context) {
+                      final isLoadingMore = context.select<OrdersViewCubit, bool>(
+                        (cubit) => cubit.state.isLoadingMore,
+                      );
+                      final hasMore = context.select<OrdersViewCubit, bool>(
+                        (cubit) => cubit.state.hasMoreDeliveredOrders,
+                      );
+                      return Padding(
+                        padding: widget.layout.loadMoreSectionPadding,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: Size(64, widget.layout.minTapTargetSize),
+                            textStyle: TextStyle(fontSize: widget.layout.bodyFontSize),
+                          ),
+                          onPressed: hasMore ? widget.onLoadMoreDeliveredOrders : null,
+                          child: isLoadingMore ? CircularProgressIndicator() : Text(hasMore ? 'Load More' : 'That\'s it'),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-            SliverToBoxAdapter(
-              child: Builder(
-                builder: (context) {
-                  final isLoadingMore = context.select<OrdersViewCubit, bool>(
-                    (cubit) => cubit.state.isLoadingMore,
-                  );
-                  final hasMore = context.select<OrdersViewCubit, bool>(
-                    (cubit) => cubit.state.hasMoreDeliveredOrders,
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 100,
-                    ),
-                    child: ElevatedButton(
-                      onPressed: hasMore ? widget.onLoadMoreDeliveredOrders : null,
-                      child: isLoadingMore ? CircularProgressIndicator() : Text(hasMore ? 'Load More' : 'That\'s it'),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

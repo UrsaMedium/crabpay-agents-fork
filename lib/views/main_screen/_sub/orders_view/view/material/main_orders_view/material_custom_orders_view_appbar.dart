@@ -6,25 +6,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialCustomOrdersViewAppbar extends StatelessWidget implements PreferredSizeWidget {
-  final double height;
+  final OrdersViewLayout layout;
   final VoidCallback onBackButtonPressed;
   final VoidCallback changeSearchState;
   const MaterialCustomOrdersViewAppbar({
     super.key,
-    this.height = kToolbarHeight,
+    required this.layout,
     required this.onBackButtonPressed,
     required this.changeSearchState,
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(height);
+  Size get preferredSize => Size.fromHeight(layout.appBarPreferredHeight);
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
         Container(
-          height: MediaQuery.paddingOf(context).top * 2 + 4,
+          height: layout.appBarScrimHeight,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: .topCenter,
@@ -34,203 +34,209 @@ class MaterialCustomOrdersViewAppbar extends StatelessWidget implements Preferre
           ),
         ),
         Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top,
-            left: 8,
-            right: 8,
-          ),
-          child: Builder(
-            builder: (context) {
-              final isSearchOpen = context.select<OrdersViewCubit, bool>(
-                (cubit) => cubit.state.isSerchOpen,
-              );
-              final highGraphics = context.select<GlobalGraphicBloc, bool>(
-                (bloc) => bloc.state.highGraphics,
-              );
-              return Row(
-                mainAxisAlignment: .spaceBetween,
-                mainAxisSize: .max,
-                spacing: 4,
-                children: [
-                  Stack(
+          padding: layout.appBarPadding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: layout.width),
+              child: Builder(
+                builder: (context) {
+                  final isSearchOpen = context.select<OrdersViewCubit, bool>(
+                    (cubit) => cubit.state.isSerchOpen,
+                  );
+                  final highGraphics = context.select<GlobalGraphicBloc, bool>(
+                    (bloc) => bloc.state.highGraphics,
+                  );
+                  return Row(
+                    mainAxisAlignment: .spaceBetween,
+                    mainAxisSize: .max,
+                    spacing: layout.appBarItemSpacing,
                     children: [
-                      Material(
-                        borderRadius: .circular(24),
-                        clipBehavior: .antiAlias,
-                        color: Colors.transparent,
-                        child: BackdropFilter(
-                          enabled: highGraphics,
-                          filter: .blur(sigmaX: 12, sigmaY: 12),
-                          child: Container(
-                            height: 46,
-                            width: 46,
-                            decoration: BoxDecoration(
-                              color: context.appColorScheme.surfaceContainerHigh.withValues(
-                                alpha: highGraphics ? .5 : .97,
-                              ),
-                            ),
-                            child: IconButton(
-                              onPressed: onBackButtonPressed,
-                              icon: Icon(Icons.arrow_back_rounded),
-                            ),
-                          ),
-                        ),
-                      ),
-                      IgnorePointer(
-                        child: ShaderMask(
-                          shaderCallback: (bounds) => LinearGradient(
-                            begin: .topCenter,
-                            end: .bottomCenter,
-                            colors: [
-                              context.appColorScheme.outline.withValues(
-                                alpha: .2,
-                              ),
-                              context.appColorScheme.outline.withValues(
-                                alpha: .1,
-                              ),
-                              Colors.transparent,
-                              Colors.transparent,
-                              context.appColorScheme.outline.withValues(
-                                alpha: .1,
-                              ),
-                            ],
-                          ).createShader(bounds),
-                          child: Container(
-                            height: 46,
-                            width: 46,
-                            decoration: BoxDecoration(
-                              borderRadius: .circular(22),
-                              border: .all(color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Material(
-                          borderRadius: .circular(24),
-                          clipBehavior: .antiAlias,
-                          color: Colors.transparent,
-                          child: BackdropFilter(
-                            enabled: highGraphics,
-                            filter: .blur(sigmaX: 12, sigmaY: 12),
-                            child: Container(
-                              padding: .symmetric(horizontal: 16),
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color: context.appColorScheme.surfaceContainerHigh.withValues(
-                                  alpha: highGraphics ? .5 : .97,
+                      Stack(
+                        children: [
+                          Material(
+                            borderRadius: .circular(layout.appBarCornerRadius),
+                            clipBehavior: .antiAlias,
+                            color: Colors.transparent,
+                            child: BackdropFilter(
+                              enabled: highGraphics,
+                              filter: .blur(sigmaX: 12, sigmaY: 12),
+                              child: Container(
+                                height: layout.appBarButtonSize,
+                                width: layout.appBarButtonSize,
+                                decoration: BoxDecoration(
+                                  color: context.appColorScheme.surfaceContainerHigh.withValues(
+                                    alpha: highGraphics ? .5 : .97,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  onPressed: onBackButtonPressed,
+                                  icon: Icon(Icons.arrow_back_rounded, size: layout.appBarIconSize),
                                 ),
                               ),
-                              child: Align(
-                                alignment: .centerLeft,
-                                child: Text(
-                                  isSearchOpen ? context.l10n.search : context.l10n.orders,
-                                  style: TextStyle(
-                                    color: context.appColorScheme.primary,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          IgnorePointer(
+                            child: ShaderMask(
+                              shaderCallback: (bounds) => LinearGradient(
+                                begin: .topCenter,
+                                end: .bottomCenter,
+                                colors: [
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .2,
+                                  ),
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .1,
+                                  ),
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .1,
+                                  ),
+                                ],
+                              ).createShader(bounds),
+                              child: Container(
+                                height: layout.appBarButtonSize,
+                                width: layout.appBarButtonSize,
+                                decoration: BoxDecoration(
+                                  borderRadius: .circular(layout.appBarBorderCornerRadius),
+                                  border: .all(color: Colors.white),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            Material(
+                              borderRadius: .circular(layout.appBarCornerRadius),
+                              clipBehavior: .antiAlias,
+                              color: Colors.transparent,
+                              child: BackdropFilter(
+                                enabled: highGraphics,
+                                filter: .blur(sigmaX: 12, sigmaY: 12),
+                                child: Container(
+                                  padding: layout.appBarTitlePadding,
+                                  alignment: .centerLeft,
+                                  constraints: BoxConstraints(
+                                    minHeight: layout.appBarButtonSize,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.appColorScheme.surfaceContainerHigh.withValues(
+                                      alpha: highGraphics ? .5 : .97,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    isSearchOpen ? context.l10n.search : context.l10n.orders,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: context.appColorScheme.primary,
+                                      fontSize: layout.appBarTitleFontSize,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IgnorePointer(
+                              child: ShaderMask(
+                                shaderCallback: (bounds) => LinearGradient(
+                                  begin: .topCenter,
+                                  end: .bottomCenter,
+                                  colors: [
+                                    context.appColorScheme.outline.withValues(
+                                      alpha: .2,
+                                    ),
+                                    context.appColorScheme.outline.withValues(
+                                      alpha: .1,
+                                    ),
+                                    Colors.transparent,
+                                    Colors.transparent,
+                                    context.appColorScheme.outline.withValues(
+                                      alpha: .1,
+                                    ),
+                                  ],
+                                ).createShader(bounds),
+                                child: Container(
+                                  constraints: BoxConstraints(
+                                    minHeight: layout.appBarButtonSize,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: .circular(layout.appBarBorderCornerRadius),
+                                    border: .all(color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Stack(
+                        children: [
+                          Material(
+                            borderRadius: .circular(layout.appBarCornerRadius),
+                            clipBehavior: .antiAlias,
+                            color: Colors.transparent,
+                            child: BackdropFilter(
+                              enabled: highGraphics,
+                              filter: .blur(sigmaX: 12, sigmaY: 12),
+                              child: Container(
+                                alignment: .centerEnd,
+                                height: layout.appBarButtonSize,
+                                width: layout.appBarButtonSize,
+                                decoration: BoxDecoration(
+                                  color: context.appColorScheme.surfaceContainerHigh.withValues(
+                                    alpha: highGraphics ? .5 : .97,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  onPressed: changeSearchState,
+                                  icon: Icon(
+                                    isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
+                                    size: layout.appBarIconSize,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        IgnorePointer(
-                          child: ShaderMask(
-                            shaderCallback: (bounds) => LinearGradient(
-                              begin: .topCenter,
-                              end: .bottomCenter,
-                              colors: [
-                                context.appColorScheme.outline.withValues(
-                                  alpha: .2,
+                          IgnorePointer(
+                            child: ShaderMask(
+                              shaderCallback: (bounds) => LinearGradient(
+                                begin: .topCenter,
+                                end: .bottomCenter,
+                                colors: [
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .2,
+                                  ),
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .1,
+                                  ),
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  context.appColorScheme.outline.withValues(
+                                    alpha: .1,
+                                  ),
+                                ],
+                              ).createShader(bounds),
+                              child: Container(
+                                height: layout.appBarButtonSize,
+                                width: layout.appBarButtonSize,
+                                decoration: BoxDecoration(
+                                  borderRadius: .circular(layout.appBarBorderCornerRadius),
+                                  border: .all(color: Colors.white),
                                 ),
-                                context.appColorScheme.outline.withValues(
-                                  alpha: .1,
-                                ),
-                                Colors.transparent,
-                                Colors.transparent,
-                                context.appColorScheme.outline.withValues(
-                                  alpha: .1,
-                                ),
-                              ],
-                            ).createShader(bounds),
-                            child: Container(
-                              height: 46,
-                              decoration: BoxDecoration(
-                                borderRadius: .circular(22),
-                                border: .all(color: Colors.white),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Stack(
-                    children: [
-                      Material(
-                        borderRadius: .circular(24),
-                        clipBehavior: .antiAlias,
-                        color: Colors.transparent,
-                        child: BackdropFilter(
-                          enabled: highGraphics,
-                          filter: .blur(sigmaX: 12, sigmaY: 12),
-                          child: Container(
-                            alignment: .centerEnd,
-                            height: 46,
-                            width: 46,
-                            decoration: BoxDecoration(
-                              color: context.appColorScheme.surfaceContainerHigh.withValues(
-                                alpha: highGraphics ? .5 : .97,
-                              ),
-                            ),
-                            child: IconButton(
-                              onPressed: changeSearchState,
-                              icon: Icon(
-                                isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      IgnorePointer(
-                        child: ShaderMask(
-                          shaderCallback: (bounds) => LinearGradient(
-                            begin: .topCenter,
-                            end: .bottomCenter,
-                            colors: [
-                              context.appColorScheme.outline.withValues(
-                                alpha: .2,
-                              ),
-                              context.appColorScheme.outline.withValues(
-                                alpha: .1,
-                              ),
-                              Colors.transparent,
-                              Colors.transparent,
-                              context.appColorScheme.outline.withValues(
-                                alpha: .1,
-                              ),
-                            ],
-                          ).createShader(bounds),
-                          child: Container(
-                            height: 46,
-                            width: 46,
-                            decoration: BoxDecoration(
-                              borderRadius: .circular(22),
-                              border: .all(color: Colors.white),
-                            ),
-                          ),
-                        ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ],

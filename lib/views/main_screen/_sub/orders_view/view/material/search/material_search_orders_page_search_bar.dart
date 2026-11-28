@@ -7,11 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialSearchOrdersPageSearchBar extends StatelessWidget {
+  final OrdersViewLayout layout;
   final VoidCallback onSearchBarPressed;
   const MaterialSearchOrdersPageSearchBar({
     super.key,
+    required this.layout,
     required this.onSearchBarPressed,
   });
+
+  String _formattedDate(DateTime? date) {
+    if (date == null) {
+      return '';
+    }
+    final String converted = dateConversion(date.toString());
+    return converted.length <= 12 ? converted : converted.substring(0, 12);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +29,7 @@ class MaterialSearchOrdersPageSearchBar extends StatelessWidget {
       (bloc) => bloc.state.highGraphics,
     );
     return Material(
-      borderRadius: .circular(14),
+      borderRadius: .circular(layout.searchBarCornerRadius),
       clipBehavior: .antiAlias,
       color: Colors.transparent,
       child: Stack(
@@ -30,77 +40,86 @@ class MaterialSearchOrdersPageSearchBar extends StatelessWidget {
             child: GestureDetector(
               onTap: onSearchBarPressed,
               child: Container(
-                height: 64,
-                padding: EdgeInsets.all(4),
+                constraints: BoxConstraints(minHeight: layout.searchBarMinHeight),
+                padding: layout.searchBarPadding,
                 decoration: BoxDecoration(
                   color: context.appColorScheme.surfaceContainerHigh.withValues(
                     alpha: highGraphics ? .5 : .97,
                   ),
                 ),
-                child: Stack(
+                child: Column(
+                  spacing: layout.searchBarSpacing,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Column(
-                      spacing: 4,
-                      children: [
-                        Text(
-                          context.l10n.tapHereToPickDates,
-                          style: TextStyle(
-                            color: context.appColorScheme.primary,
-                            fontWeight: .bold,
-                          ),
-                        ),
-                        Builder(
-                          builder: (context) {
-                            final fromDate = context.select<OrdersViewCubit, DateTime?>(
-                              (cubit) => cubit.state.fromDate,
-                            );
-                            final toDate = context.select<OrdersViewCubit, DateTime?>(
-                              (cubit) => cubit.state.toDate,
-                            );
-                            return Row(
-                              mainAxisAlignment: .spaceAround,
-                              children: [
-                                Text(
-                                  '${context.l10n.from_date}: ${fromDate == null ? '' : dateConversion(fromDate.toString()).substring(0, 12)}',
-                                  style: TextStyle(
-                                    color: context.appColorScheme.onSurface,
-                                  ),
+                    Text(
+                      context.l10n.tapHereToPickDates,
+                      style: TextStyle(
+                        color: context.appColorScheme.primary,
+                        fontWeight: .bold,
+                        fontSize: layout.searchBarTitleFontSize,
+                      ),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final fromDate = context.select<OrdersViewCubit, DateTime?>(
+                          (cubit) => cubit.state.fromDate,
+                        );
+                        final toDate = context.select<OrdersViewCubit, DateTime?>(
+                          (cubit) => cubit.state.toDate,
+                        );
+                        return Row(
+                          mainAxisAlignment: .spaceAround,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                '${context.l10n.from_date}: ${_formattedDate(fromDate)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.appColorScheme.onSurface,
+                                  fontSize: layout.searchBarDateFontSize,
                                 ),
-                                Text(
-                                  '${context.l10n.to_date}: ${toDate == null ? '' : dateConversion(toDate.toString()).substring(0, 12)}',
-                                  style: TextStyle(
-                                    color: context.appColorScheme.onSurface,
-                                  ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                '${context.l10n.to_date}: ${_formattedDate(toDate)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.appColorScheme.onSurface,
+                                  fontSize: layout.searchBarDateFontSize,
                                 ),
-                              ],
-                            );
-                          },
-                        ),
-                      ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          IgnorePointer(
-            child: ShaderMask(
-              shaderCallback: (bounds) => LinearGradient(
-                begin: .topCenter,
-                end: .bottomCenter,
-                colors: [
-                  context.appColorScheme.outline.withValues(alpha: .2),
-                  context.appColorScheme.outline.withValues(alpha: .1),
-                  Colors.transparent,
-                  Colors.transparent,
-                  context.appColorScheme.outline.withValues(alpha: .1),
-                ],
-              ).createShader(bounds),
-              child: Container(
-                height: 64,
-                decoration: BoxDecoration(
-                  borderRadius: .circular(14),
-                  border: .all(color: Colors.white),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ShaderMask(
+                shaderCallback: (bounds) => LinearGradient(
+                  begin: .topCenter,
+                  end: .bottomCenter,
+                  colors: [
+                    context.appColorScheme.outline.withValues(alpha: .2),
+                    context.appColorScheme.outline.withValues(alpha: .1),
+                    Colors.transparent,
+                    Colors.transparent,
+                    context.appColorScheme.outline.withValues(alpha: .1),
+                  ],
+                ).createShader(bounds),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: .circular(layout.searchBarCornerRadius),
+                    border: .all(color: Colors.white),
+                  ),
                 ),
               ),
             ),

@@ -8,11 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialOrderCard extends StatelessWidget {
+  final OrdersViewLayout layout;
   final CrabOrder crabOrder;
   final Function(String) onSupportSendMessagePressed;
   final VoidCallback onOrederCardPressed;
   const MaterialOrderCard({
     super.key,
+    required this.layout,
     required this.onSupportSendMessagePressed,
     required this.crabOrder,
     required this.onOrederCardPressed,
@@ -21,37 +23,45 @@ class MaterialOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: EdgeInsets.only(top: layout.cardTopSpacing),
       child: GestureDetector(
         onTap: onOrederCardPressed,
         child: Card(
           color: context.appColorScheme.surfaceContainerLowest,
           margin: .all(0),
-          shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: .circular(layout.cardCornerRadius)),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: layout.cardInnerPadding,
             child: Column(
-              spacing: 8,
+              spacing: layout.cardSectionSpacing,
               children: [
                 Container(
-                  margin: const .only(bottom: 8),
-                  padding: const .symmetric(horizontal: 16, vertical: 4),
+                  margin: EdgeInsets.only(bottom: layout.cardHeaderBottomMargin),
+                  padding: layout.cardHeaderPadding,
                   decoration: BoxDecoration(
                     color: context.appColorScheme.surfaceContainerLow,
-                    borderRadius: .circular(12),
+                    borderRadius: .circular(layout.cardInnerCornerRadius),
                   ),
                   child: Row(
                     mainAxisAlignment: .spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(
-                            crabOrder.orderDate,
-                            style: const TextStyle(fontWeight: .w600),
-                          ),
-                          Text('${context.l10n.order}: ${crabOrder.orderIdToDisplay}'),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(
+                              crabOrder.orderDate,
+                              style: TextStyle(
+                                fontWeight: .w600,
+                                fontSize: layout.cardTitleFontSize,
+                              ),
+                            ),
+                            Text(
+                              '${context.l10n.order}: ${crabOrder.orderIdToDisplay}',
+                              style: TextStyle(fontSize: layout.cardMetaFontSize),
+                            ),
+                          ],
+                        ),
                       ),
                       Builder(
                         builder: (context) {
@@ -59,17 +69,23 @@ class MaterialOrderCard extends StatelessWidget {
                             (cubit) => cubit.state.isSupportMessageSending,
                           );
                           return IconButton(
+                            constraints: BoxConstraints(
+                              minWidth: layout.minTapTargetSize,
+                              minHeight: layout.minTapTargetSize,
+                            ),
                             onPressed: isMessageSending
                                 ? null
                                 : () => onSupportSendMessagePressed(
                                     'The user requested help on order: \n ${crabOrder.orderId}',
                                   ),
                             icon: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   context.l10n.support,
                                   style: TextStyle(
                                     fontWeight: .w500,
+                                    fontSize: layout.cardMetaFontSize,
                                     color: context.appColorScheme.onPrimaryContainer,
                                   ),
                                 ),
@@ -77,6 +93,7 @@ class MaterialOrderCard extends StatelessWidget {
                                     ? CircularProgressIndicator()
                                     : Icon(
                                         Icons.send_rounded,
+                                        size: layout.cardIconSize,
                                         color: context.appColorScheme.onPrimaryContainer,
                                       ),
                               ],
@@ -88,39 +105,61 @@ class MaterialOrderCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  margin: .symmetric(horizontal: 8),
+                  margin: EdgeInsets.symmetric(horizontal: layout.cardImagesHorizontalMargin),
                   child: _MaterialCustomWidgetRowOfImages(
+                    layout: layout,
                     images: crabOrder.itemsToImagesMap.values.toList(),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
+                  padding: layout.cardStatsPadding,
                   child: Row(
                     mainAxisAlignment: .spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(context.l10n.delivered),
-                          Text(' ${crabOrder.amountOfDeliveredItems}'),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(
+                              context.l10n.delivered,
+                              style: TextStyle(fontSize: layout.cardMetaFontSize),
+                            ),
+                            Text(
+                              ' ${crabOrder.amountOfDeliveredItems}',
+                              style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                            ),
+                          ],
+                        ),
                       ),
-                      Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(context.l10n.products),
-                          Text(' ${crabOrder.amountOfItems}'),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(
+                              context.l10n.products,
+                              style: TextStyle(fontSize: layout.cardMetaFontSize),
+                            ),
+                            Text(
+                              ' ${crabOrder.amountOfItems}',
+                              style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                            ),
+                          ],
+                        ),
                       ),
-                      Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(context.l10n.orderPrice),
-                          Text(' \$${crabOrder.orderPrice}'),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(
+                              context.l10n.orderPrice,
+                              style: TextStyle(fontSize: layout.cardMetaFontSize),
+                            ),
+                            Text(
+                              ' \$${crabOrder.orderPrice}',
+                              style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -135,17 +174,18 @@ class MaterialOrderCard extends StatelessWidget {
 }
 
 class _MaterialCustomWidgetRowOfImages extends StatelessWidget {
+  final OrdersViewLayout layout;
   final List<String> images;
-  const _MaterialCustomWidgetRowOfImages({required this.images});
+  const _MaterialCustomWidgetRowOfImages({required this.layout, required this.images});
 
   List<Widget> _rowOfImages(BuildContext context) {
     List<Widget> result = [];
     for (var image in images.length > 5 ? images.getRange(0, 6) : images) {
       result.add(
         Container(
-          height: 40,
-          width: 40,
-          decoration: BoxDecoration(borderRadius: .circular(4)),
+          height: layout.cardThumbnailSize,
+          width: layout.cardThumbnailSize,
+          decoration: BoxDecoration(borderRadius: .circular(layout.cardThumbnailCornerRadius)),
           clipBehavior: .antiAlias,
           child: CachedNetworkImage(
             imageUrl: 'https://deviantakuma.com/crabpay/images/products/$image.png',
@@ -156,9 +196,9 @@ class _MaterialCustomWidgetRowOfImages extends StatelessWidget {
               child: Text(context.l10n.emptyKey),
             ),
             placeholder: (context, url) => MaterialShimeringPlaceHolder(
-              width: 40,
-              height: 40,
-              cornerRadius: 4,
+              width: layout.cardThumbnailSize,
+              height: layout.cardThumbnailSize,
+              cornerRadius: layout.cardThumbnailCornerRadius,
               color: context.appColorScheme.surfaceContainerHigh,
             ),
           ),
@@ -168,15 +208,18 @@ class _MaterialCustomWidgetRowOfImages extends StatelessWidget {
     if (images.length > 5) {
       result.add(
         Container(
-          margin: .symmetric(horizontal: 8),
+          margin: .symmetric(horizontal: layout.cardImagesHorizontalMargin / 2),
           alignment: .center,
-          height: 30,
-          width: 40,
+          height: layout.cardMoreBadgeHeight,
+          width: layout.cardMoreBadgeWidth,
           decoration: BoxDecoration(
             color: context.appColorScheme.surfaceContainerHighest,
-            borderRadius: .circular(12),
+            borderRadius: .circular(layout.cardMoreBadgeCornerRadius),
           ),
-          child: Text('+${images.length - 6}'),
+          child: Text(
+            '+${images.length - 6}',
+            style: TextStyle(fontSize: layout.cardMoreBadgeFontSize),
+          ),
         ),
       );
     }
@@ -185,6 +228,10 @@ class _MaterialCustomWidgetRowOfImages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(spacing: 2, children: _rowOfImages(context));
+    return Wrap(
+      spacing: layout.cardImageSpacing,
+      runSpacing: layout.cardImageSpacing,
+      children: _rowOfImages(context),
+    );
   }
 }

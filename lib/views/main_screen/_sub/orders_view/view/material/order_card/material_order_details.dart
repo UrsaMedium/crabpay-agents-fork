@@ -4,17 +4,20 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/dat
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_model.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showMaterialOrderDetailsDialog({
   required BuildContext context,
   required CrabOrder order,
+  required OrdersViewLayout layout,
   required Function(String) onSupportSendMessagePressed,
 }) {
   return showDialog<void>(
     context: context,
     builder: (context) => MaterialOrderDetails(
+      layout: layout,
       order: order,
       onSupportSendMessagePressed: onSupportSendMessagePressed,
     ),
@@ -30,10 +33,12 @@ String generateDetails(CartItem cartItem) {
 }
 
 class MaterialOrderDetails extends StatelessWidget {
+  final OrdersViewLayout layout;
   final Function(String) onSupportSendMessagePressed;
   final CrabOrder order;
   const MaterialOrderDetails({
     super.key,
+    required this.layout,
     required this.order,
     required this.onSupportSendMessagePressed,
   });
@@ -41,39 +46,51 @@ class MaterialOrderDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: .circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: .circular(layout.dialogCornerRadius)),
       child: Container(
-        margin: .all(4),
-        height: 360,
-        width: MediaQuery.widthOf(context) - 16,
+        margin: layout.dialogOuterMargin,
+        constraints: BoxConstraints(
+          maxWidth: layout.dialogWidth,
+          maxHeight: layout.dialogMaxHeight,
+        ),
         child: Column(
-          spacing: 4,
-          crossAxisAlignment: .start,
+          spacing: layout.dialogSectionSpacing,
+          crossAxisAlignment: .stretch,
           children: [
             Card(
               color: context.appColorScheme.surfaceContainerLowest,
               margin: .all(0),
-              shape: RoundedRectangleBorder(borderRadius: .circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: .circular(layout.dialogInnerCornerRadius)),
               child: Container(
-                padding: const .symmetric(horizontal: 16, vertical: 4),
+                padding: layout.cardHeaderPadding,
                 child: Column(
                   children: [
                     Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Text(
-                              order.orderDate,
-                              style: const TextStyle(fontWeight: .w600),
-                            ),
-                            Text(
-                              '${context.l10n.order}: ${order.orderIdToDisplay}',
-                            ),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Text(
+                                order.orderDate,
+                                style: TextStyle(
+                                  fontWeight: .w600,
+                                  fontSize: layout.cardTitleFontSize,
+                                ),
+                              ),
+                              Text(
+                                '${context.l10n.order}: ${order.orderIdToDisplay}',
+                                style: TextStyle(fontSize: layout.cardMetaFontSize),
+                              ),
+                            ],
+                          ),
                         ),
                         IconButton(
+                          constraints: BoxConstraints(
+                            minWidth: layout.minTapTargetSize,
+                            minHeight: layout.minTapTargetSize,
+                          ),
                           onPressed: () {
                             onSupportSendMessagePressed(
                               'The user requested help on order: \n ${order.orderId}',
@@ -81,16 +98,19 @@ class MaterialOrderDetails extends StatelessWidget {
                             context.pop();
                           },
                           icon: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 context.l10n.support,
                                 style: TextStyle(
                                   fontWeight: .w500,
+                                  fontSize: layout.cardMetaFontSize,
                                   color: context.appColorScheme.onPrimaryContainer,
                                 ),
                               ),
                               Icon(
                                 Icons.send_rounded,
+                                size: layout.cardIconSize,
                                 color: context.appColorScheme.onPrimaryContainer,
                               ),
                             ],
@@ -99,33 +119,54 @@ class MaterialOrderDetails extends StatelessWidget {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
+                      padding: layout.cardStatsPadding,
                       child: Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(context.l10n.delivered),
-                              Text(' ${order.amountOfDeliveredItems}'),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  context.l10n.delivered,
+                                  style: TextStyle(fontSize: layout.cardMetaFontSize),
+                                ),
+                                Text(
+                                  ' ${order.amountOfDeliveredItems}',
+                                  style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                                ),
+                              ],
+                            ),
                           ),
-                          Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(context.l10n.products),
-                              Text(' ${order.amountOfItems}'),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  context.l10n.products,
+                                  style: TextStyle(fontSize: layout.cardMetaFontSize),
+                                ),
+                                Text(
+                                  ' ${order.amountOfItems}',
+                                  style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                                ),
+                              ],
+                            ),
                           ),
-                          Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(context.l10n.orderPrice),
-                              Text(' \$${order.orderPrice}'),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  context.l10n.orderPrice,
+                                  style: TextStyle(fontSize: layout.cardMetaFontSize),
+                                ),
+                                Text(
+                                  ' \$${order.orderPrice}',
+                                  style: TextStyle(fontSize: layout.cardStatValueFontSize),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -138,29 +179,27 @@ class MaterialOrderDetails extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: context.appColorScheme.surfaceContainerLow,
-                  borderRadius: .circular(20),
+                  borderRadius: .circular(layout.dialogInnerCornerRadius),
                 ),
-                // height: 244,
                 child: CustomScrollView(
                   slivers: [
                     SliverPadding(
-                      padding: .all(12),
+                      padding: layout.dialogListPadding,
                       sliver: SliverList.builder(
                         itemCount: order.items.length,
                         itemBuilder: (context, index) {
                           return Container(
-                            margin: .only(bottom: 4),
-                            width: 288,
+                            margin: EdgeInsets.only(bottom: layout.dialogItemSpacing),
                             child: Row(
                               crossAxisAlignment: .start,
                               mainAxisAlignment: .spaceBetween,
                               children: [
                                 Container(
-                                  margin: .only(top: 8),
-                                  height: 40,
-                                  width: 40,
+                                  margin: layout.dialogItemImageMargin,
+                                  height: layout.cardThumbnailSize,
+                                  width: layout.cardThumbnailSize,
                                   decoration: BoxDecoration(
-                                    borderRadius: .circular(8),
+                                    borderRadius: .circular(layout.dialogItemImageCornerRadius),
                                   ),
                                   clipBehavior: .antiAlias,
                                   child: CachedNetworkImage(
@@ -173,29 +212,27 @@ class MaterialOrderDetails extends StatelessWidget {
                                       child: Text(context.l10n.emptyKey),
                                     ),
                                     placeholder: (context, url) => MaterialShimeringPlaceHolder(
-                                      width: 40,
-                                      height: 40,
-                                      cornerRadius: 8,
+                                      width: layout.cardThumbnailSize,
+                                      height: layout.cardThumbnailSize,
+                                      cornerRadius: layout.dialogItemImageCornerRadius,
                                       color: context.appColorScheme.surfaceContainerHigh,
                                     ),
                                   ),
                                 ),
                                 Expanded(
                                   child: Padding(
-                                    padding: .symmetric(
-                                      horizontal: 16.0,
-                                      vertical: 4,
-                                    ),
+                                    padding: layout.dialogItemContentPadding,
                                     child: Column(
                                       crossAxisAlignment: .start,
                                       children: [
                                         Text(
                                           order.itemsToProductMap.values.toList()[index].name,
+                                          style: TextStyle(fontSize: layout.bodyFontSize),
                                         ),
                                         Text(
                                           '${order.items[index].checkoutPrice}',
                                           style: TextStyle(
-                                            fontSize: 14,
+                                            fontSize: layout.priceFontSize,
                                             color: context.appColorScheme.primary,
                                             fontWeight: .w600,
                                           ),
@@ -203,12 +240,12 @@ class MaterialOrderDetails extends StatelessWidget {
                                         Container(
                                           decoration: BoxDecoration(
                                             color: context.appColorScheme.surfaceContainerHigh,
-                                            borderRadius: .circular(10),
+                                            borderRadius: .circular(layout.detailsChipCornerRadius),
                                           ),
-                                          padding: .all(4),
+                                          padding: layout.detailsChipPadding,
                                           child: Text(
                                             generateDetails(order.items[index]),
-                                            style: TextStyle(fontSize: 12),
+                                            style: TextStyle(fontSize: layout.detailsChipFontSize),
                                           ),
                                         ),
                                       ],
@@ -216,6 +253,10 @@ class MaterialOrderDetails extends StatelessWidget {
                                   ),
                                 ),
                                 IconButton(
+                                  constraints: BoxConstraints(
+                                    minWidth: layout.minTapTargetSize,
+                                    minHeight: layout.minTapTargetSize,
+                                  ),
                                   onPressed: () {
                                     onSupportSendMessagePressed(
                                       'The user requested help on order: \n ${order.orderId} about ${order.items[index].id} (${order.items[index].productName})',
@@ -223,16 +264,19 @@ class MaterialOrderDetails extends StatelessWidget {
                                     context.pop();
                                   },
                                   icon: Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
                                         context.l10n.support,
                                         style: TextStyle(
                                           fontWeight: .w500,
+                                          fontSize: layout.cardMetaFontSize,
                                           color: context.appColorScheme.onPrimaryContainer,
                                         ),
                                       ),
                                       Icon(
                                         Icons.send_rounded,
+                                        size: layout.cardIconSize,
                                         color: context.appColorScheme.onPrimaryContainer,
                                       ),
                                     ],

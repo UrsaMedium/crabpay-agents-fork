@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialOrdersView extends StatelessWidget {
+  final OrdersViewLayout layout;
   final VoidCallback onBackButtonPressed;
   final PageController pageController;
   final Function(int) onPageSwiped;
@@ -16,6 +17,7 @@ class MaterialOrdersView extends StatelessWidget {
   final VoidCallback onSearchBarPressed;
   const MaterialOrdersView({
     super.key,
+    required this.layout,
     required this.onBackButtonPressed,
     required this.pageController,
     required this.onPageSwiped,
@@ -36,6 +38,7 @@ class MaterialOrdersView extends StatelessWidget {
           extendBody: true,
           extendBodyBehindAppBar: true,
           appBar: MaterialCustomOrdersViewAppbar(
+            layout: layout,
             onBackButtonPressed: onBackButtonPressed,
             changeSearchState: changeSearchState,
           ),
@@ -48,11 +51,20 @@ class MaterialOrdersView extends StatelessWidget {
               children: [
                 pageBuilder(context, 2),
                 Positioned(
-                  top: MediaQuery.paddingOf(context).top * 2 + 12,
-                  left: 8,
-                  right: 8,
-                  child: MaterialSearchOrdersPageSearchBar(
-                    onSearchBarPressed: onSearchBarPressed,
+                  top: layout.secondaryBarTopOffset,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: layout.width),
+                      child: Padding(
+                        padding: layout.secondaryBarHorizontalPadding,
+                        child: MaterialSearchOrdersPageSearchBar(
+                          layout: layout,
+                          onSearchBarPressed: onSearchBarPressed,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -67,11 +79,20 @@ class MaterialOrdersView extends StatelessWidget {
                   itemBuilder: (context, index) => pageBuilder(context, index),
                 ),
                 Positioned(
-                  top: MediaQuery.paddingOf(context).top * 2 + 12,
-                  left: 8,
-                  right: 8,
-                  child: MaterialCustomOrdersViewPageBar(
-                    onPageSelected: (index) => onPageSelected(index),
+                  top: layout.secondaryBarTopOffset,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: layout.width),
+                      child: Padding(
+                        padding: layout.secondaryBarHorizontalPadding,
+                        child: MaterialCustomOrdersViewPageBar(
+                          layout: layout,
+                          onPageSelected: (index) => onPageSelected(index),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

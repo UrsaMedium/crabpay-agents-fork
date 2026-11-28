@@ -5,6 +5,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/car
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_model.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/order_card/material_order_details.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/search/custom_syncfusion_date_range_dialog.dart';
@@ -33,6 +34,7 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   @override
   void initState() {
     _ordersViewCubit = OrdersViewCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
       chatBloc: context.read<ChatBloc>(),
       cartBloc: context.read<CartBloc>(),
       products: context.read<DatabaseBloc>().state.products ?? [],
@@ -57,25 +59,33 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   @override
   void dispose() {
     _ordersViewCubit.close();
+    _pageController.dispose();
     super.dispose();
   }
 
-  Widget _pageBuilder({required BuildContext context, required int index}) {
+  Widget _pageBuilder({
+    required BuildContext context,
+    required int index,
+    required OrdersViewLayout layout,
+  }) {
     Widget result;
     if (index == 0) {
       result = MaterialNotDeliveredOrdersPage(
+        layout: layout,
         onLoadMoreNotDeliveredOrders: () => _onLoadMoreNotDeliveredOrders(context),
         onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
         onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
       );
     } else if (index == 1) {
       result = MaterialDeliveredOrdersPage(
+        layout: layout,
         onLoadMoreDeliveredOrders: () => _onLoadMoreDeliveredOrders(context),
         onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
         onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
       );
     } else {
       result = MaterialSearchedOrdersPage(
+        layout: layout,
         onLoadMoreSearchedOrders: (p0, p1, p2) => _onLoadMoreSearchedOrders(
           context: context,
           fromDate: p0,
@@ -146,7 +156,10 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   }
 
   void _onSearchBarPressed(BuildContext context) async {
-    final dateRange = await openDateRangePicker(context);
+    final dateRange = await openDateRangePicker(
+      context,
+      layout: _ordersViewCubit.state.layout,
+    );
     if (dateRange?.startDate != null && dateRange?.endDate != null && context.mounted) {
       _ordersViewCubit.setSearchFilterParameters(
         dateRange?.startDate,
@@ -188,6 +201,7 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
     await showMaterialOrderDetailsDialog(
       context: context,
       order: order,
+      layout: _ordersViewCubit.state.layout,
       onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
     );
   }
@@ -216,9 +230,18 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
                 // return CupertinoOrdersView();
               }
 
+              final layout = context.select<OrdersViewCubit, OrdersViewLayout>(
+                (cubit) => cubit.state.layout,
+              );
+
               return MaterialOrdersView(
+                layout: layout,
                 onBackButtonPressed: () => _onBackButtonPressed(context),
-                pageBuilder: (context, index) => _pageBuilder(context: context, index: index),
+                pageBuilder: (context, index) => _pageBuilder(
+                  context: context,
+                  index: index,
+                  layout: layout,
+                ),
                 onPageSwiped: (index) => _onPageSwiped(index),
                 pageController: _pageController,
                 onPageSelected: (index) => _onPageSelected(index),
