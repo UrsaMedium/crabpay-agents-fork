@@ -1,4 +1,4 @@
-import 'package:crabpay/views/custom_ui_elements/widgets/material_bottom_sheet_page_gorouter_interface.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_bottom_sheet_page_gorouter_interface.dart';
 import 'package:flutter/widgets.dart';
 
 /// Builds the modal bottom sheet page used by the platform-agnostic routes.

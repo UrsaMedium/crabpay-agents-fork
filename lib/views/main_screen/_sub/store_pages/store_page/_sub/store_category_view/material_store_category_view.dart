@@ -1,5 +1,5 @@
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/product_card.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/product_card.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/store_category_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart';
 import 'package:material_ui/material_ui.dart';
