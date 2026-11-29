@@ -24,13 +24,16 @@ class MaterialAppNavBar extends StatelessWidget {
           left: 0,
           right: 0,
           child: Container(
-            height: layout.navBarScrimHeight,
+            height: layout.navBarScrimHeight * 1.3,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: .bottomCenter,
                 end: .topCenter,
                 colors: [
                   context.appColorScheme.surfaceContainerLowest,
+                  context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0.8),
+                  context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0.5),
+                  context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0.1),
                   context.appColorScheme.surfaceContainerLowest.withValues(alpha: 0),
                 ],
               ),

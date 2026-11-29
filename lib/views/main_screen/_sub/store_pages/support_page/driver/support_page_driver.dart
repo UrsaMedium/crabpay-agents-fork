@@ -9,6 +9,7 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/material
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 
 class SupportPageDriver extends StatefulWidget {
   static final routeName = AppRoutes.support.name;
@@ -79,14 +80,21 @@ class _SupportPageDriverState extends State<SupportPageDriver> with AutomaticKee
     super.build(context);
     return BlocProvider.value(
       value: _supportPageCubit,
-      child: Builder(
-        builder: (context) {
-          return MaterialSupportPageView(
-            onDonwArrowPressed: () => _onDownArrowPressed(context),
-            onSendPressed: () => _onSendPressed(context),
-            onStartChatPressed: () => _onStartChatPressed(context),
-          );
-        },
+      child: KeyboardDetection(
+        controller: KeyboardDetectionController(
+          onChanged: (state) {
+            _supportPageCubit.syncKeybaordState(keyboardState: state);
+          },
+        ),
+        child: Builder(
+          builder: (context) {
+            return MaterialSupportPageView(
+              onDonwArrowPressed: () => _onDownArrowPressed(context),
+              onSendPressed: () => _onSendPressed(context),
+              onStartChatPressed: () => _onStartChatPressed(context),
+            );
+          },
+        ),
       ),
     );
   }

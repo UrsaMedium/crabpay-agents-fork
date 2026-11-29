@@ -166,18 +166,21 @@ class MaterialSupportPageView extends StatelessWidget {
                       ),
                     ),
                   ),
-                Positioned(
-                  bottom: layout.inputBarBottomOffset,
-                  right: layout.inputBarHorizontalInset,
-                  left: layout.inputBarHorizontalInset,
-                  child: Stack(
-                    children: [
-                      Builder(
-                        builder: (context) {
-                          final highGraphics = context.select<GlobalGraphicBloc, bool>(
-                            (bloc) => bloc.state.highGraphics,
-                          );
-                          return Material(
+                Builder(
+                  builder: (context) {
+                    final highGraphics = context.select<GlobalGraphicBloc, bool>(
+                      (bloc) => bloc.state.highGraphics,
+                    );
+                    final isKeyboardOn = context.select<SupportPageCubit, bool>(
+                      (bloc) => bloc.state.isKeybordOn,
+                    );
+                    return Positioned(
+                      bottom: isKeyboardOn ? layout.padding : layout.inputBarBottomOffset,
+                      right: layout.inputBarHorizontalInset,
+                      left: layout.inputBarHorizontalInset,
+                      child: Stack(
+                        children: [
+                          Material(
                             color: Colors.transparent,
                             borderRadius: .circular(layout.inputBarCornerRadius),
                             clipBehavior: .antiAlias,
@@ -240,34 +243,34 @@ class MaterialSupportPageView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: ShaderMask(
-                            shaderCallback: (bounds) => LinearGradient(
-                              begin: .topCenter,
-                              end: .bottomCenter,
-                              colors: [
-                                context.appColorScheme.outline.withValues(alpha: .2),
-                                context.appColorScheme.outline.withValues(alpha: .1),
-                                Colors.transparent,
-                                Colors.transparent,
-                                context.appColorScheme.outline.withValues(alpha: .1),
-                              ],
-                            ).createShader(bounds),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: .circular(layout.inputBarCornerRadius),
-                                border: .all(color: Colors.white),
+                          ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: ShaderMask(
+                                shaderCallback: (bounds) => LinearGradient(
+                                  begin: .topCenter,
+                                  end: .bottomCenter,
+                                  colors: [
+                                    context.appColorScheme.outline.withValues(alpha: .2),
+                                    context.appColorScheme.outline.withValues(alpha: .1),
+                                    Colors.transparent,
+                                    Colors.transparent,
+                                    context.appColorScheme.outline.withValues(alpha: .1),
+                                  ],
+                                ).createShader(bounds),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: .circular(layout.inputBarCornerRadius),
+                                    border: .all(color: Colors.white),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ],
             ),

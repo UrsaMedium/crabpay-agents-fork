@@ -13,6 +13,7 @@ class MaterialCrabPayApp extends StatelessWidget {
     final overlayKey = GlobalKey<OverlayState>();
     return SafeArea(
       top: false,
+      bottom: false,
       child: DynamicColorBuilder(
         builder: (lightDynamic, darkDynamic) {
           return MaterialApp.router(

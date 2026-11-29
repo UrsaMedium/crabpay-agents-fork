@@ -10,6 +10,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 
 /// Every layout value the support page needs, derived once per layout sync so
 /// the views can render them without any arithmetic.
@@ -199,6 +200,7 @@ class SupportPageState extends Equatable {
   final bool isGettingThread;
   final bool isSenndingMessage;
   final SupportPageLayout layout;
+  final bool isKeybordOn;
 
   const SupportPageState({
     this.showDownScrollArrow = false,
@@ -211,6 +213,7 @@ class SupportPageState extends Equatable {
     this.isSenndingMessage = false,
     this.sentMessage,
     required this.layout,
+    this.isKeybordOn = false,
   });
 
   /// Builds the state with every derived layout value from [layout].
@@ -237,6 +240,7 @@ class SupportPageState extends Equatable {
     bool? isSendingMessage,
     ChatMessage? sentMessage,
     SupportPageLayout? layout,
+    bool? isKeybordOn,
   }) {
     return SupportPageState(
       showDownScrollArrow: showDownScrollArrow ?? this.showDownScrollArrow,
@@ -249,6 +253,7 @@ class SupportPageState extends Equatable {
       isSenndingMessage: isSendingMessage ?? isSenndingMessage,
       sentMessage: sentMessage ?? this.sentMessage,
       layout: layout ?? this.layout,
+      isKeybordOn: isKeybordOn ?? this.isKeybordOn,
     );
   }
 
@@ -264,6 +269,7 @@ class SupportPageState extends Equatable {
     sentMessage,
     isSenndingMessage,
     layout,
+    isKeybordOn,
   ];
 }
 
@@ -301,6 +307,16 @@ class SupportPageCubit extends Cubit<SupportPageState> {
   void _syncLayout(AppLayoutState layout) => emit(
     state.copyWith(layout: SupportPageLayout.fromAppLayout(layout)),
   );
+
+  void syncKeybaordState({required KeyboardState keyboardState}) {
+    final bool isIt =
+        (keyboardState == KeyboardState.visible ||
+        keyboardState == KeyboardState.hiding ||
+        keyboardState == KeyboardState.visibling);
+    emit(
+      state.copyWith(isKeybordOn: isIt),
+    );
+  }
 
   void _syncChatBloc(ChatState chatState) {
     if (chatState.status == ChatStates.messagesUpdated) {
