@@ -402,7 +402,7 @@
       }
     }
   },
-  "featuredndeals": "Популярные\nДела",
+  "featuredndeals": "Популярные",
   "more": "Ещё",
   "failedToSendTheMessage": "Не удалось отправить сообщение :(",
   "oopsNoChatThread": "Упс, нет ветки чата",

@@ -47,8 +47,6 @@
     { "action": "shell", "resource": "uname *", "effect": "allow" },
     { "action": "shell", "resource": "whoami", "effect": "allow" },
     { "action": "shell", "resource": "date *", "effect": "allow" },
-    { "action": "shell", "resource": "env", "effect": "allow" },
-    { "action": "shell", "resource": "printenv *", "effect": "allow" },
 
     { "action": "shell", "resource": "flutter analyze *", "effect": "allow" },
     { "action": "shell", "resource": "dart analyze *", "effect": "allow" },
@@ -61,6 +59,7 @@
     { "action": "shell", "resource": "flutter pub deps *", "effect": "allow" },
     { "action": "shell", "resource": "flutter pub outdated *", "effect": "allow" },
     { "action": "shell", "resource": "dart format --output=none *", "effect": "allow" },
+    { "action": "shell", "resource": "dart format *", "effect": "allow" },
 
     { "action": "shell", "resource": "*>*", "effect": "ask" },
     { "action": "shell", "resource": "flutter test *--update-goldens*", "effect": "ask" },

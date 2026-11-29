@@ -637,7 +637,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get featuredndeals => 'Популярные\nДела';
+  String get featuredndeals => 'Популярные';
 
   @override
   String get more => 'Ещё';
