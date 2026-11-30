@@ -1,4 +1,4 @@
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout_config.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout_config.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 

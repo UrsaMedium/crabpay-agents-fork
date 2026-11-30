@@ -1,7 +1,7 @@
 import 'dart:ui' show FlutterView, PlatformDispatcher, ViewPadding;
 
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout_config.dart';
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout/app_layout_state.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout_config.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
