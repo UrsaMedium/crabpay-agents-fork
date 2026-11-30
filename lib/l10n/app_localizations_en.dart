@@ -146,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boo => 'BOO';
 
   @override
-  String get turnOnRussian => 'Turn on Russian';
+  String get turnOnEnglish => 'Turn on English';
 
   @override
   String productNameUi(String productName) {

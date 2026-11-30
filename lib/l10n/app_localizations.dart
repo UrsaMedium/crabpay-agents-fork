@@ -363,11 +363,11 @@ abstract class AppLocalizations {
   /// **'BOO'**
   String get boo;
 
-  /// No description provided for @turnOnRussian.
+  /// No description provided for @turnOnEnglish.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Russian'**
-  String get turnOnRussian;
+  /// **'Turn on English'**
+  String get turnOnEnglish;
 
   /// No description provided for @productNameUi.
   ///

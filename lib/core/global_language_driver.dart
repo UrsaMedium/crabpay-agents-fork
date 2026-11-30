@@ -2,19 +2,19 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
 class GlobalLanguageState extends Equatable {
-  final bool isRu;
-  const GlobalLanguageState({this.isRu = false});
+  final bool isEn;
+  const GlobalLanguageState({this.isEn = false});
 
-  GlobalLanguageState copyWith({bool? isRu}) => GlobalLanguageState(isRu: isRu ?? this.isRu);
+  GlobalLanguageState copyWith({bool? isEn}) => GlobalLanguageState(isEn: isEn ?? this.isEn);
 
   @override
-  List<Object?> get props => [isRu];
+  List<Object?> get props => [isEn];
 }
 
 class GlobalLanguageCubit extends Cubit<GlobalLanguageState> {
   GlobalLanguageCubit() : super(GlobalLanguageState());
 
-  void setRuLang({required bool isRu}) {
-    emit(state.copyWith(isRu: isRu));
+  void setEnLang({required bool isEn}) {
+    emit(state.copyWith(isEn: isEn));
   }
 }

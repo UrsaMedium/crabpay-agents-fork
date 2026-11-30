@@ -90,8 +90,8 @@
   "@eeeeeh": {},
   "boo": "BOO",
   "@boo": {},
-  "turnOnRussian": "Turn on Russian",
-  "@turnOnRussian": {},
+  "turnOnEnglish": "Turn on English",
+  "@turnOnEnglish": {},
   "productNameUi": "Product Name: {productName}",
   "@productNameUi": {
     "placeholders": {

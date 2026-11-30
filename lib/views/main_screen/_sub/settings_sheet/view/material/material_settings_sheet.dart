@@ -22,8 +22,8 @@ class MaterialSettingsSheet extends StatelessWidget {
     final highGraphics = context.select<GlobalGraphicBloc, bool>(
       (bloc) => bloc.state.highGraphics,
     );
-    final isRu = context.select<GlobalLanguageCubit, bool>(
-      (bloc) => bloc.state.isRu,
+    final isEn = context.select<GlobalLanguageCubit, bool>(
+      (bloc) => bloc.state.isEn,
     );
     return Center(
       heightFactor: 1.0,
@@ -97,12 +97,12 @@ class MaterialSettingsSheet extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      context.l10n.turnOnRussian,
+                                      context.l10n.turnOnEnglish,
                                       style: TextStyle(fontSize: layout.labelFontSize),
                                     ),
                                   ),
                                   Switch(
-                                    value: isRu,
+                                    value: isEn,
                                     onChanged: (value) => onLangChange(value),
                                   ),
                                 ],

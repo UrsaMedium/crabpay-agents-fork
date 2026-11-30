@@ -146,7 +146,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get boo => 'БУ';
 
   @override
-  String get turnOnRussian => 'Включить русский';
+  String get turnOnEnglish => 'Включить английский';
 
   @override
   String productNameUi(String productName) {

@@ -38,8 +38,8 @@ class _SettingsSheetDriverState extends State<SettingsSheetDriver> {
     }
   }
 
-  void _onLangChange(BuildContext context, bool isRu) {
-    context.read<GlobalLanguageCubit>().setRuLang(isRu: isRu);
+  void _onLangChange(BuildContext context, bool isEn) {
+    context.read<GlobalLanguageCubit>().setEnLang(isEn: isEn);
   }
 
   @override
@@ -54,7 +54,7 @@ class _SettingsSheetDriverState extends State<SettingsSheetDriver> {
           return MaterialSettingsSheet(
             layout: layout,
             onGraphicsToggled: (toggle) => _onGraphicsToggled(context, toggle),
-            onLangChange: (isRu) => _onLangChange(context, isRu),
+            onLangChange: (isEn) => _onLangChange(context, isEn),
           );
         },
       ),

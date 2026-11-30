@@ -13,7 +13,7 @@ class MaterialCrabPayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overlayKey = GlobalKey<OverlayState>();
-    final isRu = context.watch<GlobalLanguageCubit>().state.isRu;
+    final isEn = context.watch<GlobalLanguageCubit>().state.isEn;
     return SafeArea(
       top: false,
       bottom: false,
@@ -26,7 +26,7 @@ class MaterialCrabPayApp extends StatelessWidget {
             theme: AppTheme.light(lightDynamic),
             darkTheme: AppTheme.dark(darkDynamic),
             routerConfig: routerConfig,
-            locale: isRu ? const Locale('ru') : const Locale('en'),
+            locale: isEn ? const Locale('en') : const Locale('ru'),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
