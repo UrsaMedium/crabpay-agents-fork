@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialSupportPageView extends StatelessWidget {
+  final bool isAuth;
   final VoidCallback onSendPressed;
   final VoidCallback onDonwArrowPressed;
   final VoidCallback onStartChatPressed;
@@ -18,6 +19,7 @@ class MaterialSupportPageView extends StatelessWidget {
     required this.onSendPressed,
     required this.onDonwArrowPressed,
     required this.onStartChatPressed,
+    required this.isAuth,
   });
 
   @override
@@ -59,7 +61,17 @@ class MaterialSupportPageView extends StatelessWidget {
                     );
                   },
                 ),
-                if (!isChatStarted && !isGettingThread)
+                if (!isAuth)
+                  Center(
+                    child: TextButton(
+                      onPressed: null,
+                      child: Text(
+                        'Login first (placeholder)',
+                        style: TextStyle(fontSize: layout.bannerFontSize),
+                      ),
+                    ),
+                  ),
+                if (!isChatStarted && !isGettingThread && isAuth)
                   Center(
                     child: TextButton(
                       onPressed: () => onStartChatPressed(),

@@ -1,3 +1,4 @@
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_bloc.dart';
@@ -84,6 +85,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> with AutomaticKee
       child: Builder(
         builder: (context) {
           return MaterialSupportPageView(
+            isAuth: context.read<AuthState>() is! AuthStateLoggedOut,
             onDonwArrowPressed: () => _onDownArrowPressed(context),
             onSendPressed: () => _onSendPressed(context),
             onStartChatPressed: () => _onStartChatPressed(context),
