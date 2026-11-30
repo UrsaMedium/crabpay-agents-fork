@@ -1,24 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Fixed dimensions of the flag artwork inside each tap tile.
-const double _flagWidth = 42;
-const double _flagHeight = 28;
-const double _flagRadius = 6;
-
-/// Fixed dimensions of each tap tile, kept above the 48x48 touch target.
-const double _tileWidth = 58;
-const double _tileHeight = 48;
-const double _tileRadius = 8;
-
-/// A two-sided locale toggle that shows the Russian flag on the left and the
+/// A pill-shaped locale toggle that shows the Russian flag on the left and the
 /// English flag on the right.
 ///
-/// The currently selected language's flag is painted in full color, while the
-/// other flag is drawn in greys. Tapping either side reports the new value
-/// through [onChanged], mirroring the contract of Flutter's [Switch].
+/// The currently selected language's flag is painted in full color with a
+/// tinted half, while the other flag is drawn in greys. Tapping either half
+/// reports the new value through [onChanged], mirroring Flutter's [Switch].
 ///
-/// [value] is `false` for Russian and `true` for English.
+/// [value] is `false` for Russian and `true` for English. The visible pill is
+/// sized by [width] and [height]; all inner flag metrics are derived from them.
 class LanguageSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -26,71 +19,94 @@ class LanguageSwitch extends StatelessWidget {
   /// Optional accessible name announced for the whole control.
   final String? semanticLabel;
 
+  /// Width of the visible pill.
+  final double width;
+
+  /// Height of the visible pill.
+  final double height;
+
   const LanguageSwitch({
     super.key,
     required this.value,
     required this.onChanged,
     this.semanticLabel,
+    this.width = 64,
+    this.height = 30,
   });
+
+  /// The pill is always a capsule, so its corners use half the height.
+  double get _radius => height / 2;
+
+  double get _halfWidth => width / 2;
+
+  /// Keep the tappable area at least 48px tall without enlarging the pill.
+  double get _hitHeight => math.max(48, height);
+
+  double get _flagHeight => height * 0.467;
+
+  double get _flagWidth => _flagHeight * 1.5;
+
+  double get _flagRadius => height * 0.1;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = context.appColorScheme;
     return Semantics(
       container: true,
       label: semanticLabel,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh.withValues(alpha: .6),
-          borderRadius: BorderRadius.circular(_tileRadius + 4),
-          border: Border.all(color: colors.outline.withValues(alpha: .35)),
-        ),
+      child: Material(
+        color: Colors.transparent,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildTile(context, russian: true),
-            const SizedBox(width: 4),
-            _buildTile(context, russian: false),
+            _buildHalf(context, russian: true),
+            _buildHalf(context, russian: false),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTile(BuildContext context, {required bool russian}) {
+  Widget _buildHalf(BuildContext context, {required bool russian}) {
     final ColorScheme colors = context.appColorScheme;
     final bool selected = russian ? !value : value;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: Colors.transparent,
+    final Color base = colors.surfaceContainerHigh.withValues(alpha: .6);
+    final Color fill = selected ? Color.alphaBlend(colors.primary.withValues(alpha: .16), base) : base;
+    final BorderSide side = BorderSide(color: colors.outline.withValues(alpha: .35));
+
+    // Round only the outer corners so both halves join into one capsule.
+    final BorderRadius radius = BorderRadius.horizontal(
+      left: russian ? Radius.circular(_radius) : Radius.zero,
+      right: russian ? Radius.zero : Radius.circular(_radius),
+    );
+    final Border border = russian ? Border(top: side, bottom: side, left: side) : Border(top: side, bottom: side, right: side);
+
+    return SizedBox(
+      width: _halfWidth,
+      height: _hitHeight,
+      child: Semantics(
+        button: true,
+        selected: selected,
         child: InkWell(
-          borderRadius: BorderRadius.circular(_tileRadius),
+          borderRadius: radius,
           onTap: () => onChanged(!russian),
-          child: Ink(
-            width: _tileWidth,
-            height: _tileHeight,
-            decoration: BoxDecoration(
-              color: selected ? colors.primary.withValues(alpha: .14) : Colors.transparent,
-              borderRadius: BorderRadius.circular(_tileRadius),
-              border: selected
-                  ? Border.all(color: colors.primary.withValues(alpha: .6), width: 1.5)
-                  : Border.all(color: Colors.transparent, width: 1.5),
-            ),
-            child: Center(
-              child: Container(
-                width: _flagWidth,
-                height: _flagHeight,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(_flagRadius)),
-                foregroundDecoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(_flagRadius),
-                  border: Border.all(color: colors.outline.withValues(alpha: .4)),
-                ),
-                child: CustomPaint(
-                  painter: russian ? _RussianFlagPainter(active: selected) : _UkFlagPainter(active: selected),
+          child: Center(
+            child: Ink(
+              width: _halfWidth,
+              height: height,
+              decoration: BoxDecoration(color: fill, borderRadius: radius, border: border),
+              child: Center(
+                child: Container(
+                  width: _flagWidth,
+                  height: _flagHeight,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(_flagRadius)),
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(_flagRadius),
+                    border: Border.all(color: colors.outline.withValues(alpha: .4)),
+                  ),
+                  child: CustomPaint(
+                    painter: russian ? _RussianFlagPainter(active: selected) : _UkFlagPainter(active: selected),
+                  ),
                 ),
               ),
             ),

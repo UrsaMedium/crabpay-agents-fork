@@ -38,6 +38,12 @@ class SettingsSheetLayout extends Equatable {
   /// Thickness of the divider line.
   final double dividerThickness;
 
+  /// Width of the language switch pill.
+  final double switchWidth;
+
+  /// Height of the language switch pill.
+  final double switchHeight;
+
   const SettingsSheetLayout({
     required this.sheetWidth,
     required this.sheetMinHeight,
@@ -48,6 +54,8 @@ class SettingsSheetLayout extends Equatable {
     required this.rowSpacing,
     required this.dividerHeight,
     required this.dividerThickness,
+    required this.switchWidth,
+    required this.switchHeight,
   });
 
   factory SettingsSheetLayout.fromAppLayout(AppLayoutState layout) {
@@ -56,6 +64,8 @@ class SettingsSheetLayout extends Equatable {
     final double screenEdgePadding = math.max(0.0, layout.screenEdgePadding);
     final double padding = math.max(0.0, layout.standardPadding);
     final double cornerRadius = math.max(0.0, layout.cornerRadius);
+    final double labelFontSize = layout.mediumFontSize;
+    final double switchHeight = labelFontSize * 2.15;
 
     return SettingsSheetLayout(
       sheetWidth: width,
@@ -68,10 +78,12 @@ class SettingsSheetLayout extends Equatable {
         screenEdgePadding,
         screenEdgePadding + bottomPadding,
       ),
-      labelFontSize: layout.mediumFontSize,
+      labelFontSize: labelFontSize,
       rowSpacing: padding / 2,
       dividerHeight: screenEdgePadding,
       dividerThickness: 1.0,
+      switchWidth: switchHeight * 2.15,
+      switchHeight: switchHeight,
     );
   }
 
@@ -86,6 +98,8 @@ class SettingsSheetLayout extends Equatable {
     rowSpacing,
     dividerHeight,
     dividerThickness,
+    switchWidth,
+    switchHeight,
   ];
 }
 

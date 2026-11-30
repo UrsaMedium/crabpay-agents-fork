@@ -104,6 +104,8 @@ class MaterialSettingsSheet extends StatelessWidget {
                                   ),
                                   LanguageSwitch(
                                     value: isEn,
+                                    width: layout.switchWidth,
+                                    height: layout.switchHeight,
                                     semanticLabel: context.l10n.turnOnEnglish,
                                     onChanged: (value) => onLangChange(value),
                                   ),
