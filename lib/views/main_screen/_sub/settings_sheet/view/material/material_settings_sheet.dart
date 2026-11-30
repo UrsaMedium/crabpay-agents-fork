@@ -2,6 +2,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_language_switch.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/driver/settings_sheet_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,8 +102,9 @@ class MaterialSettingsSheet extends StatelessWidget {
                                       style: TextStyle(fontSize: layout.labelFontSize),
                                     ),
                                   ),
-                                  Switch(
+                                  LanguageSwitch(
                                     value: isEn,
+                                    semanticLabel: context.l10n.turnOnEnglish,
                                     onChanged: (value) => onLangChange(value),
                                   ),
                                 ],
