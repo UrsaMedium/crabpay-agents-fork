@@ -67,26 +67,29 @@ class _MaterialNotDeliveredOrdersPageState extends State<MaterialNotDeliveredOrd
                   ),
                 ),
                 SliverToBoxAdapter(
-                  child: Builder(
-                    builder: (context) {
-                      final isLoadingMore = context.select<OrdersViewCubit, bool>(
-                        (cubit) => cubit.state.isLoadingMore,
-                      );
-                      final hasMore = context.select<OrdersViewCubit, bool>(
-                        (cubit) => cubit.state.hasMoreNotDeliveredOrders,
-                      );
-                      return Padding(
-                        padding: widget.layout.loadMoreSectionPadding,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: Size(64, widget.layout.minTapTargetSize),
-                            textStyle: TextStyle(fontSize: widget.layout.bodyFontSize),
+                  child: Padding(
+                    padding: .only(top: widget.layout.loadMoreSectionPadding.top*2),
+                    child: Builder(
+                      builder: (context) {
+                        final isLoadingMore = context.select<OrdersViewCubit, bool>(
+                          (cubit) => cubit.state.isLoadingMore,
+                        );
+                        final hasMore = context.select<OrdersViewCubit, bool>(
+                          (cubit) => cubit.state.hasMoreNotDeliveredOrders,
+                        );
+                        return Padding(
+                          padding: widget.layout.loadMoreSectionPadding,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: Size(64, widget.layout.minTapTargetSize),
+                              textStyle: TextStyle(fontSize: widget.layout.bodyFontSize),
+                            ),
+                            onPressed: hasMore ? widget.onLoadMoreNotDeliveredOrders : null,
+                            child: isLoadingMore ? CircularProgressIndicator() : Text(hasMore ? 'Load More' : 'That\'s it'),
                           ),
-                          onPressed: hasMore ? widget.onLoadMoreNotDeliveredOrders : null,
-                          child: isLoadingMore ? CircularProgressIndicator() : Text(hasMore ? 'Load More' : 'That\'s it'),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

@@ -195,6 +195,21 @@ class OrdersViewLayout extends Equatable {
   /// Margin between the dialog surface and its content.
   final EdgeInsets dialogOuterMargin;
 
+  /// Width of the hairline border framing the order details dialog.
+  final double dialogBorderWidth;
+
+  /// Padding inside the order details dialog, around the header and the list.
+  final EdgeInsets dialogContentPadding;
+
+  /// Corner radius of the outlined support buttons in the dialog.
+  final double dialogSupportCornerRadius;
+
+  /// Padding inside the outlined support buttons in the dialog.
+  final EdgeInsets dialogSupportButtonPadding;
+
+  /// Spacing between the metadata chips of a dialog item row.
+  final double dialogChipSpacing;
+
   /// Vertical gap between the dialog sections.
   final double dialogSectionSpacing;
 
@@ -294,6 +309,11 @@ class OrdersViewLayout extends Equatable {
     required this.dialogCornerRadius,
     required this.dialogInnerCornerRadius,
     required this.dialogOuterMargin,
+    required this.dialogBorderWidth,
+    required this.dialogContentPadding,
+    required this.dialogSupportCornerRadius,
+    required this.dialogSupportButtonPadding,
+    required this.dialogChipSpacing,
     required this.dialogSectionSpacing,
     required this.dialogListPadding,
     required this.dialogItemSpacing,
@@ -392,6 +412,11 @@ class OrdersViewLayout extends Equatable {
       dialogCornerRadius: cornerRadius,
       dialogInnerCornerRadius: layout.innerCornerRadius(padding / 2),
       dialogOuterMargin: EdgeInsets.all(padding / 2),
+      dialogBorderWidth: 1.0,
+      dialogContentPadding: EdgeInsets.all(padding),
+      dialogSupportCornerRadius: layout.innerCornerRadius(padding),
+      dialogSupportButtonPadding: EdgeInsets.symmetric(horizontal: padding, vertical: padding / 4),
+      dialogChipSpacing: padding / 4,
       dialogSectionSpacing: padding / 2,
       dialogListPadding: EdgeInsets.all(padding * 1.5),
       dialogItemSpacing: padding / 2,
@@ -469,6 +494,11 @@ class OrdersViewLayout extends Equatable {
     dialogCornerRadius,
     dialogInnerCornerRadius,
     dialogOuterMargin,
+    dialogBorderWidth,
+    dialogContentPadding,
+    dialogSupportCornerRadius,
+    dialogSupportButtonPadding,
+    dialogChipSpacing,
     dialogSectionSpacing,
     dialogListPadding,
     dialogItemSpacing,
