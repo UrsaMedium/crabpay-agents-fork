@@ -1,6 +1,6 @@
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/driver/settings_sheet_driver.dart';
-import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/store_category_driver.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/profile_sheet/driver/profile_sheet_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart';
