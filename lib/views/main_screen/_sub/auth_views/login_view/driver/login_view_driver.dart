@@ -95,6 +95,7 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                     context.read<AuthBloc>().add(
                       AuthEventLogIn(email: email, password: password),
                     );
+                    context.pop();
                   },
                 );
               }
