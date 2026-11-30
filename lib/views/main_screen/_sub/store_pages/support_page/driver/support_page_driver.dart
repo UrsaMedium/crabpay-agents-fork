@@ -85,7 +85,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> with AutomaticKee
       child: Builder(
         builder: (context) {
           return MaterialSupportPageView(
-            isAuth: context.read<AuthState>() is! AuthStateLoggedOut,
+            isAuth: context.read<AuthBloc>().state is! AuthStateLoggedOut,
             onDonwArrowPressed: () => _onDownArrowPressed(context),
             onSendPressed: () => _onSendPressed(context),
             onStartChatPressed: () => _onStartChatPressed(context),
