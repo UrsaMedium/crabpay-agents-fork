@@ -45,8 +45,8 @@ class ProductCardLayout extends Equatable {
       imagePadding: padding / 2,
       textHorizontalPadding: padding * 1.25,
       compactTextHorizontalPadding: padding,
-      textVerticalPaddingSmall: padding / 4,
-      textVerticalPaddingMedium: padding / 2,
+      textVerticalPaddingSmall: padding / 5,
+      textVerticalPaddingMedium: padding / 3,
       smallTitleHorizontalPadding: padding / 4,
     );
   }

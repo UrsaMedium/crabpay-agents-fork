@@ -186,7 +186,7 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
                         child: Text(
                           context.l10n.battlePassCredits,
-                          maxLines: 1,
+                          maxLines: 3,
                           overflow: .ellipsis,
                           style: TextStyle(
                             fontSize: height / 12,
