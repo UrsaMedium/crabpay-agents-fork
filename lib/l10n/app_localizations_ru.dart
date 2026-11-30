@@ -469,7 +469,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get beingDelivered => 'Доставляется';
 
   @override
-  String get delivered => 'Доставлен';
+  String get delivered => 'Доставлено';
 
   @override
   String get wer23Qf322343 => 'wer 23, qf32 | 23:43';
@@ -487,7 +487,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get products => 'Товары';
 
   @override
-  String get orderPrice => 'Сумма заказа';
+  String get orderPrice => 'Сумма';
 
   @override
   String get number3 => '3';

@@ -65,25 +65,20 @@ class MaterialOrderDetails extends StatelessWidget {
                 padding: layout.cardHeaderPadding,
                 child: Column(
                   children: [
+                    Text(
+                      order.orderDate,
+                      style: TextStyle(
+                        fontWeight: .w600,
+                        fontSize: layout.cardTitleFontSize,
+                      ),
+                    ),
                     Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(
-                                order.orderDate,
-                                style: TextStyle(
-                                  fontWeight: .w600,
-                                  fontSize: layout.cardTitleFontSize,
-                                ),
-                              ),
-                              Text(
-                                '${context.l10n.order}: ${order.orderIdToDisplay}',
-                                style: TextStyle(fontSize: layout.cardMetaFontSize),
-                              ),
-                            ],
+                          child: Text(
+                            '${context.l10n.order}: ${order.orderIdToDisplay}',
+                            style: TextStyle(fontSize: layout.cardMetaFontSize),
                           ),
                         ),
                         IconButton(
@@ -190,98 +185,105 @@ class MaterialOrderDetails extends StatelessWidget {
                         itemBuilder: (context, index) {
                           return Container(
                             margin: EdgeInsets.only(bottom: layout.dialogItemSpacing),
-                            child: Row(
+                            child: Column(
                               crossAxisAlignment: .start,
-                              mainAxisAlignment: .spaceBetween,
                               children: [
-                                Container(
-                                  margin: layout.dialogItemImageMargin,
-                                  height: layout.cardThumbnailSize,
-                                  width: layout.cardThumbnailSize,
-                                  decoration: BoxDecoration(
-                                    borderRadius: .circular(layout.dialogItemImageCornerRadius),
-                                  ),
-                                  clipBehavior: .antiAlias,
-                                  child: CachedNetworkImage(
-                                    imageUrl:
-                                        'https://deviantakuma.com/crabpay/images/products/${order.itemsToImagesMap.values.toList()[index]}.png',
-                                    fit: .cover,
-                                    errorWidget: (context, error, stackTrace) => Container(
-                                      color: context.appColorScheme.onInverseSurface,
-                                      alignment: Alignment.center,
-                                      child: Text(context.l10n.emptyKey),
-                                    ),
-                                    placeholder: (context, url) => MaterialShimeringPlaceHolder(
-                                      width: layout.cardThumbnailSize,
+                                Text(
+                                  order.itemsToProductMap.values.toList()[index].name,
+                                  style: TextStyle(fontSize: layout.bodyFontSize),
+                                ),
+                                Row(
+                                  crossAxisAlignment: .start,
+                                  mainAxisAlignment: .spaceBetween,
+                                  children: [
+                                    Container(
+                                      margin: layout.dialogItemImageMargin,
                                       height: layout.cardThumbnailSize,
-                                      cornerRadius: layout.dialogItemImageCornerRadius,
-                                      color: context.appColorScheme.surfaceContainerHigh,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Padding(
-                                    padding: layout.dialogItemContentPadding,
-                                    child: Column(
-                                      crossAxisAlignment: .start,
-                                      children: [
-                                        Text(
-                                          order.itemsToProductMap.values.toList()[index].name,
-                                          style: TextStyle(fontSize: layout.bodyFontSize),
+                                      width: layout.cardThumbnailSize,
+                                      decoration: BoxDecoration(
+                                        borderRadius: .circular(layout.dialogItemImageCornerRadius),
+                                      ),
+                                      clipBehavior: .antiAlias,
+                                      child: CachedNetworkImage(
+                                        imageUrl:
+                                            'https://deviantakuma.com/crabpay/images/products/${order.itemsToImagesMap.values.toList()[index]}.png',
+                                        fit: .cover,
+                                        errorWidget: (context, error, stackTrace) => Container(
+                                          color: context.appColorScheme.onInverseSurface,
+                                          alignment: Alignment.center,
+                                          child: Text(context.l10n.emptyKey),
                                         ),
-                                        Text(
-                                          '${order.items[index].checkoutPrice}',
-                                          style: TextStyle(
-                                            fontSize: layout.priceFontSize,
-                                            color: context.appColorScheme.primary,
-                                            fontWeight: .w600,
-                                          ),
-                                        ),
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: context.appColorScheme.surfaceContainerHigh,
-                                            borderRadius: .circular(layout.detailsChipCornerRadius),
-                                          ),
-                                          padding: layout.detailsChipPadding,
-                                          child: Text(
-                                            generateDetails(order.items[index]),
-                                            style: TextStyle(fontSize: layout.detailsChipFontSize),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  constraints: BoxConstraints(
-                                    minWidth: layout.minTapTargetSize,
-                                    minHeight: layout.minTapTargetSize,
-                                  ),
-                                  onPressed: () {
-                                    onSupportSendMessagePressed(
-                                      'The user requested help on order: \n ${order.orderId} about ${order.items[index].id} (${order.items[index].productName})',
-                                    );
-                                    context.pop();
-                                  },
-                                  icon: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        context.l10n.support,
-                                        style: TextStyle(
-                                          fontWeight: .w500,
-                                          fontSize: layout.cardMetaFontSize,
-                                          color: context.appColorScheme.onPrimaryContainer,
+                                        placeholder: (context, url) => MaterialShimeringPlaceHolder(
+                                          width: layout.cardThumbnailSize,
+                                          height: layout.cardThumbnailSize,
+                                          cornerRadius: layout.dialogItemImageCornerRadius,
+                                          color: context.appColorScheme.surfaceContainerHigh,
                                         ),
                                       ),
-                                      Icon(
-                                        Icons.send_rounded,
-                                        size: layout.cardIconSize,
-                                        color: context.appColorScheme.onPrimaryContainer,
+                                    ),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: layout.dialogItemContentPadding,
+                                        child: Column(
+                                          crossAxisAlignment: .start,
+                                          children: [
+                                            Text(
+                                              '${order.items[index].checkoutPrice}',
+                                              style: TextStyle(
+                                                fontSize: layout.priceFontSize,
+                                                color: context.appColorScheme.primary,
+                                                fontWeight: .w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
+                                    ),
+                                    IconButton(
+                                      constraints: BoxConstraints(
+                                        minWidth: layout.minTapTargetSize,
+                                        minHeight: layout.minTapTargetSize,
+                                      ),
+                                      onPressed: () {
+                                        onSupportSendMessagePressed(
+                                          'The user requested help on order: \n ${order.orderId} about ${order.items[index].id} (${order.items[index].productName})',
+                                        );
+                                        context.pop();
+                                      },
+                                      icon: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            context.l10n.support,
+                                            style: TextStyle(
+                                              fontWeight: .w500,
+                                              fontSize: layout.cardMetaFontSize,
+                                              color: context.appColorScheme.onPrimaryContainer,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.send_rounded,
+                                            size: layout.cardIconSize,
+                                            color: context.appColorScheme.onPrimaryContainer,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Container(
+                                  margin: .symmetric(vertical: layout.dialogItemSpacing),
+                                  decoration: BoxDecoration(
+                                    color: context.appColorScheme.surfaceContainerHigh,
+                                    borderRadius: .circular(layout.detailsChipCornerRadius),
+                                  ),
+                                  padding: layout.detailsChipPadding,
+                                  child: Text(
+                                    generateDetails(order.items[index]),
+                                    style: TextStyle(fontSize: layout.detailsChipFontSize),
                                   ),
                                 ),
+                                Divider()
                               ],
                             ),
                           );
