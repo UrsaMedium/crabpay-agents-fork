@@ -20,6 +20,7 @@ import 'package:crabpay/core/backend/pyament_services/payment_service.dart';
 import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:flutter/widgets.dart';
@@ -100,6 +101,7 @@ class AppProviders extends StatelessWidget {
             create: (context) => PaymentBloc(context.read<PaymentOuterHandler>()),
           ),
           BlocProvider(create: (context) => AppLayoutCubit()),
+          BlocProvider.value(value: getIt<BottomInsetWatcherCubit>()),
           BlocProvider(create: (context) => GlobalGraphicBloc()),
           BlocProvider(create: (context) => GlobalLanguageCubit()),
           BlocProvider(

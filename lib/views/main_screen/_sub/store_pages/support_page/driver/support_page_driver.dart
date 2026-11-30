@@ -4,12 +4,12 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/ch
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_event.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/material_support_page_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:keyboard_detection/keyboard_detection.dart';
 
 class SupportPageDriver extends StatefulWidget {
   static final routeName = AppRoutes.support.name;
@@ -33,6 +33,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> with AutomaticKee
       scrollController: ScrollController(),
       textEdditingController: TextEditingController(),
       layoutCubit: context.read<AppLayoutCubit>(),
+      bottomInsetWatcher: context.read<BottomInsetWatcherCubit>(),
     );
     super.initState();
   }
@@ -80,21 +81,14 @@ class _SupportPageDriverState extends State<SupportPageDriver> with AutomaticKee
     super.build(context);
     return BlocProvider.value(
       value: _supportPageCubit,
-      child: KeyboardDetection(
-        controller: KeyboardDetectionController(
-          onChanged: (state) {
-            _supportPageCubit.syncKeybaordState(keyboardState: state);
-          },
-        ),
-        child: Builder(
-          builder: (context) {
-            return MaterialSupportPageView(
-              onDonwArrowPressed: () => _onDownArrowPressed(context),
-              onSendPressed: () => _onSendPressed(context),
-              onStartChatPressed: () => _onStartChatPressed(context),
-            );
-          },
-        ),
+      child: Builder(
+        builder: (context) {
+          return MaterialSupportPageView(
+            onDonwArrowPressed: () => _onDownArrowPressed(context),
+            onSendPressed: () => _onSendPressed(context),
+            onStartChatPressed: () => _onStartChatPressed(context),
+          );
+        },
       ),
     );
   }

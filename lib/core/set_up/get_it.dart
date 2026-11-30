@@ -14,6 +14,7 @@ import 'package:crabpay/core/backend/database/general_db/db_outer_circle/outer_d
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/inner_cart_handler.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_outer_circle/outer_cart_handler_with_supabase.dart';
 import 'package:crabpay/core/backend/pyament_services/payment_service.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 
 import '../utilities.dart';
 
@@ -51,4 +52,5 @@ void setupDependencies() {
   );
   //
   getIt.registerLazySingleton<PaymentOuterHandler>(() => PaymentOuterHandler());
+  getIt.registerSingleton<BottomInsetWatcherCubit>(BottomInsetWatcherCubit());
 }

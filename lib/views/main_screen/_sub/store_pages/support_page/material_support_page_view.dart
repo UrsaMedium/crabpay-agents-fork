@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/chat_message_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -171,11 +173,16 @@ class MaterialSupportPageView extends StatelessWidget {
                     final highGraphics = context.select<GlobalGraphicBloc, bool>(
                       (bloc) => bloc.state.highGraphics,
                     );
-                    final isKeyboardOn = context.select<SupportPageCubit, bool>(
-                      (bloc) => bloc.state.isKeybordOn,
+                    final keyboardInset = context.select<SupportPageCubit, double>(
+                      (bloc) => bloc.state.keyboardInset,
+                    );
+                    final bodyLift = keyboardInset > layout.bottomPadding ? keyboardInset : 0.0;
+                    final inputBarBottom = math.max(
+                      layout.padding,
+                      layout.inputBarBottomOffset - bodyLift,
                     );
                     return Positioned(
-                      bottom: isKeyboardOn ? layout.padding : layout.inputBarBottomOffset,
+                      bottom: inputBarBottom,
                       right: layout.inputBarHorizontalInset,
                       left: layout.inputBarHorizontalInset,
                       child: Stack(

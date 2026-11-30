@@ -6,11 +6,11 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/ch
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_state.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/chat_message_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:keyboard_detection/keyboard_detection.dart';
 
 /// Every layout value the support page needs, derived once per layout sync so
 /// the views can render them without any arithmetic.
@@ -200,7 +200,7 @@ class SupportPageState extends Equatable {
   final bool isGettingThread;
   final bool isSenndingMessage;
   final SupportPageLayout layout;
-  final bool isKeybordOn;
+  final double keyboardInset;
 
   const SupportPageState({
     this.showDownScrollArrow = false,
@@ -213,7 +213,7 @@ class SupportPageState extends Equatable {
     this.isSenndingMessage = false,
     this.sentMessage,
     required this.layout,
-    this.isKeybordOn = false,
+    this.keyboardInset = 0.0,
   });
 
   /// Builds the state with every derived layout value from [layout].
@@ -240,7 +240,7 @@ class SupportPageState extends Equatable {
     bool? isSendingMessage,
     ChatMessage? sentMessage,
     SupportPageLayout? layout,
-    bool? isKeybordOn,
+    double? keyboardInset,
   }) {
     return SupportPageState(
       showDownScrollArrow: showDownScrollArrow ?? this.showDownScrollArrow,
@@ -253,7 +253,7 @@ class SupportPageState extends Equatable {
       isSenndingMessage: isSendingMessage ?? isSenndingMessage,
       sentMessage: sentMessage ?? this.sentMessage,
       layout: layout ?? this.layout,
-      isKeybordOn: isKeybordOn ?? this.isKeybordOn,
+      keyboardInset: keyboardInset ?? this.keyboardInset,
     );
   }
 
@@ -269,23 +269,27 @@ class SupportPageState extends Equatable {
     sentMessage,
     isSenndingMessage,
     layout,
-    isKeybordOn,
+    keyboardInset,
   ];
 }
 
 class SupportPageCubit extends Cubit<SupportPageState> {
   final ChatBloc _chatBloc;
   final AppLayoutCubit _appLayoutCubit;
+  final BottomInsetWatcherCubit _bottomInsetWatcher;
   late final StreamSubscription _chatSubscription;
   late final StreamSubscription _layoutSubscription;
+  late final StreamSubscription<double> _insetSubscription;
   SupportPageCubit({
     required ChatBloc chatBloc,
     required ScrollController scrollController,
     required TextEditingController textEdditingController,
     required AppAuthUser user,
     required AppLayoutCubit layoutCubit,
+    required BottomInsetWatcherCubit bottomInsetWatcher,
   }) : _chatBloc = chatBloc,
        _appLayoutCubit = layoutCubit,
+       _bottomInsetWatcher = bottomInsetWatcher,
        super(
          SupportPageState.fromLayout(
            layoutCubit.state,
@@ -302,19 +306,18 @@ class SupportPageCubit extends Cubit<SupportPageState> {
     _layoutSubscription = _appLayoutCubit.stream.listen(
       (layoutState) => _syncLayout(layoutState),
     );
+    _insetSubscription = _bottomInsetWatcher.stream.listen(_syncInsets);
+    _syncInsets(_bottomInsetWatcher.state);
   }
 
   void _syncLayout(AppLayoutState layout) => emit(
     state.copyWith(layout: SupportPageLayout.fromAppLayout(layout)),
   );
 
-  void syncKeybaordState({required KeyboardState keyboardState}) {
-    final bool isIt =
-        (keyboardState == KeyboardState.visible ||
-        keyboardState == KeyboardState.hiding ||
-        keyboardState == KeyboardState.visibling);
+  void _syncInsets(double inset) {
+    if (inset == state.keyboardInset) return;
     emit(
-      state.copyWith(isKeybordOn: isIt),
+      state.copyWith(keyboardInset: inset),
     );
   }
 
@@ -405,6 +408,7 @@ class SupportPageCubit extends Cubit<SupportPageState> {
   Future<void> close() {
     _chatSubscription.cancel();
     _layoutSubscription.cancel();
+    _insetSubscription.cancel();
     return super.close();
   }
 }
