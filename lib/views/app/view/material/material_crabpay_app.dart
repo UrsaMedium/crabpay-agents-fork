@@ -1,7 +1,9 @@
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/l10n/app_localizations.dart';
 import 'package:crabpay/views/app/view/material/material_app_theme.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/global_loading_screen.dart';
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MaterialCrabPayApp extends StatelessWidget {
@@ -11,6 +13,7 @@ class MaterialCrabPayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overlayKey = GlobalKey<OverlayState>();
+    final isRu = context.watch<GlobalLanguageCubit>().state.isRu;
     return SafeArea(
       top: false,
       bottom: false,
@@ -23,7 +26,7 @@ class MaterialCrabPayApp extends StatelessWidget {
             theme: AppTheme.light(lightDynamic),
             darkTheme: AppTheme.dark(darkDynamic),
             routerConfig: routerConfig,
-            locale: const Locale('ru'),
+            locale: isRu ? const Locale('ru') : const Locale('en'),
             localizationsDelegates: const [
               AppLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,

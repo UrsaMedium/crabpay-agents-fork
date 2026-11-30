@@ -103,7 +103,7 @@ class MaterialSettingsSheet extends StatelessWidget {
                                   ),
                                   Switch(
                                     value: isRu,
-                                    onChanged: null, //(value) => onLangChange(value),
+                                    onChanged: (value) => onLangChange(value),
                                   ),
                                 ],
                               ),
