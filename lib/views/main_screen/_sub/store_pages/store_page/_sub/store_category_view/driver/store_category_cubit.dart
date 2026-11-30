@@ -41,6 +41,15 @@ class StoreCategoryLayout extends Equatable {
   /// Placement of the floating search bar.
   final EdgeInsets searchBarPadding;
 
+  /// Diameter of the floating back button (also its minimum tap target).
+  final double backButtonSize;
+
+  /// Icon size inside the floating back button.
+  final double backButtonIconSize;
+
+  /// Placement of the floating back button, offset from the bottom-left corner.
+  final EdgeInsets backButtonPadding;
+
   const StoreCategoryLayout({
     required this.topPadding,
     required this.bottomPadding,
@@ -53,6 +62,9 @@ class StoreCategoryLayout extends Equatable {
     required this.cardWidth,
     required this.cardCornerRadius,
     required this.searchBarPadding,
+    required this.backButtonSize,
+    required this.backButtonIconSize,
+    required this.backButtonPadding,
   });
 
   factory StoreCategoryLayout.fromAppLayout(AppLayoutState layout) {
@@ -62,6 +74,7 @@ class StoreCategoryLayout extends Equatable {
     final double screenEdgePadding = math.max(0.0, layout.screenEdgePadding);
     final double padding = math.max(0.0, layout.standardPadding);
     final double outerWidth = math.max(0.0, layout.width - screenEdgePadding * 2);
+    final double backButtonSize = math.max(48.0, appBarHeight);
 
     return StoreCategoryLayout(
       topPadding: topPadding,
@@ -80,6 +93,9 @@ class StoreCategoryLayout extends Equatable {
       cardWidth: math.max(0.0, (outerWidth - padding) / 2),
       cardCornerRadius: math.max(0.0, layout.cornerRadius),
       searchBarPadding: EdgeInsets.only(top: topPadding + screenEdgePadding, left: screenEdgePadding),
+      backButtonSize: backButtonSize,
+      backButtonIconSize: appBarHeight * 2 / 3,
+      backButtonPadding: EdgeInsets.only(left: screenEdgePadding, bottom: bottomPadding),
     );
   }
 
@@ -96,6 +112,9 @@ class StoreCategoryLayout extends Equatable {
     cardWidth,
     cardCornerRadius,
     searchBarPadding,
+    backButtonSize,
+    backButtonIconSize,
+    backButtonPadding,
   ];
 }
 

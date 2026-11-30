@@ -5,6 +5,8 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_cubit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:keyboard_detection/keyboard_detection.dart';
 
 class StoreCategoryViewDriver extends StatefulWidget {
   static const String routeName = 'category';
@@ -18,13 +20,22 @@ class StoreCategoryViewDriver extends StatefulWidget {
 class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
   late final List<Product> products;
   late final StoreCategoryCubit _categoryCubit;
+  late final KeyboardDetectionController _keyboardDetectionController;
   List<Product> filteredProducts = [];
   bool _canPop = false;
+  bool _isKeyboardVisible = false;
 
   @override
   void initState() {
     products = (context.read<DatabaseBloc>().state.products ?? []).where((element) => element.category == widget.tag).toList();
     _categoryCubit = StoreCategoryCubit(layoutCubit: context.read<AppLayoutCubit>());
+    _keyboardDetectionController = KeyboardDetectionController(
+      onChanged: (state) {
+        final isVisible = state == KeyboardState.visible || state == KeyboardState.visibling;
+        if (isVisible == _isKeyboardVisible) return;
+        setState(() => _isKeyboardVisible = isVisible);
+      },
+    );
     super.initState();
   }
 
@@ -32,6 +43,15 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
   void dispose() {
     _categoryCubit.close();
     super.dispose();
+  }
+
+  void _popToStore() {
+    _setCanPopState(true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.pop();
+      }
+    });
   }
 
   void _onSearchSubmitedCallBack(List<Product> productsFromSearch) {
@@ -49,20 +69,31 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _categoryCubit,
-      child: Builder(
-        builder: (context) {
-          final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
-            (cubit) => cubit.state.layout,
-          );
-          return MaterialStoreCategoryView(
-            canPop: _canPop,
-            setCanPopState: (p0) => _setCanPopState(p0),
-            tag: widget.tag,
-            layout: layout,
-            products: filteredProducts.isEmpty ? products : filteredProducts,
-            onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
-          );
-        },
+      child: KeyboardDetection(
+        controller: _keyboardDetectionController,
+        child: PopScope(
+          canPop: _canPop,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            _popToStore();
+          },
+          child: Builder(
+            builder: (context) {
+              final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
+                (cubit) => cubit.state.layout,
+              );
+              return MaterialStoreCategoryView(
+                isKeyboardVisible: _isKeyboardVisible,
+                popToStore: _popToStore,
+                setCanPopState: (p0) => _setCanPopState(p0),
+                tag: widget.tag,
+                layout: layout,
+                products: filteredProducts.isEmpty ? products : filteredProducts,
+                onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
