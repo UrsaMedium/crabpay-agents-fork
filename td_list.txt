@@ -1,0 +1,29 @@
+- favorite placeholder
+- support chat for anon users
+- connection state ui rework
+- traking product cards in the main store page for the hero flight
+- the back button and the search pill in a category view need a shade underneath
+- the back button in the category view will slide in after the hero flight ended 
+- rework images for products: 
+    decide the best image format
+    adapt image sizes for different needs
+- enlarg store page cards by 50%
+- standart card may have 1 or 2 lanes of the short description
+- add uniqque short description to every product
+- add actual minimal price for every product
+- order view first entry loading
+- improve color scheme use across the app
+
+
+
+--  massive overhaul of the product view:
+        improved description
+            separation by pragraphs
+        move some descriptions to the buy menu
+        improve sheets sliding, their heights and scenarious on different height availability
+
+-- add ru and eng version to products and its fields in the database
+
+-- work on performance
+
+-- everhaul the frost effect 
