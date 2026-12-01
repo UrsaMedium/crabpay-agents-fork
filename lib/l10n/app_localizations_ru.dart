@@ -17,7 +17,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get favorite => 'Избранное';
 
   @override
-  String get favoriteEmpty => 'Избранное? :(';
+  String get favoriteEmpty => 'Надеемся вы найдете свое избранное';
 
   @override
   String get failedToSendMessagePlease => 'Не удалось отправить сообщение. Пожалуйста, попробуйте снова.';

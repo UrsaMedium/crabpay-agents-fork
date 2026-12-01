@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favorite => 'Favorite';
 
   @override
-  String get favoriteEmpty => 'Favorite? :(';
+  String get favoriteEmpty => 'Hope you will get you favorite';
 
   @override
   String get failedToSendMessagePlease => 'Failed to send message. Please try again.';

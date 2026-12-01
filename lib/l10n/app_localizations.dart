@@ -108,7 +108,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoriteEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Favorite? :('**
+  /// **'Hope you will get you favorite'**
   String get favoriteEmpty;
 
   /// No description provided for @failedToSendMessagePlease.

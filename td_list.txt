@@ -1,5 +1,4 @@
 - favorite placeholder
-- support chat for anon users
 - connection state ui rework
 - traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
@@ -13,8 +12,16 @@
 - add actual minimal price for every product
 - order view first entry loading
 - improve color scheme use across the app
+- button to cances unpaid order
+- homepage corner radiuses are a bit sharp
 
-
+-- threads in the chat page
+- swap support and cart pages
+- support chat for anon users
+- notifier chat:
+    notify when an order is paid
+    notify when an order fully delivered
+    notify on canceling order
 
 --  massive overhaul of the product view:
         improved description
