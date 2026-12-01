@@ -1,4 +1,5 @@
-- favorite placeholder
++ - favorite placeholder
+- favorite syncing in the home page
 - connection state ui rework
 - traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
@@ -31,6 +32,5 @@
 
 -- add ru and eng version to products and its fields in the database
 
--- work on performance
-
--- everhaul the frost effect 
+++-- work on performance
+++-- everhaul the frost effect 

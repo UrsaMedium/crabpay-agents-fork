@@ -28,80 +28,92 @@ class MaterialHomePageFavoriteContainer extends StatelessWidget {
       width: layout.outerWidth,
       child: Padding(
         padding: .all(layout.padding),
-        child: Row(
-          crossAxisAlignment: .start,
-          spacing: layout.gap,
-          children: [
-            userPreferences.isNotEmpty
-                ? Column(
-                    mainAxisSize: .min,
-                    children: [
-                      ...List.generate(
-                        (userPreferences.length + 1) ~/ 2,
-                        (index) => Padding(
-                          padding: EdgeInsets.only(
-                            top: index == 0 ? 0 : layout.gap,
-                          ),
-                          child: ProductCardDriver(
-                            product: userPreferences[index * 2],
-                            tag: '${userPreferences[index * 2].id}-favorite-$index',
-                            width: layout.colWidth,
-                            cornerRadius: layout.innerCornerRadius,
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : !isInitialized
-                ? _PlaceHolder(layout: layout)
-                : SizedBox(),
-            Column(
-              mainAxisSize: .min,
-              children: [
-                Container(
-                  width: layout.colWidth,
-                  margin: .only(
-                    bottom: (isInitialized && userPreferences.isEmpty) ? 0 : layout.gap,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: .circular(layout.innerCornerRadius),
-                    color: context.appColorScheme.surfaceContainerHighest,
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: layout.bannerPadding,
-                      child: Text(
-                        (isInitialized && userPreferences.isEmpty) ? context.l10n.favoriteEmpty : context.l10n.favorite,
-                        textAlign: .center,
-                        style: TextStyle(
-                          fontSize: layout.bannerFontSize,
-                          fontWeight: .w700,
-                          color: context.appColorScheme.onSurface,
-                        ),
-                      ),
-                    ),
+        child: isInitialized && userPreferences.isEmpty
+            ? Center(
+                child: Text(
+                  context.l10n.favoriteEmpty,
+                  style: TextStyle(
+                    fontSize: layout.bannerFontSize,
+                    fontWeight: .w700,
+                    color: context.appColorScheme.onSurface,
                   ),
                 ),
-                if (userPreferences.isNotEmpty)
-                  ...List.generate(
-                    userPreferences.length ~/ 2,
-                    (index) => Padding(
-                      padding: EdgeInsets.only(
-                        top: index == 0 ? 0 : layout.gap,
-                      ),
-                      child: ProductCardDriver(
-                        product: userPreferences[index * 2 + 1],
-                        tag: '${userPreferences[index * 2 + 1].id}-favorite-$index',
-                        width: layout.colWidth,
-                        cornerRadius: layout.innerCornerRadius,
-                      ),
-                    ),
+              )
+            : Row(
+                crossAxisAlignment: .start,
+                spacing: layout.gap,
+                children: [
+                  userPreferences.isNotEmpty
+                      ? Column(
+                          mainAxisSize: .min,
+                          children: [
+                            ...List.generate(
+                              (userPreferences.length + 1) ~/ 2,
+                              (index) => Padding(
+                                padding: EdgeInsets.only(
+                                  top: index == 0 ? 0 : layout.gap,
+                                ),
+                                child: ProductCardDriver(
+                                  product: userPreferences[index * 2],
+                                  tag: '${userPreferences[index * 2].id}-favorite-$index',
+                                  width: layout.colWidth,
+                                  cornerRadius: layout.innerCornerRadius,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : !isInitialized
+                      ? _PlaceHolder(layout: layout)
+                      : SizedBox(),
+                  Column(
+                    mainAxisSize: .min,
+                    children: [
+                      if (!isInitialized || (isInitialized && userPreferences.isNotEmpty))
+                        Container(
+                          width: layout.colWidth,
+                          margin: .only(
+                            bottom: layout.gap,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: .circular(layout.innerCornerRadius),
+                            color: context.appColorScheme.surfaceContainerHighest,
+                          ),
+                          child: Center(
+                            child: Padding(
+                              padding: layout.bannerPadding,
+                              child: Text(
+                                context.l10n.favorite,
+                                textAlign: .center,
+                                style: TextStyle(
+                                  fontSize: layout.bannerFontSize,
+                                  fontWeight: .w700,
+                                  color: context.appColorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (userPreferences.isNotEmpty)
+                        ...List.generate(
+                          userPreferences.length ~/ 2,
+                          (index) => Padding(
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : layout.gap,
+                            ),
+                            child: ProductCardDriver(
+                              product: userPreferences[index * 2 + 1],
+                              tag: '${userPreferences[index * 2 + 1].id}-favorite-$index',
+                              width: layout.colWidth,
+                              cornerRadius: layout.innerCornerRadius,
+                            ),
+                          ),
+                        ),
+                      if (userPreferences.isEmpty && !isInitialized) _PlaceHolder(layout: layout),
+                    ],
                   ),
-                if (userPreferences.isEmpty && !isInitialized) _PlaceHolder(layout: layout),
-              ],
-            ),
-          ],
-        ),
+                ],
+              ),
       ),
     );
   }

@@ -36,9 +36,9 @@ class MaterialSettingsSheet extends StatelessWidget {
           color: context.appColorScheme.surfaceContainer,
           constraints: BoxConstraints(minHeight: layout.sheetMinHeight),
           padding: layout.contentPadding,
-          alignment: Alignment.center,
           child: Column(
             mainAxisSize: .min,
+            mainAxisAlignment: .center,
             children: [
               Row(
                 mainAxisAlignment: .spaceBetween,

@@ -19,7 +19,7 @@ class GlobalGraphicEventSetHigh extends GlobalGraphicEvent {}
 class GlobalGraphicEventSetLow extends GlobalGraphicEvent {}
 
 class GlobalGraphicBloc extends Bloc<GlobalGraphicEvent, GlobalGraphicState> {
-  GlobalGraphicBloc() : super(const GlobalGraphicState(highGraphics: false)) {
+  GlobalGraphicBloc() : super(const GlobalGraphicState(highGraphics: true)) {
     //
     on<GlobalGraphicEventSetLow>(
       (event, emit) => emit(const GlobalGraphicState(highGraphics: false)),
