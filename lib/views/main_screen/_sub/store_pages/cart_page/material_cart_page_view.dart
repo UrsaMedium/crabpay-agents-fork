@@ -1,8 +1,8 @@
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/pending_order_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/cart_item_widget.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,120 +151,78 @@ class _BuyPannelWidget extends StatelessWidget {
     final totalPrice = context.select<CartPageCubit, double?>(
       (cubit) => cubit.state.totalPrice,
     );
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (bloc) => bloc.state.highGraphics,
-    );
     return Positioned(
       bottom: layout.buyPanelBottomOffset,
       right: layout.buyPanelHorizontalInset,
       left: layout.buyPanelHorizontalInset,
-      child: Stack(
-        children: [
-          Material(
-            color: Colors.transparent,
-            borderRadius: .circular(layout.buyPanelCornerRadius),
-            clipBehavior: .antiAlias,
-            child: BackdropFilter(
-              enabled: highGraphics,
-              filter: .blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                color: context.appColorScheme.surfaceContainerHigh.withValues(
-                  alpha: highGraphics ? .5 : .97,
+      child: FrostedContainer(
+        borderRadius: BorderRadius.circular(layout.buyPanelCornerRadius),
+        padding: layout.buyPanelContentPadding,
+        color: context.appColorScheme.surfaceContainerHigh,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: layout.buyPanelTotalRowPadding,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.total,
+                      style: TextStyle(
+                        fontSize: layout.buyPanelTotalFontSize,
+                        fontWeight: .w500,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$totalPrice',
+                    style: TextStyle(fontSize: layout.buyPanelTotalFontSize),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: layout.buyPanelButtonHorizontalPadding,
+              child: ElevatedButton(
+                onPressed: cartItemsToBuy.isEmpty ? null : onBuyPressed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.appColorScheme.primary,
+                  foregroundColor: context.appColorScheme.onPrimary,
+                  minimumSize: Size(double.maxFinite, layout.buyPanelButtonHeight),
                 ),
-                child: Padding(
-                  padding: layout.buyPanelContentPadding,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: layout.buyPanelTotalRowPadding,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                context.l10n.total,
-                                style: TextStyle(
-                                  fontSize: layout.buyPanelTotalFontSize,
-                                  fontWeight: .w500,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '$totalPrice',
-                              style: TextStyle(fontSize: layout.buyPanelTotalFontSize),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: layout.buyPanelButtonHorizontalPadding,
-                        child: ElevatedButton(
-                          onPressed: cartItemsToBuy.isEmpty ? null : onBuyPressed,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: context.appColorScheme.primary,
-                            foregroundColor: context.appColorScheme.onPrimary,
-                            minimumSize: Size(double.maxFinite, layout.buyPanelButtonHeight),
-                          ),
-                          child: Text(
-                            context.l10n.checkout,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: layout.buyPanelButtonFontSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (pendingOrders.isNotEmpty)
-                        Padding(
-                          padding: layout.buyPanelPendingButtonPadding,
-                          child: ElevatedButton(
-                            onPressed: onShowBottonSheet,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: context.appColorScheme.primary,
-                              foregroundColor: context.appColorScheme.onPrimary,
-                              minimumSize: Size(double.maxFinite, layout.buyPanelButtonHeight),
-                            ),
-                            child: Text(
-                              pendingOrders.length == 1
-                                  ? context.l10n.youHave1UnpaidOrder
-                                  : '${context.l10n.youHavenUnpaidOrdersSTART} ${pendingOrders.length} ${context.l10n.youHavenUnpaidOrdersEND}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: layout.buyPanelButtonFontSize,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                child: Text(
+                  context.l10n.checkout,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: layout.buyPanelButtonFontSize,
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ShaderMask(
-                shaderCallback: (bounds) => LinearGradient(
-                  begin: .topCenter,
-                  end: .bottomCenter,
-                  colors: [
-                    context.appColorScheme.outline.withValues(alpha: .2),
-                    context.appColorScheme.outline.withValues(alpha: .1),
-                    Colors.transparent,
-                    Colors.transparent,
-                    context.appColorScheme.outline.withValues(alpha: .1),
-                  ],
-                ).createShader(bounds),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: .circular(layout.buyPanelCornerRadius),
-                    border: .all(color: Colors.white),
+            if (pendingOrders.isNotEmpty)
+              Padding(
+                padding: layout.buyPanelPendingButtonPadding,
+                child: ElevatedButton(
+                  onPressed: onShowBottonSheet,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.appColorScheme.primary,
+                    foregroundColor: context.appColorScheme.onPrimary,
+                    minimumSize: Size(double.maxFinite, layout.buyPanelButtonHeight),
+                  ),
+                  child: Text(
+                    pendingOrders.length == 1
+                        ? context.l10n.youHave1UnpaidOrder
+                        : '${context.l10n.youHavenUnpaidOrdersSTART} ${pendingOrders.length} ${context.l10n.youHavenUnpaidOrdersEND}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: layout.buyPanelButtonFontSize,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

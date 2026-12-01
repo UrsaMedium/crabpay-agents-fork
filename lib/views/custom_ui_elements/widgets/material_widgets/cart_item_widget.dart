@@ -4,6 +4,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_mo
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/cart_item_widget_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
@@ -218,8 +219,12 @@ class MaterialCartItemWidget extends StatelessWidget {
             ),
             if (isBeingDeleted)
               Positioned.fill(
-                child: BackdropFilter(
-                  filter: .blur(sigmaX: layout.deletingBlurSigma, sigmaY: layout.deletingBlurSigma),
+                child: FrostedContainer(
+                  // Static scrim: never read back the scrolling list mid-frame.
+                  highGraphics: false,
+                  borderRadius: BorderRadius.circular(layout.cornerRadius),
+                  color: context.appColorScheme.surfaceContainer,
+                  border: const FrostedBorderStyle.none(),
                   child: AbsorbPointer(
                     absorbing: true,
                     child: Center(

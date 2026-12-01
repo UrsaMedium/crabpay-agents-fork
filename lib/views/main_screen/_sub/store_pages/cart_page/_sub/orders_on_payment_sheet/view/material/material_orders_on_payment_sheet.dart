@@ -3,12 +3,11 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_mo
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/pending_order_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/core/utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showMaterialPendingOrderDetailsDialog({
@@ -38,67 +37,58 @@ class MaterialOrdersOnPaymentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (cubit) => cubit.state.highGraphics,
-    );
     return Center(
       heightFactor: 1.0,
       child: SizedBox(
         width: layout.sheetWidth,
-        child: Material(
-          color: context.appColorScheme.surfaceContainer.withValues(
-            alpha: highGraphics ? .5 : .95,
-          ),
-          borderRadius: .vertical(top: .circular(layout.sheetCornerRadius)),
-          clipBehavior: .antiAlias,
-          child: BackdropFilter(
-            enabled: highGraphics,
-            filter: .blur(sigmaX: 12, sigmaY: 12),
-            child: Padding(
-              padding: EdgeInsets.only(bottom: layout.sheetBottomPadding),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: layout.headerPadding,
-                    child: Container(
-                      constraints: BoxConstraints(minHeight: layout.headerHeight),
-                      decoration: BoxDecoration(
-                        borderRadius: .circular(layout.headerCornerRadius),
-                        color: context.appColorScheme.secondary,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: layout.orderCardPadding.left),
-                          child: Text(
-                            orders.isEmpty ? context.l10n.howDidYouGEtHere : context.l10n.waitingYourPayment,
-                            textAlign: .center,
-                            style: TextStyle(
-                              color: context.appColorScheme.onSecondary,
-                              fontSize: layout.headerFontSize,
-                              fontWeight: .w600,
-                            ),
-                          ),
+        child: FrostedContainer(
+          // Static scrim: scrolls a list of order cards above a dimmed barrier.
+          highGraphics: false,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(layout.sheetCornerRadius)),
+          color: context.appColorScheme.surfaceContainer,
+          border: const FrostedBorderStyle.none(),
+          padding: EdgeInsets.only(bottom: layout.sheetBottomPadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: layout.headerPadding,
+                child: Container(
+                  constraints: BoxConstraints(minHeight: layout.headerHeight),
+                  decoration: BoxDecoration(
+                    borderRadius: .circular(layout.headerCornerRadius),
+                    color: context.appColorScheme.secondary,
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: layout.orderCardPadding.left),
+                      child: Text(
+                        orders.isEmpty ? context.l10n.howDidYouGEtHere : context.l10n.waitingYourPayment,
+                        textAlign: .center,
+                        style: TextStyle(
+                          color: context.appColorScheme.onSecondary,
+                          fontSize: layout.headerFontSize,
+                          fontWeight: .w600,
                         ),
                       ),
                     ),
                   ),
-                  Flexible(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.only(bottom: layout.orderCardSpacing),
-                      itemCount: orders.length,
-                      itemBuilder: (context, index) => OrderContainerForOrdersOnPaymentSheet(
-                        order: orders[index],
-                        layout: layout,
-                        onPaymentLinkPressed: onPaymentLinkPressed,
-                        onDetailsPressed: (order) => onOrderDetailsPressed(order),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.only(bottom: layout.orderCardSpacing),
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) => OrderContainerForOrdersOnPaymentSheet(
+                    order: orders[index],
+                    layout: layout,
+                    onPaymentLinkPressed: onPaymentLinkPressed,
+                    onDetailsPressed: (order) => onOrderDetailsPressed(order),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

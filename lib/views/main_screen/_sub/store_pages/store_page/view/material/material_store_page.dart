@@ -3,9 +3,9 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/store_page_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/product_card_small.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,9 +80,6 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (bloc) => bloc.state.highGraphics,
-    );
     final products = context.select<StorePageCubit, List<Product>>(
       (cubit) => (cubit.state.products ?? [])
           .where(
@@ -144,31 +141,22 @@ class _CategoryCard extends StatelessWidget {
                           Hero(
                             tag: subTag,
                             createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                            child: Material(
-                              color: Colors.transparent,
-                              borderRadius: .circular(layout.categoryMoreButtonCornerRadius),
-                              clipBehavior: .antiAlias,
-                              child: BackdropFilter(
-                                enabled: highGraphics,
-                                filter: .blur(sigmaX: 12, sigmaY: 12),
-                                child: GestureDetector(
-                                  onTap: () => onCategoryViewOpen(subTag),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: context.appColorScheme.secondaryContainer.withValues(
-                                        alpha: highGraphics ? .4 : .9,
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: layout.categoryMoreButtonPadding,
-                                      child: Text(
-                                        context.l10n.more,
-                                        style: TextStyle(
-                                          fontSize: layout.categoryMoreButtonFontSize,
-                                          color: context.appColorScheme.onSecondaryContainer,
-                                        ),
-                                      ),
-                                    ),
+                            child: GestureDetector(
+                              onTap: () => onCategoryViewOpen(subTag),
+                              child: FrostedContainer(
+                                // Static mode: this pill lives in a scrolling
+                                // sliver, flies in a Hero and scrolls under the
+                                // shell chrome, so a live blur is not worth it.
+                                highGraphics: false,
+                                borderRadius: BorderRadius.circular(layout.categoryMoreButtonCornerRadius),
+                                padding: layout.categoryMoreButtonPadding,
+                                color: context.appColorScheme.secondaryContainer,
+                                border: const FrostedBorderStyle.none(),
+                                child: Text(
+                                  context.l10n.more,
+                                  style: TextStyle(
+                                    fontSize: layout.categoryMoreButtonFontSize,
+                                    color: context.appColorScheme.onSecondaryContainer,
                                   ),
                                 ),
                               ),

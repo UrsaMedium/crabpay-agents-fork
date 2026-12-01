@@ -1,7 +1,7 @@
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/widget_factory.dart';
@@ -88,43 +88,49 @@ class MaterialProductBuyLayer extends StatelessWidget {
                                   bottom: layout.padding / 2,
                                   left: layout.padding,
                                   right: layout.padding,
-                                  child: Column(
-                                    mainAxisAlignment: .spaceBetween,
-                                    children: [
-                                      MaterialBuyLayerCostDisplay(
-                                        layout: layout,
-                                        onAddFieldPressed: onAddFieldPressed,
-                                        onResetImageFieldPressed: onResetImageFieldPressed,
-                                      ),
-                                      MaterialBuyLayerButtonRow(
-                                        layout: layout,
-                                        onAddCartItemPressed: onAddCartItemPressed,
-                                        onCartIconPressed: onCartIconPressed,
-                                        onDeleteLastAddedItem: onDeleteLastAddedItem,
-                                      ),
-                                    ],
+                                  child: FrostedBackdropGroup(
+                                    child: Column(
+                                      mainAxisAlignment: .spaceBetween,
+                                      children: [
+                                        MaterialBuyLayerCostDisplay(
+                                          layout: layout,
+                                          onAddFieldPressed: onAddFieldPressed,
+                                          onResetImageFieldPressed: onResetImageFieldPressed,
+                                        ),
+                                        MaterialBuyLayerButtonRow(
+                                          layout: layout,
+                                          onAddCartItemPressed: onAddCartItemPressed,
+                                          onCartIconPressed: onCartIconPressed,
+                                          onDeleteLastAddedItem: onDeleteLastAddedItem,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                             ],
                           );
                   },
                 ),
-                ShaderMask(
-                  shaderCallback: (bounds) => LinearGradient(
-                    begin: .topCenter,
-                    end: .bottomCenter,
-                    colors: [
-                      context.appColorScheme.outline.withValues(alpha: .6),
-                      context.appColorScheme.outline.withValues(alpha: .3),
-                      Colors.transparent,
-                      Colors.transparent,
-                    ],
-                  ).createShader(bounds),
-                  child: Container(
+                IgnorePointer(
+                  child: SizedBox(
+                    width: double.infinity,
                     height: layout.gradientBarHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: .circular(layout.sheetTopRadius),
-                      border: .all(color: Colors.white, width: layout.gradientBorderWidth),
+                    child: CustomPaint(
+                      painter: FrostedBorderPainter(
+                        style: FrostedBorderStyle.gradient(
+                          colors: [
+                            context.appColorScheme.outline.withValues(alpha: .6),
+                            context.appColorScheme.outline.withValues(alpha: .3),
+                            Colors.transparent,
+                            Colors.transparent,
+                          ],
+                          width: layout.gradientBorderWidth,
+                        ),
+                        borderRadius: BorderRadius.circular(layout.sheetTopRadius),
+                        outlineColor: context.appColorScheme.outline,
+                        config: FrostedEffectScope.maybeOf(context)?.config ?? const FrostedEffectConfig(),
+                        textDirection: Directionality.of(context),
+                      ),
                     ),
                   ),
                 ),
@@ -302,135 +308,115 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
             final isCartLoading = context.select<ProductViewCubit, bool>(
               (cubit) => cubit.state.isCartLoading,
             );
-            final highGraphics = context.select<GlobalGraphicBloc, bool>(
-              (bloc) => bloc.state.highGraphics,
-            );
             return Row(
               children: [
                 if (itemsCount > 0)
                   Padding(
                     padding: EdgeInsets.only(right: layout.padding),
-                    child: ClipRRect(
-                      borderRadius: .circular(layout.pillRadius),
-                      child: BackdropFilter(
-                        enabled: highGraphics,
-                        filter: .blur(sigmaX: 12, sigmaY: 12),
-                        child: Container(
-                          height: layout.tapTargetSize,
-                          alignment: .center,
-                          padding: .only(left: layout.screenEdgePadding, right: layout.screenEdgePadding),
-                          decoration: BoxDecoration(
-                            color: context.appColorScheme.primary.withValues(
-                              alpha: highGraphics ? .5 : .95,
-                            ),
-                            borderRadius: BorderRadius.circular(layout.pillRadius),
-                            border: BoxBorder.all(
-                              color: context.appColorScheme.outline,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              isCartLoading
-                                  ? CircularProgressIndicator()
-                                  : IconButton(
-                                      onPressed: onDeleteLastAddedItem,
-                                      icon: Icon(
-                                        Icons.exposure_minus_1_rounded,
-                                        color: context.appColorScheme.onPrimary,
-                                      ),
-                                    ),
-                              VerticalDivider(width: layout.dividerWidth),
-                              IconButton(
-                                onPressed: onCartIconPressed,
-                                icon: Badge(
-                                  backgroundColor: context.appColorScheme.onError,
-                                  textColor: context.appColorScheme.error,
-                                  label: AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 250),
-                                    transitionBuilder:
-                                        (
-                                          Widget child,
-                                          Animation<double> animation,
-                                        ) {
-                                          return FadeTransition(
-                                            opacity: animation,
-                                            child: SlideTransition(
-                                              position: Tween<Offset>(
-                                                begin: const Offset(2, 0.0),
-                                                end: Offset.zero,
-                                              ).animate(animation),
-                                              child: child,
-                                            ),
-                                          );
-                                        },
-                                    child: Text(
-                                      '$itemsCount',
-                                      key: ValueKey<int>(itemsCount),
-                                    ),
-                                  ),
-                                  isLabelVisible: itemsCount > 0,
-                                  child: Icon(
+                    child: FrostedContainer(
+                      height: layout.tapTargetSize,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(horizontal: layout.screenEdgePadding),
+                      borderRadius: BorderRadius.circular(layout.pillRadius),
+                      color: context.appColorScheme.primary,
+                      border: FrostedBorderStyle.solid(
+                        border: Border.all(color: context.appColorScheme.outline),
+                      ),
+                      child: Row(
+                        children: [
+                          isCartLoading
+                              ? CircularProgressIndicator()
+                              : IconButton(
+                                  onPressed: onDeleteLastAddedItem,
+                                  icon: Icon(
+                                    Icons.exposure_minus_1_rounded,
                                     color: context.appColorScheme.onPrimary,
-                                    Icons.shopping_cart_checkout_rounded,
-                                    size: layout.cartIconSize,
                                   ),
                                 ),
+                          VerticalDivider(width: layout.dividerWidth),
+                          IconButton(
+                            onPressed: onCartIconPressed,
+                            icon: Badge(
+                              backgroundColor: context.appColorScheme.onError,
+                              textColor: context.appColorScheme.error,
+                              label: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                transitionBuilder:
+                                    (
+                                      Widget child,
+                                      Animation<double> animation,
+                                    ) {
+                                      return FadeTransition(
+                                        opacity: animation,
+                                        child: SlideTransition(
+                                          position: Tween<Offset>(
+                                            begin: const Offset(2, 0.0),
+                                            end: Offset.zero,
+                                          ).animate(animation),
+                                          child: child,
+                                        ),
+                                      );
+                                    },
+                                child: Text(
+                                  '$itemsCount',
+                                  key: ValueKey<int>(itemsCount),
+                                ),
                               ),
-                            ],
+                              isLabelVisible: itemsCount > 0,
+                              child: Icon(
+                                color: context.appColorScheme.onPrimary,
+                                Icons.shopping_cart_checkout_rounded,
+                                size: layout.cartIconSize,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 Flexible(
-                  child: ClipRRect(
-                    borderRadius: .circular(layout.pillRadius),
-                    child: BackdropFilter(
-                      enabled: highGraphics,
-                      filter: .blur(sigmaX: 12, sigmaY: 12),
-                      child: Builder(
-                        builder: (context) {
-                          final isEveryFieldSatisfied = context.select<ProductViewCubit, bool>(
-                            (cubit) => cubit.state.isEveryFieldSatisfied,
-                          );
-                          return ElevatedButton(
-                            onPressed: onAddCartItemPressed,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isEveryFieldSatisfied
-                                  ? context.appColorScheme.primary.withValues(
-                                      alpha: highGraphics ? .5 : .95,
-                                    )
-                                  : context.appColorScheme.onPrimary.withValues(
-                                      alpha: highGraphics ? .5 : .95,
-                                    ),
-                              foregroundColor: isEveryFieldSatisfied
-                                  ? context.appColorScheme.onPrimary
-                                  : context.appColorScheme.primary,
-                              minimumSize: Size(double.maxFinite, layout.tapTargetSize),
-                              side: BorderSide(
-                                color: isEveryFieldSatisfied
-                                    ? context.appColorScheme.primary.withValues(
-                                        alpha: highGraphics ? .5 : .95,
-                                      )
-                                    : context.appColorScheme.onPrimary.withValues(
-                                        alpha: highGraphics ? .5 : .95,
-                                      ),
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(layout.pillRadius),
-                              ),
+                  child: Builder(
+                    builder: (context) {
+                      final isEveryFieldSatisfied = context.select<ProductViewCubit, bool>(
+                        (cubit) => cubit.state.isEveryFieldSatisfied,
+                      );
+                      final highGraphics = FrostedEffectScope.maybeOf(context)?.highGraphics ?? false;
+                      final tint = isEveryFieldSatisfied ? context.appColorScheme.primary : context.appColorScheme.onPrimary;
+                      return FrostedContainer(
+                        height: layout.tapTargetSize,
+                        borderRadius: BorderRadius.circular(layout.pillRadius),
+                        color: tint,
+                        border: FrostedBorderStyle.solid(
+                          border: Border.all(
+                            color: tint.withValues(alpha: highGraphics ? .5 : .95),
+                          ),
+                        ),
+                        child: ElevatedButton(
+                          onPressed: onAddCartItemPressed,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            surfaceTintColor: Colors.transparent,
+                            elevation: 0,
+                            foregroundColor: isEveryFieldSatisfied
+                                ? context.appColorScheme.onPrimary
+                                : context.appColorScheme.primary,
+                            minimumSize: Size(double.maxFinite, layout.tapTargetSize),
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(layout.pillRadius),
                             ),
-                            child: Text(
-                              context.l10n.addToCart,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: layout.buttonFontSize,
-                              ),
+                          ),
+                          child: Text(
+                            context.l10n.addToCart,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: layout.buttonFontSize,
                             ),
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -455,9 +441,6 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (bloc) => bloc.state.highGraphics,
-    );
     return Padding(
       padding: layout.costDisplayPadding,
       child: Row(
@@ -482,43 +465,32 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
                 ),
               ],
             ),
-          ClipRRect(
-            borderRadius: BorderRadiusGeometry.circular(layout.pillRadius),
-            child: BackdropFilter(
-              enabled: highGraphics,
-              filter: .blur(sigmaX: 12, sigmaY: 12),
-              child: Builder(
-                builder: (context) {
-                  final precalculatedPrice = context.select<ProductViewCubit, double>(
-                    (cubit) => cubit.state.precalculatedPrice,
-                  );
-                  return Container(
-                    height: layout.priceDisplayHeight,
-                    width: layout.priceDisplayWidth,
-                    alignment: .center,
-                    padding: .only(left: layout.screenEdgePadding, right: layout.screenEdgePadding),
-                    decoration: BoxDecoration(
-                      color: precalculatedPrice == 0
-                          ? context.appColorScheme.surfaceContainerHigh.withValues(alpha: highGraphics ? .5 : .95)
-                          : context.appColorScheme.onPrimary.withValues(
-                              alpha: highGraphics ? .5 : .95,
-                            ),
-                      borderRadius: BorderRadius.circular(layout.pillRadius),
-                      border: BoxBorder.all(
-                        color: precalculatedPrice == 0
-                            ? context.appColorScheme.surfaceContainer.withValues(alpha: highGraphics ? .5 : .95)
-                            : context.appColorScheme.onPrimary,
-                      ),
-                    ),
-                    child: Text(
-                      precalculatedPrice == 0 ? '--' : '\$$precalculatedPrice',
-                      overflow: .clip,
-                      style: TextStyle(color: context.appColorScheme.primary),
-                    ),
-                  );
-                },
-              ),
-            ),
+          Builder(
+            builder: (context) {
+              final precalculatedPrice = context.select<ProductViewCubit, double>(
+                (cubit) => cubit.state.precalculatedPrice,
+              );
+              final highGraphics = FrostedEffectScope.maybeOf(context)?.highGraphics ?? false;
+              final isPlaceholder = precalculatedPrice == 0;
+              final tint = isPlaceholder ? context.appColorScheme.surfaceContainerHigh : context.appColorScheme.onPrimary;
+              final rim = isPlaceholder
+                  ? context.appColorScheme.surfaceContainer.withValues(alpha: highGraphics ? .5 : .95)
+                  : context.appColorScheme.onPrimary;
+              return FrostedContainer(
+                height: layout.priceDisplayHeight,
+                width: layout.priceDisplayWidth,
+                alignment: Alignment.center,
+                padding: EdgeInsets.symmetric(horizontal: layout.screenEdgePadding),
+                borderRadius: BorderRadius.circular(layout.pillRadius),
+                color: tint,
+                border: FrostedBorderStyle.solid(border: Border.all(color: rim)),
+                child: Text(
+                  precalculatedPrice == 0 ? '--' : '\$$precalculatedPrice',
+                  overflow: .clip,
+                  style: TextStyle(color: context.appColorScheme.primary),
+                ),
+              );
+            },
           ),
         ],
       ),

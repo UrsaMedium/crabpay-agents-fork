@@ -1,4 +1,5 @@
 import 'package:crabpay/views/custom_ui_elements/utilities/custom_faster_page_scroll_physics.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_cubit.dart';
 import 'package:crabpay/views/main_screen/view/material/material_app_nav_bar.dart';
 import 'package:crabpay/views/main_screen/view/material/material_main_screen_custom_app_bar.dart';
@@ -6,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-class MaterialMainScreenView extends StatelessWidget {
+class MaterialMainScreenView extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
   final VoidCallback onProfileIconPressed;
   final VoidCallback onOrdersPressed;
@@ -26,6 +27,17 @@ class MaterialMainScreenView extends StatelessWidget {
     required this.onSettingsPressed,
     required this.navigationShell,
   });
+
+  @override
+  State<MaterialMainScreenView> createState() => _MaterialMainScreenViewState();
+}
+
+class _MaterialMainScreenViewState extends State<MaterialMainScreenView> {
+  /// Shared by the app bar and the nav bar so both persistent surfaces reuse a
+  /// single blur pass. The [PageView] stays outside this group: tab content
+  /// paints before the chrome and must not leak into the shared backdrop.
+  final BackdropKey _shellBackdropKey = BackdropKey();
+
   @override
   Widget build(BuildContext context) {
     final appBarPreferredHeight = context.select<MainScreenCubit, double>(
@@ -34,23 +46,27 @@ class MaterialMainScreenView extends StatelessWidget {
     return Scaffold(
       appBar: MaterialMainScreenCustomAppBar(
         height: appBarPreferredHeight,
-        onSettingsPressed: onSettingsPressed,
-        onOrdersPressed: onOrdersPressed,
-        onProfileIconPressed: onProfileIconPressed,
+        backdropKey: _shellBackdropKey,
+        onSettingsPressed: widget.onSettingsPressed,
+        onOrdersPressed: widget.onOrdersPressed,
+        onProfileIconPressed: widget.onProfileIconPressed,
       ),
       extendBody: true,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           PageView(
-            controller: pageController,
-            onPageChanged: onPageSwiped,
+            controller: widget.pageController,
+            onPageChanged: widget.onPageSwiped,
             physics: const CustomFasterPageScrollPhysics(),
-            children: pages,
+            children: widget.pages,
           ),
         ],
       ),
-      bottomNavigationBar: MaterialAppNavBar(onTap: onPageSelected),
+      bottomNavigationBar: FrostedBackdropGroup(
+        backdropKey: _shellBackdropKey,
+        child: MaterialAppNavBar(onTap: widget.onPageSelected),
+      ),
     );
   }
 }

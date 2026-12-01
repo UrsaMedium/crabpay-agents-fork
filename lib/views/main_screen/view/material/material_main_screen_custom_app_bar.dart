@@ -1,19 +1,24 @@
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialMainScreenCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double height;
+
+  /// Optional group key so this bar can share one blur pass with sibling chrome
+  /// (the bottom nav bar) without pulling the [PageView] into the group.
+  final BackdropKey? backdropKey;
   final VoidCallback onSettingsPressed;
   final VoidCallback onOrdersPressed;
   final VoidCallback onProfileIconPressed;
   const MaterialMainScreenCustomAppBar({
     super.key,
     this.height = kToolbarHeight,
+    this.backdropKey,
     required this.onSettingsPressed,
     required this.onOrdersPressed,
     required this.onProfileIconPressed,
@@ -56,57 +61,14 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
             child: SizedBox(
               width: layout.appBarWidth,
               height: layout.appBarHeight,
-              child: Stack(
-                children: [
-                  Builder(
-                    builder: (context) {
-                      final highGraphics = context.select<GlobalGraphicBloc, bool>(
-                        (bloc) => bloc.state.highGraphics,
-                      );
-                      return Material(
-                        borderRadius: .circular(layout.appBarCornerRadius),
-                        clipBehavior: .antiAlias,
-                        color: Colors.transparent,
-                        child: BackdropFilter(
-                          enabled: highGraphics,
-                          filter: .blur(sigmaX: 12, sigmaY: 12),
-                          child: Container(
-                            height: layout.appBarHeight,
-                            decoration: BoxDecoration(
-                              color:
-                                  (connectionStatus
-                                          ? context.appColorScheme.surfaceContainerHigh
-                                          : context.appColorScheme.errorContainer)
-                                      .withValues(
-                                        alpha: highGraphics ? .5 : .97,
-                                      ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  ShaderMask(
-                    shaderCallback: (bounds) => LinearGradient(
-                      begin: .topCenter,
-                      end: .bottomCenter,
-                      colors: [
-                        context.appColorScheme.outline.withValues(alpha: .2),
-                        context.appColorScheme.outline.withValues(alpha: .1),
-                        Colors.transparent,
-                        Colors.transparent,
-                        context.appColorScheme.outline.withValues(alpha: .1),
-                      ],
-                    ).createShader(bounds),
-                    child: Container(
-                      height: layout.appBarHeight,
-                      decoration: BoxDecoration(
-                        borderRadius: .circular(layout.appBarCornerRadius),
-                        border: .all(color: Colors.white),
-                      ),
-                    ),
-                  ),
-                  !connectionStatus
+              child: FrostedBackdropGroup(
+                backdropKey: backdropKey,
+                child: FrostedContainer(
+                  width: layout.appBarWidth,
+                  height: layout.appBarHeight,
+                  borderRadius: BorderRadius.circular(layout.appBarCornerRadius),
+                  color: connectionStatus ? context.appColorScheme.surfaceContainerHigh : context.appColorScheme.errorContainer,
+                  child: !connectionStatus
                       ? Center(
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: layout.appBarTrailingGap),
@@ -185,7 +147,7 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
                             SizedBox(width: layout.appBarTrailingGap),
                           ],
                         ),
-                ],
+                ),
               ),
             ),
           ),

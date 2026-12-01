@@ -1,10 +1,9 @@
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_cubit.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialStoreSearchBarView extends StatefulWidget {
   final TextEditingController controller;
@@ -70,9 +69,6 @@ class _MaterialStoreSearchBarViewState extends State<MaterialStoreSearchBarView>
 
   @override
   Widget build(BuildContext context) {
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (bloc) => bloc.state.highGraphics,
-    );
     return AnimatedSize(
       onEnd: () {
         if (widget.isSearchOpen && !_materialSearchController.isOpen) {
@@ -85,123 +81,62 @@ class _MaterialStoreSearchBarViewState extends State<MaterialStoreSearchBarView>
         duration: Duration(milliseconds: 150),
         layoutBuilder: (currentChild, previousChildren) => Stack(
           children: [
-            widget.isSearchOpen ? _expandedSearchBar(context) : _collapsedSearchBar(context, highGraphics),
+            widget.isSearchOpen ? _expandedSearchBar(context) : _collapsedSearchBar(context),
           ],
         ),
       ),
     );
   }
 
-  final GlobalKey _collapsedSearchBarKey = GlobalKey();
-  Size? _collapsedSearchBarSize;
-  Size? _oldCollapsedSearchBarSize;
-  void _extractPositions() {
-    final collapsedSearchBarContext = _collapsedSearchBarKey.currentContext;
-
-    if (collapsedSearchBarContext != null) {
-      final collapsedSearchBarRenderBox = collapsedSearchBarContext.findRenderObject() as RenderBox;
-
-      final size = collapsedSearchBarRenderBox.size;
-      if (size != _oldCollapsedSearchBarSize) {
-        setState(() {
-          _oldCollapsedSearchBarSize = _collapsedSearchBarSize;
-          _collapsedSearchBarSize = size;
-        });
-      }
-    }
-  }
-
-  Widget _collapsedSearchBar(BuildContext context, bool highGraphics) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _extractPositions();
-    });
+  Widget _collapsedSearchBar(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(right: widget.layout.collapsedRightPadding),
       child: GestureDetector(
         onTap: widget.onOpenSearch,
-        child: Stack(
-          children: [
-            Material(
-              borderRadius: .circular(widget.layout.barCornerRadius),
-              clipBehavior: .antiAlias,
-              color: Colors.transparent,
-              child: BackdropFilter(
-                enabled: highGraphics,
-                filter: .blur(sigmaX: 12, sigmaY: 12),
+        child: FrostedContainer(
+          height: widget.layout.barHeight,
+          borderRadius: BorderRadius.circular(widget.layout.barCornerRadius),
+          color: context.appColorScheme.surfaceContainerHigh,
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(right: widget.layout.collapsedTextRightPadding),
                 child: Container(
-                  key: _collapsedSearchBarKey,
-                  height: widget.layout.barHeight,
-                  color: context.appColorScheme.surfaceContainerHigh.withValues(
-                    alpha: highGraphics ? .5 : .97,
+                  margin: .only(left: widget.layout.collapsedTextLeftMargin),
+                  constraints: BoxConstraints(
+                    maxWidth: widget.layout.collapsedTextMaxWidth,
                   ),
-                  child: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.only(right: widget.layout.collapsedTextRightPadding),
-                        child: Container(
-                          margin: .only(left: widget.layout.collapsedTextLeftMargin),
-                          constraints: BoxConstraints(
-                            maxWidth: widget.layout.collapsedTextMaxWidth,
-                          ),
-                          child: Text(
-                            maxLines: 1,
-                            _isUserInputEmpty() ? context.l10n.search : widget.controller.text,
-                            overflow: .ellipsis,
-                            style: TextStyle(
-                              fontWeight: .w500,
-                              fontSize: widget.layout.textFontSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: _isUserInputEmpty()
-                            ? widget.onOpenSearch
-                            : () {
-                                _materialSearchController.clear();
-                                widget.onClear();
-                              },
-                        icon: Icon(
-                          _isUserInputEmpty() ? Icons.search_rounded : Icons.clear_rounded,
-                        ),
-                        iconSize: widget.layout.searchIconSize,
-                        padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
-                          minWidth: widget.layout.searchIconMinWidth,
-                          minHeight: widget.layout.barHeight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (_collapsedSearchBarSize != null)
-              IgnorePointer(
-                child: ShaderMask(
-                  shaderCallback: (bounds) => LinearGradient(
-                    begin: .topCenter,
-                    end: .bottomCenter,
-                    colors: [
-                      context.appColorScheme.outline.withValues(alpha: .2),
-                      context.appColorScheme.outline.withValues(alpha: .1),
-                      Colors.transparent,
-                      Colors.transparent,
-                      context.appColorScheme.outline.withValues(alpha: .1),
-                    ],
-                  ).createShader(bounds),
-                  child: Container(
-                    width: _collapsedSearchBarSize!.width,
-                    height: _collapsedSearchBarSize!.height,
-                    decoration: BoxDecoration(
-                      borderRadius: .circular(widget.layout.barCornerRadius),
-                      border: .all(color: Colors.white),
+                  child: Text(
+                    maxLines: 1,
+                    _isUserInputEmpty() ? context.l10n.search : widget.controller.text,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      fontWeight: .w500,
+                      fontSize: widget.layout.textFontSize,
                     ),
                   ),
                 ),
               ),
-          ],
+              IconButton(
+                onPressed: _isUserInputEmpty()
+                    ? widget.onOpenSearch
+                    : () {
+                        _materialSearchController.clear();
+                        widget.onClear();
+                      },
+                icon: Icon(
+                  _isUserInputEmpty() ? Icons.search_rounded : Icons.clear_rounded,
+                ),
+                iconSize: widget.layout.searchIconSize,
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints(
+                  minWidth: widget.layout.searchIconMinWidth,
+                  minHeight: widget.layout.barHeight,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

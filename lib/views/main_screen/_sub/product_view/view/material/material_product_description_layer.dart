@@ -1,5 +1,6 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/markdown_style_sheet.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,22 +97,26 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
               ],
             ),
           ),
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              begin: .topCenter,
-              end: .bottomCenter,
-              colors: [
-                context.appColorScheme.outline.withValues(alpha: .6),
-                context.appColorScheme.outline.withValues(alpha: .3),
-                Colors.transparent,
-                Colors.transparent,
-              ],
-            ).createShader(bounds),
-            child: Container(
+          IgnorePointer(
+            child: SizedBox(
+              width: double.infinity,
               height: layout.gradientBarHeight,
-              decoration: BoxDecoration(
-                borderRadius: .circular(layout.sheetTopRadius),
-                border: .all(color: Colors.white, width: layout.gradientBorderWidth),
+              child: CustomPaint(
+                painter: FrostedBorderPainter(
+                  style: FrostedBorderStyle.gradient(
+                    colors: [
+                      context.appColorScheme.outline.withValues(alpha: .6),
+                      context.appColorScheme.outline.withValues(alpha: .3),
+                      Colors.transparent,
+                      Colors.transparent,
+                    ],
+                    width: layout.gradientBorderWidth,
+                  ),
+                  borderRadius: BorderRadius.circular(layout.sheetTopRadius),
+                  outlineColor: context.appColorScheme.outline,
+                  config: FrostedEffectScope.maybeOf(context)?.config ?? const FrostedEffectConfig(),
+                  textDirection: Directionality.of(context),
+                ),
               ),
             ),
           ),

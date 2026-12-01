@@ -1,6 +1,6 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,119 +82,78 @@ class _MaterialCustomOrdersViewPageBarState extends State<MaterialCustomOrdersVi
     final activePosition = page == 0 ? _tab0Position : _tab1Position;
     final activeSize = page == 0 ? _tab0Size : _tab1Size;
 
-    final highGraphics = context.select<GlobalGraphicBloc, bool>(
-      (bloc) => bloc.state.highGraphics,
-    );
-    return Material(
-      borderRadius: .circular(widget.layout.pageBarCornerRadius),
-      clipBehavior: .antiAlias,
-      color: Colors.transparent,
+    return FrostedContainer(
+      height: widget.layout.pageBarHeight,
+      borderRadius: BorderRadius.circular(widget.layout.pageBarCornerRadius),
+      color: context.appColorScheme.surfaceContainerHigh,
       child: Stack(
+        key: _stackKey,
+        alignment: .center,
         children: [
-          BackdropFilter(
-            enabled: highGraphics,
-            filter: .blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              height: widget.layout.pageBarHeight,
-              decoration: BoxDecoration(
-                color: context.appColorScheme.surfaceContainerHigh.withValues(
-                  alpha: highGraphics ? .5 : .97,
+          if (activePosition != null && activeSize != null)
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOutCubic,
+              left: activePosition.dx + widget.layout.pageBarIndicatorHorizontalInset,
+              top: activePosition.dy + widget.layout.pageBarIndicatorVerticalInset,
+              width: activeSize.width - widget.layout.pageBarIndicatorHorizontalInset * 2,
+              height: activeSize.height - widget.layout.pageBarIndicatorVerticalInset * 2,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.appColorScheme.secondaryContainer.withValues(alpha: .8),
+                  borderRadius: .circular(widget.layout.pageBarIndicatorCornerRadius),
                 ),
               ),
-              child: Stack(
-                key: _stackKey,
-                alignment: .center,
-                children: [
-                  if (activePosition != null && activeSize != null)
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeInOutCubic,
-                      left: activePosition.dx + widget.layout.pageBarIndicatorHorizontalInset,
-                      top: activePosition.dy + widget.layout.pageBarIndicatorVerticalInset,
-                      width: activeSize.width - widget.layout.pageBarIndicatorHorizontalInset * 2,
-                      height: activeSize.height - widget.layout.pageBarIndicatorVerticalInset * 2,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: context.appColorScheme.secondaryContainer.withValues(alpha: .8),
-                          borderRadius: .circular(widget.layout.pageBarIndicatorCornerRadius),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  key: _tab0Key,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => widget.onPageSelected(0),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: widget.layout.pageBarHeight,
+                    ),
+                    child: Center(
+                      child: Text(
+                        context.l10n.beingDelivered,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: widget.layout.pageBarFontSize,
+                          color: page == 0 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
                         ),
                       ),
                     ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          key: _tab0Key,
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => widget.onPageSelected(0),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: widget.layout.pageBarHeight,
-                            ),
-                            child: Center(
-                              child: Text(
-                                context.l10n.beingDelivered,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: widget.layout.pageBarFontSize,
-                                  color: page == 0 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          key: _tab1Key,
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => widget.onPageSelected(1),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: widget.layout.pageBarHeight,
-                            ),
-                            child: Center(
-                              child: Text(
-                                context.l10n.delivered,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: widget.layout.pageBarFontSize,
-                                  color: page == 1 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
-                ],
-              ),
-            ),
-          ),
-          IgnorePointer(
-            child: ShaderMask(
-              shaderCallback: (bounds) => LinearGradient(
-                begin: .topCenter,
-                end: .bottomCenter,
-                colors: [
-                  context.appColorScheme.outline.withValues(alpha: .2),
-                  context.appColorScheme.outline.withValues(alpha: .1),
-                  Colors.transparent,
-                  Colors.transparent,
-                  context.appColorScheme.outline.withValues(alpha: .1),
-                ],
-              ).createShader(bounds),
-              child: Container(
-                height: widget.layout.pageBarHeight,
-                decoration: BoxDecoration(
-                  borderRadius: .circular(widget.layout.pageBarBorderCornerRadius),
-                  border: .all(color: Colors.white),
                 ),
               ),
-            ),
+              Expanded(
+                child: GestureDetector(
+                  key: _tab1Key,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => widget.onPageSelected(1),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: widget.layout.pageBarHeight,
+                    ),
+                    child: Center(
+                      child: Text(
+                        context.l10n.delivered,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: widget.layout.pageBarFontSize,
+                          color: page == 1 ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
