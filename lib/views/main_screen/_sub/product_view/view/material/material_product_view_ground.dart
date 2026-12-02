@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/hero_flight_observer.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -110,8 +111,7 @@ class MaterialProductView extends StatelessWidget {
                                   width: layout.pageWidth,
                                   height: isPageReady ? descPosition! + layout.heroBottomInset : layout.pageWidth,
                                   child: CachedNetworkImage(
-                                    imageUrl:
-                                        'https://deviantakuma.com/crabpay/images/products/${context.read<ProductViewCubit>().state.product!.image}.png',
+                                    imageUrl: ImageUrl.product(context.read<ProductViewCubit>().state.product!.image),
                                     fit: BoxFit.cover,
                                     errorWidget: (context, error, stackTrace) => Container(
                                       color: context.appColorScheme.onInverseSurface,

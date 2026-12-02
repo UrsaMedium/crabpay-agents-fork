@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/pending_order_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
@@ -303,8 +304,9 @@ class _OrderDetails extends StatelessWidget {
                                   ),
                                   clipBehavior: .antiAlias,
                                   child: CachedNetworkImage(
-                                    imageUrl:
-                                        'https://deviantakuma.com/crabpay/images/products/${(products.firstWhere((element) => element.id == order.cartItems[index].productId)).image}.png',
+                                    imageUrl: ImageUrl.product(
+                                      (products.firstWhere((element) => element.id == order.cartItems[index].productId)).image,
+                                    ),
                                     fit: .cover,
                                     errorWidget: (context, error, stackTrace) => Container(
                                       color: context.appColorScheme.onInverseSurface,

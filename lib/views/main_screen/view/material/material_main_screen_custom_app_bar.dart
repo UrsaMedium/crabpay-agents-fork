@@ -36,7 +36,7 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
       (cubit) => cubit.state.isLoggedIn,
     );
     final profileIconButtonKey = context.read<MainScreenCubit>().state.profileIconButtonKey;
-    final connectionStatus = context.select<ConnectionMonitorCubit, bool>(
+    final isOnline = context.select<ConnectionMonitorCubit, bool>(
       (cubit) => cubit.state.isOnline,
     );
     return Stack(
@@ -67,43 +67,72 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
                   width: layout.appBarWidth,
                   height: layout.appBarHeight,
                   borderRadius: BorderRadius.circular(layout.appBarCornerRadius),
-                  color: connectionStatus ? context.appColorScheme.surfaceContainerHigh : context.appColorScheme.errorContainer,
-                  child: !connectionStatus
-                      ? Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: layout.appBarTrailingGap),
-                            child: Text(
-                              context.l10n.noConnection,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: context.appColorScheme.onErrorContainer,
-                                fontSize: layout.appBarTitleFontSize,
-                                fontWeight: FontWeight.w800,
-                              ),
+                  color: context.appColorScheme.surfaceContainerHigh,
+                  child:
+                      // !isOnline
+                      //     ? Center(
+                      //         child: Padding(
+                      //           padding: EdgeInsets.symmetric(horizontal: layout.appBarTrailingGap),
+                      //           child: Text(
+                      //             context.l10n.noConnection,
+                      //             maxLines: 1,
+                      //             overflow: TextOverflow.ellipsis,
+                      //             style: TextStyle(
+                      //               color: context.appColorScheme.onErrorContainer,
+                      //               fontSize: layout.appBarTitleFontSize,
+                      //               fontWeight: FontWeight.w800,
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       )
+                      //     :
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: layout.appBarTitlePadding,
+                              child: isOnline
+                                  ? Text(
+                                      '🦀 Crab Pay',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: context.appColorScheme.primary,
+                                        fontSize: layout.appBarTitleFontSize,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    )
+                                  : Row(
+                                      children: [
+                                        CircularProgressIndicator(),
+                                        Text(
+                                          '    ${context.l10n.noConnection}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: context.appColorScheme.onErrorContainer,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                             ),
                           ),
-                        )
-                      : Row(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: layout.appBarTitlePadding,
-                                child: Text(
-                                  '🦀 Crab Pay',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: context.appColorScheme.primary,
-                                    fontSize: layout.appBarTitleFontSize,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
+
+                          IconButton(
+                            onPressed: onSettingsPressed,
+                            icon: Icon(Icons.settings),
+                            iconSize: layout.appBarIconSize,
+                            padding: EdgeInsets.zero,
+                            constraints: BoxConstraints(
+                              minWidth: layout.appBarHeight,
+                              minHeight: layout.appBarHeight,
                             ),
+                          ),
+                          if (isLoggedIn)
                             IconButton(
-                              onPressed: onSettingsPressed,
-                              icon: Icon(Icons.settings),
+                              onPressed: onOrdersPressed,
+                              icon: Icon(Icons.cases_rounded),
                               iconSize: layout.appBarIconSize,
                               padding: EdgeInsets.zero,
                               constraints: BoxConstraints(
@@ -111,42 +140,31 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
                                 minHeight: layout.appBarHeight,
                               ),
                             ),
-                            if (isLoggedIn)
-                              IconButton(
-                                onPressed: onOrdersPressed,
-                                icon: Icon(Icons.cases_rounded),
-                                iconSize: layout.appBarIconSize,
-                                padding: EdgeInsets.zero,
-                                constraints: BoxConstraints(
-                                  minWidth: layout.appBarHeight,
-                                  minHeight: layout.appBarHeight,
-                                ),
-                              ),
-                            isLoggedIn
-                                ? IconButton(
-                                    onPressed: onProfileIconPressed,
-                                    icon: Icon(Icons.account_circle_rounded),
-                                    iconSize: layout.appBarIconSize,
-                                    padding: EdgeInsets.zero,
-                                    constraints: BoxConstraints(
-                                      minWidth: layout.appBarHeight,
-                                      minHeight: layout.appBarHeight,
-                                    ),
-                                  )
-                                : IconButton(
-                                    key: profileIconButtonKey,
-                                    onPressed: onProfileIconPressed,
-                                    icon: Icon(Icons.account_circle_outlined),
-                                    iconSize: layout.appBarIconSize,
-                                    padding: EdgeInsets.zero,
-                                    constraints: BoxConstraints(
-                                      minWidth: layout.appBarHeight,
-                                      minHeight: layout.appBarHeight,
-                                    ),
+                          isLoggedIn
+                              ? IconButton(
+                                  onPressed: onProfileIconPressed,
+                                  icon: Icon(Icons.account_circle_rounded),
+                                  iconSize: layout.appBarIconSize,
+                                  padding: EdgeInsets.zero,
+                                  constraints: BoxConstraints(
+                                    minWidth: layout.appBarHeight,
+                                    minHeight: layout.appBarHeight,
                                   ),
-                            SizedBox(width: layout.appBarTrailingGap),
-                          ],
-                        ),
+                                )
+                              : IconButton(
+                                  key: profileIconButtonKey,
+                                  onPressed: onProfileIconPressed,
+                                  icon: Icon(Icons.account_circle_outlined),
+                                  iconSize: layout.appBarIconSize,
+                                  padding: EdgeInsets.zero,
+                                  constraints: BoxConstraints(
+                                    minWidth: layout.appBarHeight,
+                                    minHeight: layout.appBarHeight,
+                                  ),
+                                ),
+                          SizedBox(width: layout.appBarTrailingGap),
+                        ],
+                      ),
                 ),
               ),
             ),

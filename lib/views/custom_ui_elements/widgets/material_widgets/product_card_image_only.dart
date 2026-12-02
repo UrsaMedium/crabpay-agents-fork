@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -43,7 +44,7 @@ class ProductCardImageOnly extends StatelessWidget {
           tag: heroTag,
           createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
           child: CachedNetworkImage(
-            imageUrl: 'https://deviantakuma.com/crabpay/images/products/${product.image}.png',
+            imageUrl: ImageUrl.product(product.image),
             fit: .cover,
             errorWidget: (context, error, stackTrace) => Container(
               color: context.appColorScheme.onInverseSurface,

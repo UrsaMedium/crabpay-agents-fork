@@ -1,5 +1,6 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_state.dart';
@@ -106,7 +107,7 @@ class _AddCompleteProductProductViewState extends State<AddCompleteProductProduc
                       Image.asset(
                         width: MediaQuery.of(context).size.width * 0.9,
                         height: MediaQuery.of(context).size.height * 0.3,
-                        'lib/assets/images/gas-gas-gas.jpg',
+                        ImageUrl.placeholderAssetPath,
                         color: context.appColorScheme.error.withAlpha(50),
                         colorBlendMode: BlendMode.dstIn,
                       ),
@@ -272,7 +273,7 @@ class _AddCompleteProductProductViewState extends State<AddCompleteProductProduc
                         Product? collectedAppProduct = Product(
                           id: '',
                           name: 'Mock Name4',
-                          image: 'lib/assets/images/gas-gas-gas.jpg',
+                          image: ImageUrl.placeholderAssetPath,
                           description: 'Mock description',
                           currencies: 'rubDefault',
                           category: '',

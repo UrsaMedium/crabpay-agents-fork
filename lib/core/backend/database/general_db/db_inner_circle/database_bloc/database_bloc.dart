@@ -6,6 +6,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_inner
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/inner_database_handler.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_state.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/color_generator.dart';
@@ -278,7 +279,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       developer.log('---');
       try {
         CachedNetworkImageProvider? cachedNetworkImageProvider = CachedNetworkImageProvider(
-          'https://deviantakuma.com/crabpay/images/products/${event.product.image}.png',
+          ImageUrl.product(event.product.image),
         );
         final futureOfColor = MaterialColorExtractor.extractColorScheme(
           imageProvider: cachedNetworkImageProvider,

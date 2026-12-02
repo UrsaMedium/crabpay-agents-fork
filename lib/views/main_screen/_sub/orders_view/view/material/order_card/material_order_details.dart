@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -264,7 +265,7 @@ class _OrderItemTile extends StatelessWidget {
           ),
           clipBehavior: .antiAlias,
           child: CachedNetworkImage(
-            imageUrl: 'https://deviantakuma.com/crabpay/images/products/$image.png',
+            imageUrl: ImageUrl.product(image),
             fit: .cover,
             memCacheWidth: pixelSize.round(),
             memCacheHeight: pixelSize.round(),
@@ -395,7 +396,7 @@ class _OutlinedSupportButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: .circular(layout.dialogSupportCornerRadius),
         child: Padding(
-          padding: layout.dialogSupportButtonPadding*2,
+          padding: layout.dialogSupportButtonPadding * 2,
           child: Row(
             mainAxisSize: .min,
             children: [

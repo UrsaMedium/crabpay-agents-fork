@@ -1,6 +1,7 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -149,7 +150,7 @@ class MaterialCartItemWidget extends StatelessWidget {
                           borderRadius: BorderRadius.circular(layout.imageCornerRadius),
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: 'https://deviantakuma.com/crabpay/images/products/${product.image}.png',
+                          imageUrl: ImageUrl.product(product.image),
                           fit: .cover,
                           height: layout.imageSize,
                           width: layout.imageSize,

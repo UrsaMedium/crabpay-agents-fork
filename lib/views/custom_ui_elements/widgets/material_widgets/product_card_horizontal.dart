@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
@@ -143,7 +144,7 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
                       borderRadius: .circular(imageCornerRadius),
                       clipBehavior: .antiAlias,
                       child: CachedNetworkImage(
-                        imageUrl: 'https://deviantakuma.com/crabpay/images/products/$imageUrl.png',
+                        imageUrl: ImageUrl.product(imageUrl),
                         width: imageSize,
                         height: imageSize,
                         fit: .cover,

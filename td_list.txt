@@ -1,6 +1,11 @@
-+ - favorite placeholder
+++ favorite placeholder
+++ connection state ui rework
+
+++ work on performance
+++ everhaul the frost effect 
+
+
 - favorite syncing in the home page
-- connection state ui rework
 - traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
 - the back button in the category view will slide in after the hero flight ended 
@@ -31,6 +36,3 @@
         improve sheets sliding, their heights and scenarious on different height availability
 
 -- add ru and eng version to products and its fields in the database
-
-++-- work on performance
-++-- everhaul the frost effect 
