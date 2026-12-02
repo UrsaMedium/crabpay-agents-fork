@@ -304,7 +304,7 @@ class _OrderDetails extends StatelessWidget {
                                   ),
                                   clipBehavior: .antiAlias,
                                   child: CachedNetworkImage(
-                                    imageUrl: ImageUrl.product(
+                                    imageUrl: ImageUrl.productTiny(
                                       (products.firstWhere((element) => element.id == order.cartItems[index].productId)).image,
                                     ),
                                     fit: .cover,

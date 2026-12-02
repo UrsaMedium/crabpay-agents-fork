@@ -189,7 +189,7 @@ class _MaterialCustomWidgetRowOfImages extends StatelessWidget {
           decoration: BoxDecoration(borderRadius: .circular(layout.cardThumbnailCornerRadius)),
           clipBehavior: .antiAlias,
           child: CachedNetworkImage(
-            imageUrl: ImageUrl.product(image),
+            imageUrl: ImageUrl.productTiny(image),
             fit: .cover,
             errorWidget: (context, error, stackTrace) => Container(
               color: context.appColorScheme.onInverseSurface,

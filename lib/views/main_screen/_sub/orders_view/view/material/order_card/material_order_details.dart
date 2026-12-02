@@ -265,7 +265,7 @@ class _OrderItemTile extends StatelessWidget {
           ),
           clipBehavior: .antiAlias,
           child: CachedNetworkImage(
-            imageUrl: ImageUrl.product(image),
+            imageUrl: ImageUrl.productTiny(image),
             fit: .cover,
             memCacheWidth: pixelSize.round(),
             memCacheHeight: pixelSize.round(),

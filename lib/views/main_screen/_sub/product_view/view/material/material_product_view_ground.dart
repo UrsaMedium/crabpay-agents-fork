@@ -111,7 +111,7 @@ class MaterialProductView extends StatelessWidget {
                                   width: layout.pageWidth,
                                   height: isPageReady ? descPosition! + layout.heroBottomInset : layout.pageWidth,
                                   child: CachedNetworkImage(
-                                    imageUrl: ImageUrl.product(context.read<ProductViewCubit>().state.product!.image),
+                                    imageUrl: ImageUrl.productLarge(context.read<ProductViewCubit>().state.product!.image),
                                     fit: BoxFit.cover,
                                     errorWidget: (context, error, stackTrace) => Container(
                                       color: context.appColorScheme.onInverseSurface,

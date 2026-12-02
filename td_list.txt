@@ -4,14 +4,14 @@
 ++ work on performance
 ++ everhaul the frost effect 
 
+++- rework images for products: 
+    ++ decide the best image format
+    ++adapt image sizes for different needs
 
 - favorite syncing in the home page
 - traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
 - the back button in the category view will slide in after the hero flight ended 
-- rework images for products: 
-    decide the best image format
-    adapt image sizes for different needs
 - enlarg store page cards by 50%
 - standart card may have 1 or 2 lanes of the short description
 - add uniqque short description to every product

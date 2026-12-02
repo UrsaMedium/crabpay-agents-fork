@@ -44,7 +44,7 @@ class ProductCardImageOnly extends StatelessWidget {
           tag: heroTag,
           createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
           child: CachedNetworkImage(
-            imageUrl: ImageUrl.product(product.image),
+            imageUrl: ImageUrl.productSmall(product.image),
             fit: .cover,
             errorWidget: (context, error, stackTrace) => Container(
               color: context.appColorScheme.onInverseSurface,

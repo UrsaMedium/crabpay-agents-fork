@@ -150,7 +150,7 @@ class MaterialCartItemWidget extends StatelessWidget {
                           borderRadius: BorderRadius.circular(layout.imageCornerRadius),
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: ImageUrl.product(product.image),
+                          imageUrl: ImageUrl.productSmall(product.image),
                           fit: .cover,
                           height: layout.imageSize,
                           width: layout.imageSize,

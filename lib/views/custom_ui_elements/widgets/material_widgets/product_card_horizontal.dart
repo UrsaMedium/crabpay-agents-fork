@@ -144,7 +144,7 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
                       borderRadius: .circular(imageCornerRadius),
                       clipBehavior: .antiAlias,
                       child: CachedNetworkImage(
-                        imageUrl: ImageUrl.product(imageUrl),
+                        imageUrl: ImageUrl.productSmall(imageUrl),
                         width: imageSize,
                         height: imageSize,
                         fit: .cover,
