@@ -13,8 +13,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// views can render them without any arithmetic.
 @immutable
 class StorePageLayout extends Equatable {
-  /// Scales the category-carousel product cards; 1.2 = +20%.
-  static const double categoryCardScale = 1.2;
+  /// Scales the category-carousel product cards; 1.6 = +60%.
+  static const double categoryCardScale = 1.6;
 
   /// Platform safe area at the top of the screen.
   final double topPadding;

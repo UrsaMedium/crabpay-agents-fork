@@ -10,7 +10,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/drivers/product_card_cubit.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/drivers/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

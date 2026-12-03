@@ -1,7 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/product_card.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -97,5 +103,77 @@ class ProductCardCubit extends Cubit<ProductCardState> {
   Future<void> close() {
     _layoutSubscription.cancel();
     return super.close();
+  }
+}
+
+class ProductCardDriver extends StatefulWidget {
+  final Product product; //also tag identoty
+  final String tag;
+  final double width;
+  final double? cornerRadius;
+  const ProductCardDriver({
+    super.key,
+    required this.product,
+    required this.tag,
+    required this.width,
+    this.cornerRadius,
+  });
+
+  @override
+  State<ProductCardDriver> createState() => _ProductCardDriverState();
+}
+
+class _ProductCardDriverState extends State<ProductCardDriver> {
+  late final ProductCardCubit _productCardCubit;
+
+  @override
+  void initState() {
+    _productCardCubit = ProductCardCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _productCardCubit.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _productCardCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<ProductCardCubit, ProductCardLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          final cardTintColor = context.select<DatabaseBloc, int?>(
+            (cubit) => cubit.state.cachedProductImageDominantColor?[widget.product.id],
+          );
+          final isEn = context.select<GlobalLanguageCubit, bool>(
+            (cubit) => cubit.state.isEn,
+          );
+          if (cardTintColor == null) {
+            context.read<DatabaseBloc>().add(
+              DatabaseEventGetProductCardTintColor(product: widget.product),
+            );
+          }
+          return MaterialProductCard(
+            id: widget.product.id,
+            imageUrl: widget.product.imageUrl,
+            productName: widget.product.name,
+            description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
+            price: formatRubPrice(widget.product.adPrice),
+            tag: widget.tag,
+            width: widget.width,
+            cornerRadius: widget.cornerRadius ?? widget.width * .1,
+            cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
+            layout: layout,
+          );
+        },
+      ),
+    );
   }
 }

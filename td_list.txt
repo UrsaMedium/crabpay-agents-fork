@@ -4,9 +4,15 @@
 ++ work on performance
 ++ everhaul the frost effect 
 
-++- rework images for products: 
+++ rework images for products: 
     ++ decide the best image format
     ++adapt image sizes for different needs
+
+++ add ru and eng version to products and its fields in the database
+
++ add uniqque short description to every product
++ add actual minimal price for every product
+
 
 
 - favorite syncing in the home page
@@ -15,11 +21,9 @@
 - the back button in the category view will slide in after the hero flight ended 
 - enlarg store page cards by 50%
 - standart card may have 1 or 2 lanes of the short description
-- add uniqque short description to every product
-- add actual minimal price for every product
 - order view first entry loading
 - improve color scheme use across the app
-- button to cances unpaid order
+- button to cancel unpaid order
 - homepage corner radiuses are a bit sharp
 
 -- threads in the chat page
@@ -33,7 +37,5 @@
 --  massive overhaul of the product view:
         improved description
             separation by pragraphs
-        move some descriptions to the buy menu
+        + move some descriptions to the buy menu
         improve sheets sliding, their heights and scenarious on different height availability
-
--- add ru and eng version to products and its fields in the database

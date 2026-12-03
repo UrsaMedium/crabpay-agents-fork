@@ -78,7 +78,7 @@ class HomePageLayout extends Equatable {
     final double outerWidth = math.max(0.0, layout.width - layout.screenEdgePadding * 2);
     final double innerWidth = math.max(0.0, outerWidth - padding * 2);
     final double colWidth = math.max(0.0, (innerWidth - padding) / 2);
-    final double topRowHeight = colWidth * 1.5 + 2;
+    final double topRowHeight = colWidth * 1.6 + 2;
     final double smallCardHeight = colWidth * 1.25;
 
     return HomePageLayout(
