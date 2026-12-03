@@ -18,7 +18,7 @@ Database schema, tables, RLS, triggers, views, Realtime, and catalog seeding: `d
 - UI: `<feature>/driver/<feature>_driver.dart` (`StatefulWidget` + `<Feature>Cubit`; owns bloc wiring via `context.read`/`context.watch`, side effects, navigation, disposal) and `<feature>/view/material/material_<feature>.dart` (pure UI: state + callbacks only). Sub-features under `_sub/`.
 - Naming (new code): `<domain>_bloc/_event/_state.dart` (singular), `<feature>_cubit.dart`.
 - Routing: `AppRoutes` (`lib/core/app_routes/app_routes.dart`), registered in `main_screen_routes.dart` / `admin_routes.dart` / `auth_routes.dart` / `other_routes.dart`. Admin UI: `views/main_screen/_sub/admin_views` (`AdminBloc`).
-- Data/Auth: `SupabaseGraphQLClient` (camelCase collections: `productCollection`, `cartItemCollection`), Realtime `.from(...).stream(...)`. Anonymous auth is default (`AppLocalStorage`); `AuthBloc` may hold a temp user while "logged out". Schema details and GraphQL names: `docs/DATABASE.md`.
+- Data/Auth: `SupabaseGraphQLClient` (`pg_graphql` names here are snake_case, matching the tables: `productCollection`, `cart_itemCollection`), Realtime `.from(...).stream(...)` (snake_case tables/columns). Anonymous auth is default (`AppLocalStorage`); `AuthBloc` may hold a temp user while "logged out". Schema details and GraphQL names: `docs/DATABASE.md`.
 
 ## UI/UX
 - Reuse `views/custom_ui_elements/` (`widgets/`, `dialogs/`, shimmer placeholders, `app_layout.dart` `maxWidth`, `globalCornerRadius`/`inRadius`), `context.appColorScheme`, `context.l10n`. No hardcoded colors or raw strings.

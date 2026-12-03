@@ -3,12 +3,12 @@
 Authoritative schema reference for the `crabpay` Supabase project. Read this before inspecting the live database.
 
 - Schema: `public` (all app tables). Auth data lives in `auth`.
-- API: `pg_graphql` (snake_case tables -> camelCase collections) + Realtime.
+- API: `pg_graphql` + Realtime. `inflect_names` is not enabled on `public`, so collections, mutations, filters and fields are the exact snake_case table/column names (e.g. `cart_itemCollection`, `payment_id`). The only alias is the `user_unique_payments` view -> `userUniquePaymentCollection`.
 - All primary keys are `uuid` with `gen_random_uuid()` unless noted.
 - Admin check used by RLS: `((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'`.
 - Applied migrations: `finish_snake_case_naming_cleanup`, `create_field_input_list_table`, `catalog_indexes_and_rls_cleanup`.
 
-GraphQL collection names: `productCollection`, `productFieldCollection`, `fieldInputListCollection`, `priceImageCollection`, `cartItemCollection`, `userPreferenceCollection`, `featuredProductCollection`, `currenciesCollection`, `supportThreadsCollection`, `chatMessagesCollection`.
+GraphQL collection names (snake_case, matching the tables): `productCollection`, `product_fieldCollection`, `field_input_listCollection`, `price_imageCollection`, `cart_itemCollection`, `user_preferenceCollection`, `featured_productCollection`, `currenciesCollection`, `support_threadsCollection`, `chat_messagesCollection`, `profilesCollection`, `of_user_cart_item_counterCollection`, `of_user_of_product_cart_item_counterCollection`, `user_pending_payments_tableCollection`. Only the `user_unique_payments` view is aliased, as `userUniquePaymentCollection`.
 
 ## Relationships
 
@@ -160,4 +160,4 @@ Scraper rules:
 - `cart_item.product_id` has no FK to `product(id)` on purpose (order history survives re-seeding).
 - `product_field` must have exactly one `is_price_image = true` field per product; `price_image` is only valid on that field.
 - `price_image.nominal` must exactly match a `field_input_list.value` for the same field.
-- Flutter models/queries under `lib/` may still use legacy camelCase names (`productFieldCollection`, `priceImages`, `expectedData`, `imageUrl`); the database is the source of truth.
+- Non-product Flutter queries under `lib/` now use the live snake_case table/column names. Product/field queries still use legacy camelCase names (`productFieldCollection`, `priceImages`, `expectedData`, `imageUrl`) and were intentionally left untouched; the database is the source of truth.

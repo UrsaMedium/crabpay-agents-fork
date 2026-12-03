@@ -87,17 +87,17 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final supabase = _supabaseClient ?? Supabase.instance.client;
       _pendingOrderSub = supabase
           .from('user_pending_payments_table')
-          .stream(primaryKey: ['paymentId', 'userId'])
-          .eq('userId', userId)
+          .stream(primaryKey: ['payment_id', 'user_id'])
+          .eq('user_id', userId)
           .map<List<PendingOrder>>((rows) {
             if (rows.isEmpty) return [];
             List<PendingOrder> pendingOrders = [];
             for (var row in rows) {
               pendingOrders.add(
                 PendingOrder(
-                  paymentId: row['paymentId'],
-                  userId: row['userId'],
-                  paymentLink: row['paymentLink'],
+                  paymentId: row['payment_id'] as String,
+                  userId: row['user_id'] as String,
+                  paymentLink: (row['payment_link'] as String?) ?? '',
                   totalPrice: 0,
                   cartItems: [],
                 ),
@@ -106,7 +106,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
             return pendingOrders;
           })
           .handleError(
-            (Object error) => _userCartItemAmountController.addError(error),
+            (Object error) => _pendingOrderController.addError(error),
           )
           .listen(
             (pendingOrders) => _pendingOrderController.add(pendingOrders),
@@ -139,12 +139,12 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final supabase = _supabaseClient ?? Supabase.instance.client;
 
       _supabaseSubToStreamUserCartItemAmount = supabase
-          .from('ofUserCartItemCounter')
-          .stream(primaryKey: ['userId'])
-          .eq('userId', userId)
+          .from('of_user_cart_item_counter')
+          .stream(primaryKey: ['user_id'])
+          .eq('user_id', userId)
           .map((List<Map<String, dynamic>> rows) {
             if (rows.isEmpty) return 0;
-            final rawCount = rows.first['userCartItemCount'];
+            final rawCount = rows.first['user_cart_item_count'];
             return (rawCount as num?)?.toInt() ?? 0;
           })
           .handleError((Object error, _) {
@@ -196,9 +196,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
   List<CartItem> _dataCasting(List<dynamic> edges) {
     return edges.map((edge) {
       final item = edge['node'];
-      final dynamic rawPurchaseData = item['purchaseData'] ?? {};
-      final dynamic rawCreatedAt = item['createdAt'];
-      final dynamic rawStatusChangedAt = item['statusChangedAt'];
+      final dynamic rawPurchaseData = item['purchase_data'] ?? {};
+      final dynamic rawCreatedAt = item['created_at'];
+      final dynamic rawStatusChangedAt = item['status_changed_at'];
 
       DateTime? paredCreatedAt;
       DateTime? parsedStatusChangedAt;
@@ -220,17 +220,17 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       );
       return CartItem(
         id: item['id'],
-        userId: item['userId'],
-        userName: item['userName'],
-        productId: item['productId'],
-        productName: item['productName'],
+        userId: item['user_id'],
+        userName: item['user_name'],
+        productId: item['product_id'],
+        productName: item['product_name'],
         purchaseData: finalPurchaseData,
         currency: item['currency'],
-        checkoutPrice: (item['checkoutPrice'] as num).toDouble(),
+        checkoutPrice: (item['checkout_price'] as num).toDouble(),
         status: item['status'],
         comment: item['comment'],
-        paymentId: item['paymentId'],
-        paymentLink: item['paymentLink'],
+        paymentId: item['payment_id'],
+        paymentLink: item['payment_link'],
         createdAt: paredCreatedAt ?? DateTime(0),
         statusChangedAt: parsedStatusChangedAt,
       );
@@ -243,16 +243,16 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final QueryOptions options = QueryOptions(
         document: gql(r'''
           query($userId: String!) {
-            cartItemCollection(
+            cart_itemCollection(
               first: 128, 
-              orderBy: [{ createdAt: DescNullsLast }],
+              orderBy: [{ created_at: DescNullsLast }],
               filter: { 
-                userId: { eq: $userId }, 
+                user_id: { eq: $userId }, 
                 status: { in: ["created", "failed"] } 
               }
             ) {
               edges {
-                node { id, userId, userName, productId, productName, purchaseData, currency, checkoutPrice, status, comment, paymentId }
+                node { id, user_id, user_name, product_id, product_name, purchase_data, currency, checkout_price, status, comment, payment_id, created_at, status_changed_at }
               }
             }
           }
@@ -264,7 +264,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final result = await retryer.retry(() => _client.query(options));
       if (result.hasException) throw result.exception!;
 
-      final nodes = result.data?['cartItemCollection']['edges'] as List? ?? [];
+      final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
       Fluttertoast.showToast(msg: 'failedToFetchCartItems');
@@ -284,9 +284,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
             userUniquePaymentCollection(
               first: 4,
               after: $afterCursor,
-              orderBy: [{ latestCreatedAt: DescNullsLast }],
+              orderBy: [{ latest_created_at: DescNullsLast }],
               filter: { 
-                userId: { eq: $userId }
+                user_id: { eq: $userId }
                 status: { neq: "delivered" }
               }
             ) {
@@ -296,7 +296,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
               }
               edges {
                 node { 
-                  paymentId 
+                  payment_id 
                 }
               }
             }
@@ -314,7 +314,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final edges = collection['edges'] as List? ?? [];
 
       final List<String> paymentIds = edges
-          .map((edge) => edge['node']['paymentId'] as String?)
+          .map((edge) => edge['node']['payment_id'] as String?)
           .where((id) => id != null && id.isNotEmpty)
           .cast<String>()
           .toList();
@@ -347,7 +347,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final StringBuffer signatureVariables = StringBuffer(
         '\$userId: String!, \$offset: Int!',
       );
-      final StringBuffer filterBlock = StringBuffer('userId: { eq: \$userId }');
+      final StringBuffer filterBlock = StringBuffer('user_id: { eq: \$userId }');
 
       final Map<String, dynamic> variables = {
         'userId': userId,
@@ -356,12 +356,12 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
 
       if (orderId != null && orderId.trim().isNotEmpty) {
         signatureVariables.write(', \$orderId: String!');
-        filterBlock.write(', paymentId: { eq: \$orderId }');
+        filterBlock.write(', payment_id: { eq: \$orderId }');
         variables['orderId'] = orderId.trim();
       }
 
       if (fromDate != null || toDate != null) {
-        filterBlock.write(', latestCreatedAt: { ');
+        filterBlock.write(', latest_created_at: { ');
 
         if (fromDate != null) {
           signatureVariables.write(', \$fromDate: Datetime!');
@@ -385,14 +385,14 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
           userUniquePaymentCollection(
             first: 500,
             offset: \$offset,
-            orderBy: [{ latestCreatedAt: DescNullsLast }],
+            orderBy: [{ latest_created_at: DescNullsLast }],
             filter: {
               ${filterBlock.toString()}
             }
           ) {
             edges {
               node {
-                paymentId
+                payment_id
               }
             }
           }
@@ -412,7 +412,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final edges = collection['edges'] as List? ?? [];
 
       final List<String> paymentIds = edges
-          .map((edge) => edge['node']['paymentId'] as String?)
+          .map((edge) => edge['node']['payment_id'] as String?)
           .where((id) => id != null && id.isNotEmpty)
           .cast<String>()
           .toList();
@@ -444,9 +444,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
             userUniquePaymentCollection(
               first: 4,
               after: $afterCursor,
-              orderBy: [{ latestCreatedAt: DescNullsLast }],
+              orderBy: [{ latest_created_at: DescNullsLast }],
               filter: { 
-                userId: { eq: $userId }
+                user_id: { eq: $userId }
                 status: { eq: "delivered" }
               }
             ) {
@@ -456,7 +456,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
               }
               edges {
                 node { 
-                  paymentId 
+                  payment_id 
                 }
               }
             }
@@ -474,7 +474,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final edges = collection['edges'] as List? ?? [];
 
       final List<String> paymentIds = edges
-          .map((edge) => edge['node']['paymentId'] as String?)
+          .map((edge) => edge['node']['payment_id'] as String?)
           .where((id) => id != null && id.isNotEmpty)
           .cast<String>()
           .toList();
@@ -499,29 +499,29 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final QueryOptions options = QueryOptions(
         document: gql(r'''
           query($userId: String!, $orderId: String!) {
-            cartItemCollection(
+            cart_itemCollection(
               first: 128, 
-              orderBy: [{ createdAt: DescNullsLast }],
+              orderBy: [{ created_at: DescNullsLast }],
               filter: { 
-                userId: { eq: $userId },
-                paymentId: { eq: $orderId }
+                user_id: { eq: $userId },
+                payment_id: { eq: $orderId }
               }
             ) {
               edges {
                 node { 
                   id, 
-                  userId, 
-                  userName, 
-                  productId, 
-                  productName, 
-                  purchaseData, 
+                  user_id, 
+                  user_name, 
+                  product_id, 
+                  product_name, 
+                  purchase_data, 
                   currency, 
-                  checkoutPrice, 
+                  checkout_price, 
                   status, 
                   comment, 
-                  paymentId,
-                  createdAt,
-                  statusChangedAt
+                  payment_id,
+                  created_at,
+                  status_changed_at
                 }
               }
             }
@@ -534,7 +534,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final result = await retryer.retry(() => _client.query(options));
       if (result.hasException) throw result.exception!;
 
-      final nodes = result.data?['cartItemCollection']['edges'] as List? ?? [];
+      final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
       Fluttertoast.showToast(msg: 'failedToFetchCartItems');
@@ -547,7 +547,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
     try {
       final MutationOptions options = MutationOptions(
         document: gql(r'''
-          mutation($id: UUID!) { deleteFromcartItemCollection(filter: { id: { eq: $id } }) { affectedCount } }
+          mutation($id: UUID!) { deleteFromcart_itemCollection(filter: { id: { eq: $id } }) { affectedCount } }
         '''),
         variables: {'id': cartItemId},
       );
@@ -564,9 +564,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final MutationOptions options = MutationOptions(
         document: gql(r'''
           mutation($userId: String!, $userName: String!, $productId: UUID!, $productName: String!, $purchaseData: JSON!, $currency: String!, $checkoutPrice: Float!, $status: String!, $comment: String) {
-            insertIntocartItemCollection(objects: [{
-              userId: $userId, userName: $userName, productId: $productId, productName: $productName,
-              purchaseData: $purchaseData, currency: $currency, checkoutPrice: $checkoutPrice, status: $status, comment: $comment
+            insertIntocart_itemCollection(objects: [{
+              user_id: $userId, user_name: $userName, product_id: $productId, product_name: $productName,
+              purchase_data: $purchaseData, currency: $currency, checkout_price: $checkoutPrice, status: $status, comment: $comment
             }]) { affectedCount }
           }
         '''),
@@ -600,9 +600,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
           final MutationOptions options = MutationOptions(
             document: gql(r'''
               mutation($id: UUID!, $status: String!, $time: Datetime!) {
-                updatecartItemCollection(
+                updatecart_itemCollection(
                   filter: { id: { eq: $id } }, 
-                  set: { status: $status, statusChangedAt: $time }
+                  set: { status: $status, status_changed_at: $time }
                 ) { affectedCount }
               }
             '''),
@@ -626,8 +626,8 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final QueryOptions options = QueryOptions(
         document: gql(r'''
           query($uId: String!, $pId: UUID!) {
-            ofUserOfProductCartItemCounterCollection(filter: { userId: { eq: $uId }, productId: { eq: $pId } }) {
-              edges { node { productCartItemCount } }
+            of_user_of_product_cart_item_counterCollection(filter: { user_id: { eq: $uId }, product_id: { eq: $pId } }) {
+              edges { node { product_cart_item_count } }
             }
           }
         '''),
@@ -644,11 +644,11 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         throw Exception(result.exception.toString());
       }
 
-      final nodes = result.data?['ofUserOfProductCartItemCounterCollection']['edges'] as List? ?? [];
+      final nodes = result.data?['of_user_of_product_cart_item_counterCollection']['edges'] as List? ?? [];
 
       if (nodes.isEmpty) return 0;
 
-      return nodes.first['node']['productCartItemCount'] ?? 0;
+      return nodes.first['node']['product_cart_item_count'] ?? 0;
     } catch (e) {
       rethrow;
     }
@@ -663,9 +663,9 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final QueryOptions fetchOptions = QueryOptions(
         document: gql(r'''
           query($uId: String!, $pId: UUID!) {
-            cartItemCollection(
-              filter: { userId: { eq: $uId }, productId: { eq: $pId }, status: { eq: "created" }}, 
-              orderBy: [{ createdAt: DescNullsLast }], 
+            cart_itemCollection(
+              filter: { user_id: { eq: $uId }, product_id: { eq: $pId }, status: { eq: "created" }}, 
+              orderBy: [{ created_at: DescNullsLast }], 
               first: 1
             ) {
               edges { node { id } }
@@ -679,7 +679,8 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final fetchResult = await retryer.retry(
         () => _client.query(fetchOptions),
       );
-      final nodes = fetchResult.data?['cartItemCollection']['edges'] as List? ?? [];
+      if (fetchResult.hasException) throw fetchResult.exception!;
+      final nodes = fetchResult.data?['cart_itemCollection']['edges'] as List? ?? [];
 
       if (nodes.isEmpty) return false;
 
@@ -688,14 +689,14 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final MutationOptions deleteOptions = MutationOptions(
         document: gql(r'''
           mutation($id: UUID!) {
-            deleteFromcartItemCollection(filter: { id: { eq: $id } }) { affectedCount }
+            deleteFromcart_itemCollection(filter: { id: { eq: $id } }) { affectedCount }
           }
         '''),
         variables: {'id': targetId},
       );
 
       final deleteResult = await _mutateAndCheck(deleteOptions);
-      final rowsDeleted = deleteResult.data?['deleteFromcartItemCollection']['affectedCount'] ?? 0;
+      final rowsDeleted = deleteResult.data?['deleteFromcart_itemCollection']['affectedCount'] ?? 0;
 
       return rowsDeleted > 0;
     } catch (e) {
@@ -709,15 +710,15 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final QueryOptions options = QueryOptions(
         document: gql(r'''
           query($paymentId: String!) {
-            cartItemCollection(
+            cart_itemCollection(
               first: 128, 
-              orderBy: [{ createdAt: DescNullsLast }],
+              orderBy: [{ created_at: DescNullsLast }],
               filter: { 
-                paymentId: { eq: $paymentId },
+                payment_id: { eq: $paymentId },
               }
             ) {
               edges {
-                node { id, userId, userName, productId, productName, purchaseData, currency, checkoutPrice, status, comment, paymentId, paymentLink }
+                node { id, user_id, user_name, product_id, product_name, purchase_data, currency, checkout_price, status, comment, payment_id, payment_link, created_at, status_changed_at }
               }
             }
           }
@@ -729,7 +730,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final result = await retryer.retry(() => _client.query(options));
       if (result.hasException) throw result.exception!;
 
-      final nodes = result.data?['cartItemCollection']['edges'] as List? ?? [];
+      final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
       Fluttertoast.showToast(msg: 'failedToFetchPendingOrders');

@@ -140,19 +140,20 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
         document: gql(r'''
           query {
             currenciesCollection {
-              edges { node { id, name, mainCurrency, rub, usd } }
+              edges { node { id, name, main_currency, rub, usd } }
             }
           }
         '''),
       );
       final result = await retryer.retry(() => _client.query(options));
+      if (result.hasException) throw result.exception!;
       final nodes = result.data?['currenciesCollection']['edges'] as List? ?? [];
       return nodes.map((e) {
         final n = e['node'];
         return Currencies(
           id: n['id'],
           name: n['name'],
-          mainCurrency: n['mainCurrency'],
+          mainCurrency: n['main_currency'],
           rub: (n['rub'] as num).toDouble(),
           usd: (n['usd'] as num).toDouble(),
         );
@@ -170,13 +171,14 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
     try {
       final QueryOptions options = QueryOptions(
         document: gql(
-          r''' query { featuredProductCollection { edges { node { featuredProductId } } } } ''',
+          r''' query { featured_productCollection { edges { node { featured_product_id } } } } ''',
         ),
         fetchPolicy: FetchPolicy.networkOnly,
       );
       final result = await retryer.retry(() => _client.query(options));
-      final nodes = result.data?['featuredProductCollection']['edges'] as List? ?? [];
-      return nodes.map((e) => e['node']['featuredProductId'] as String).toList();
+      if (result.hasException) throw result.exception!;
+      final nodes = result.data?['featured_productCollection']['edges'] as List? ?? [];
+      return nodes.map((e) => e['node']['featured_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
       Fluttertoast.showToast(msg: 'failedToFetchFeaturedProducts');
       rethrow;
@@ -191,7 +193,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
     try {
       final MutationOptions options = MutationOptions(
         document: gql(
-          r''' mutation($uId: String!, $pId: UUID!) { insertIntouserPreferenceCollection(objects: [{ userId: $uId, favoriteProductId: $pId }]) { affectedCount } } ''',
+          r''' mutation($uId: String!, $pId: UUID!) { insertIntouser_preferenceCollection(objects: [{ user_id: $uId, favorite_product_id: $pId }]) { affectedCount } } ''',
         ),
         variables: {'uId': userId, 'pId': productId},
       );
@@ -207,14 +209,15 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
     try {
       final QueryOptions options = QueryOptions(
         document: gql(
-          r''' query($uId: String!) { userPreferenceCollection(filter: { userId: { eq: $uId } }) { edges { node { favoriteProductId } } } } ''',
+          r''' query($uId: String!) { user_preferenceCollection(filter: { user_id: { eq: $uId } }) { edges { node { favorite_product_id } } } } ''',
         ),
         variables: {'uId': userId},
         fetchPolicy: FetchPolicy.networkOnly,
       );
       final result = await retryer.retry(() => _client.query(options));
-      final nodes = result.data?['userPreferenceCollection']['edges'] as List? ?? [];
-      return nodes.map((e) => e['node']['favoriteProductId'] as String).toList();
+      if (result.hasException) throw result.exception!;
+      final nodes = result.data?['user_preferenceCollection']['edges'] as List? ?? [];
+      return nodes.map((e) => e['node']['favorite_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
       Fluttertoast.showToast(msg: 'failedToFetchUserPreference');
       rethrow;
@@ -229,7 +232,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
     try {
       final MutationOptions options = MutationOptions(
         document: gql(
-          r''' mutation($uId: String!, $pId: UUID!) { deleteFromuserPreferenceCollection(filter: { userId: { eq: $uId }, favoriteProductId: { eq: $pId } }) { affectedCount } } ''',
+          r''' mutation($uId: String!, $pId: UUID!) { deleteFromuser_preferenceCollection(filter: { user_id: { eq: $uId }, favorite_product_id: { eq: $pId } }) { affectedCount } } ''',
         ),
         variables: {'uId': userId, 'pId': productId},
       );

@@ -53,7 +53,7 @@ class ConnectionMonitorToSupabaseAtRegred implements InnerConnectionMonitor {
 
   Future<void> _pingServerHealth() async {
     try {
-      await _client.from('cartItem').select('id').limit(1).timeout(const Duration(seconds: 4));
+      await _client.from('cart_item').select('id').limit(1).timeout(const Duration(seconds: 4));
 
       if (!_connectionController.isClosed) {
         _connectionController.add(ServerConnectionStatus.online);

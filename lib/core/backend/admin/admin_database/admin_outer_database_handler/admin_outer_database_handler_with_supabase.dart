@@ -184,7 +184,7 @@ class AdminOuterDatabaseHandlerWithSupabase implements AdminInnerDatabaseHandler
         document: gql(r'''
           mutation($name: String!, $mainCurrency: String!, $rub: Float!, $usd: Float!) {
             insertIntocurrenciesCollection(objects: [{
-              name: $name, mainCurrency: $mainCurrency, rub: $rub, usd: $usd
+              name: $name, main_currency: $mainCurrency, rub: $rub, usd: $usd
             }]) { affectedCount }
           }
         '''),
@@ -225,7 +225,7 @@ class AdminOuterDatabaseHandlerWithSupabase implements AdminInnerDatabaseHandler
     try {
       final MutationOptions options = MutationOptions(
         document: gql(
-          r''' mutation($fId: UUID!) { insertIntofeaturedProductCollection(objects: [{ featuredProductId: $fId }]) { affectedCount } } ''',
+          r''' mutation($fId: UUID!) { insertIntofeatured_productCollection(objects: [{ featured_product_id: $fId }]) { affectedCount } } ''',
         ),
         variables: {'fId': productId},
       );
@@ -241,7 +241,7 @@ class AdminOuterDatabaseHandlerWithSupabase implements AdminInnerDatabaseHandler
     try {
       final MutationOptions options = MutationOptions(
         document: gql(
-          r''' mutation($fId: UUID!) { deleteFromfeaturedProductCollection(filter: { featuredProductId: { eq: $fId } }) { affectedCount } } ''',
+          r''' mutation($fId: UUID!) { deleteFromfeatured_productCollection(filter: { featured_product_id: { eq: $fId } }) { affectedCount } } ''',
         ),
         variables: {'fId': productId},
       );
