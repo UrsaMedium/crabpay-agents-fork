@@ -67,9 +67,9 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
           }
           return _MaterialProductCard(
             id: widget.product.id,
-            imageUrl: widget.product.image,
+            imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: widget.product.description,
+            description: widget.product.descriptionRu,
             tag: widget.tag,
             width: widget.width,
             cornerRadius: widget.cornerRadius ?? widget.width * .1,

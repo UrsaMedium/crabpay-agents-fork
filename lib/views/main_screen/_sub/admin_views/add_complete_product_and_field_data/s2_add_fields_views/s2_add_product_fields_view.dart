@@ -84,18 +84,20 @@ class _AddProductFieldsViewState extends State<AddProductFieldsView> {
     List<ProductField> result = [];
     for (int i = 0; i < _fieldWidgetsMap.length; i++) {
       if (_fieldWidgetsMap.keys.toList()[i].fieldName != '' && _fieldWidgetsMap.keys.toList()[i].handler != '') {
-        result.add(
-          ProductField(
-            id: '$i',
-            productId: _appProduct!.id,
-            order: i * 10,
-            fieldName: _fieldWidgetsMap.keys.toList()[i].fieldName,
-            handler: _fieldWidgetsMap.keys.toList()[i].handler,
-            priceImages: _fieldWidgetsMap.keys.toList()[i].priceImages,
-            expectedData: _fieldWidgetsMap.keys.toList()[i].expectedData,
-            isPriceImage: _fieldWidgetsMap.keys.toList()[i].isPriceImage,
-          ),
-        );
+        // TODO(admin): rebuild ProductField with orderToDisplay/fieldNameRu and map
+        // the old expectedData onto fieldInputList/priceImages before re-enabling.
+        // result.add(
+        //   ProductField(
+        //     id: '$i',
+        //     productId: _appProduct!.id,
+        //     order: i * 10,
+        //     fieldName: _fieldWidgetsMap.keys.toList()[i].fieldName,
+        //     handler: _fieldWidgetsMap.keys.toList()[i].handler,
+        //     priceImages: _fieldWidgetsMap.keys.toList()[i].priceImages,
+        //     expectedData: _fieldWidgetsMap.keys.toList()[i].expectedData,
+        //     isPriceImage: _fieldWidgetsMap.keys.toList()[i].isPriceImage,
+        //   ),
+        // );
         if (_fieldWidgetsMap.keys.toList()[i].isPriceImage) imageChecker++;
       } else {
         return null;
@@ -274,7 +276,8 @@ class _AFieldState extends State<AField> {
                 fieldName: widget.field.fieldName,
                 handler: widget.field.handler,
                 priceImages: null,
-                expectedData: widget.field.expectedData,
+                // TODO(admin): replace with widget.field.fieldInputList/priceImages mapping.
+                // expectedData: widget.field.expectedData,
                 isCupertino: false,
               ),
               Padding(

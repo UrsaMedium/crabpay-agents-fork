@@ -8,7 +8,8 @@ import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/dialogs/on_database_item_delete_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+// TODO(admin): restore when the price-image input loop is re-enabled (FilteringTextInputFormatter).
+// import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +30,8 @@ class UpdatePriceImagesFieldAdminPanelView extends StatefulWidget {
 
 class _UpdatePriceImagesFieldAdminPanelViewState extends State<UpdatePriceImagesFieldAdminPanelView> {
   ProductField? _currentField;
-  Map<String, TextEditingController>? _textEditingControllers;
+  // TODO(admin): restore when the price-image input/controllers flow is re-enabled.
+  // Map<String, TextEditingController>? _textEditingControllers;
 
   @override
   void initState() {
@@ -41,11 +43,12 @@ class _UpdatePriceImagesFieldAdminPanelViewState extends State<UpdatePriceImages
       (element) => element.id == widget.fieldId,
     );
 
-    if (_currentField != null) {
-      if (_currentField!.isPriceImage) {
-        _textEditingControllers = _createTextEditingControllers();
-      }
-    }
+    // TODO(admin): restore controller setup when the price-image flow is re-enabled.
+    // if (_currentField != null) {
+    //   if (_currentField!.isPriceImage) {
+    //     _textEditingControllers = _createTextEditingControllers();
+    //   }
+    // }
     super.initState();
   }
 
@@ -144,34 +147,36 @@ class _UpdatePriceImagesFieldAdminPanelViewState extends State<UpdatePriceImages
                           return ElevatedButton(
                             onPressed: () {
                               if (state.states != DatabaseStatesAdmin.dbLoading) {
-                                Map<String, double>? priceImages;
-                                if (_currentField!.isPriceImage) {
-                                  priceImages = {};
-                                  for (var nominalName in _textEditingControllers!.keys) {
-                                    priceImages[nominalName] =
-                                        double.tryParse(
-                                          _textEditingControllers![nominalName]?.text ?? '-1',
-                                        ) ??
-                                        -1;
-                                  }
-                                }
-                                final newImageField = ProductField(
-                                  id: _currentField!.id,
-                                  productId: _currentField!.productId,
-                                  order: _currentField!.order,
-                                  fieldName: _currentField!.fieldName,
-                                  handler: _currentField!.handler,
-                                  isPriceImage: true,
-                                  priceImages: priceImages,
-                                  expectedData: _currentField!.handler == 'InputField'
-                                      ? [_currentField!.fieldName]
-                                      : _currentField!.expectedData,
-                                );
-                                context.read<DatabaseBlocAdmin>().add(
-                                  DatabaseEventUpdateProductFieldAdmin(
-                                    field: newImageField,
-                                  ),
-                                );
+                                // TODO(admin): rebuild ProductField with orderToDisplay and drop the
+                                // removed expectedData (map onto fieldInputList/priceImages instead).
+                                // Map<String, double>? priceImages;
+                                // if (_currentField!.isPriceImage) {
+                                //   priceImages = {};
+                                //   for (var nominalName in _textEditingControllers!.keys) {
+                                //     priceImages[nominalName] =
+                                //         double.tryParse(
+                                //           _textEditingControllers![nominalName]?.text ?? '-1',
+                                //         ) ??
+                                //         -1;
+                                //   }
+                                // }
+                                // final newImageField = ProductField(
+                                //   id: _currentField!.id,
+                                //   productId: _currentField!.productId,
+                                //   order: _currentField!.order,
+                                //   fieldName: _currentField!.fieldName,
+                                //   handler: _currentField!.handler,
+                                //   isPriceImage: true,
+                                //   priceImages: priceImages,
+                                //   expectedData: _currentField!.handler == 'InputField'
+                                //       ? [_currentField!.fieldName]
+                                //       : _currentField!.expectedData,
+                                // );
+                                // context.read<DatabaseBlocAdmin>().add(
+                                //   DatabaseEventUpdateProductFieldAdmin(
+                                //     field: newImageField,
+                                //   ),
+                                // );
                                 Fluttertoast.showToast(
                                   msg: context.l10n.happilyEverAfter,
                                 );
@@ -195,64 +200,66 @@ class _UpdatePriceImagesFieldAdminPanelViewState extends State<UpdatePriceImages
     );
   }
 
-  Map<String, TextEditingController> _createTextEditingControllers() {
-    Map<String, TextEditingController> result = {};
-    for (var iamgePrice in _currentField!.expectedData!) {
-      TextEditingController newController = TextEditingController();
-      result[iamgePrice] = newController;
-    }
-    return result;
-  }
+  // TODO(admin): restore once the price-image controller flow is re-enabled.
+  // Map<String, TextEditingController> _createTextEditingControllers() {
+  //   Map<String, TextEditingController> result = {};
+  //   for (var iamgePrice in _currentField!.expectedData!) {
+  //     TextEditingController newController = TextEditingController();
+  //     result[iamgePrice] = newController;
+  //   }
+  //   return result;
+  // }
 
   List<Widget> _priceRangeListWidgetGenerator() {
     List<Widget> result = [];
     _currentField!.priceImages = {};
-    for (var aPriceImage in _currentField!.expectedData!) {
-      _currentField!.priceImages![aPriceImage] = -1;
-      result.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Text(aPriceImage),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 18, left: 8),
-                child: SizedBox(
-                  height: 36,
-                  width: 125,
-                  child: TextField(
-                    controller: _textEditingControllers![aPriceImage],
-                    onChanged: (value) {
-                      _currentField!.priceImages?[aPriceImage] =
-                          double.tryParse(
-                            _textEditingControllers![aPriceImage]?.text ?? '-1',
-                          ) ??
-                          -1;
-                    },
-                    keyboardType: .number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
-                    cursorHeight: 24,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      contentPadding: .symmetric(vertical: 2, horizontal: 4),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    // TODO(admin): rebuild the price inputs from _currentField.priceImages/fieldInputList.
+    // for (var aPriceImage in _currentField!.expectedData!) {
+    //   _currentField!.priceImages![aPriceImage] = -1;
+    //   result.add(
+    //     Padding(
+    //       padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8),
+    //       child: Row(
+    //         children: [
+    //           Expanded(
+    //             child: Padding(
+    //               padding: const EdgeInsets.only(left: 16),
+    //               child: Text(aPriceImage),
+    //             ),
+    //           ),
+    //           Padding(
+    //             padding: const EdgeInsets.only(right: 18, left: 8),
+    //             child: SizedBox(
+    //               height: 36,
+    //               width: 125,
+    //               child: TextField(
+    //                 controller: _textEditingControllers![aPriceImage],
+    //                 onChanged: (value) {
+    //                   _currentField!.priceImages?[aPriceImage] =
+    //                       double.tryParse(
+    //                         _textEditingControllers![aPriceImage]?.text ?? '-1',
+    //                       ) ??
+    //                       -1;
+    //                 },
+    //                 keyboardType: .number,
+    //                 inputFormatters: [
+    //                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+    //                 ],
+    //                 cursorHeight: 24,
+    //                 decoration: InputDecoration(
+    //                   border: OutlineInputBorder(
+    //                     borderRadius: BorderRadius.circular(18),
+    //                   ),
+    //                   contentPadding: .symmetric(vertical: 2, horizontal: 4),
+    //                 ),
+    //               ),
+    //             ),
+    //           ),
+    //         ],
+    //       ),
+    //     ),
+    //   );
+    // }
     return result;
   }
 

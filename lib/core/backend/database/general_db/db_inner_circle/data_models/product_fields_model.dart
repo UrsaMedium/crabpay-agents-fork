@@ -1,21 +1,27 @@
 class ProductField {
   final String id;
   final String productId;
-  final int order;
+  final int orderToDisplay;
   final String fieldName;
+  final String fieldNameRu;
   bool isPriceImage;
   final String handler;
+  final String? fieldDescriptionRu;
+  final String? fieldDescriptionEng;
   Map<String, double>? priceImages;
-  final List<String>? expectedData;
+  final Map<String, String>? fieldInputList;
 
   ProductField({
     required this.id,
     required this.productId,
-    required this.order,
+    required this.orderToDisplay,
     required this.fieldName,
+    required this.fieldNameRu,
     required this.handler,
+    this.fieldDescriptionRu,
+    this.fieldDescriptionEng,
     this.priceImages,
-    this.expectedData,
+    this.fieldInputList,
     required this.isPriceImage,
   });
 
@@ -26,8 +32,9 @@ class ProductField {
   factory ProductField.intial() => ProductField(
     id: '',
     productId: '',
-    order: 0,
+    orderToDisplay: 0,
     fieldName: '',
+    fieldNameRu: '',
     handler: '',
     isPriceImage: false,
   );

@@ -1,6 +1,7 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_database_bloc/admin_database_bloc.dart';
-import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_database_bloc/admin_database_event.dart';
+// TODO(admin): restore when the add-field push loop is re-enabled.
+// import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_database_bloc/admin_database_event.dart';
 import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_database_bloc/admin_database_state.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
@@ -59,18 +60,20 @@ class _AddFieldAdminPanelViewState extends State<AddFieldAdminPanelView> {
     List<ProductField> result = [];
     for (int i = 0; i < _fieldWidgetsMap.length; i++) {
       if (_fieldWidgetsMap.keys.toList()[i].fieldName != '' && _fieldWidgetsMap.keys.toList()[i].handler != '') {
-        result.add(
-          ProductField(
-            id: '$i',
-            productId: widget.productId!,
-            order: i * 10,
-            fieldName: _fieldWidgetsMap.keys.toList()[i].fieldName,
-            handler: _fieldWidgetsMap.keys.toList()[i].handler,
-            priceImages: _fieldWidgetsMap.keys.toList()[i].priceImages,
-            expectedData: _fieldWidgetsMap.keys.toList()[i].expectedData,
-            isPriceImage: _fieldWidgetsMap.keys.toList()[i].isPriceImage,
-          ),
-        );
+        // TODO(admin): rebuild ProductField with orderToDisplay/fieldNameRu and map
+        // the old expectedData onto fieldInputList/priceImages before re-enabling.
+        // result.add(
+        //   ProductField(
+        //     id: '$i',
+        //     productId: widget.productId!,
+        //     order: i * 10,
+        //     fieldName: _fieldWidgetsMap.keys.toList()[i].fieldName,
+        //     handler: _fieldWidgetsMap.keys.toList()[i].handler,
+        //     priceImages: _fieldWidgetsMap.keys.toList()[i].priceImages,
+        //     expectedData: _fieldWidgetsMap.keys.toList()[i].expectedData,
+        //     isPriceImage: _fieldWidgetsMap.keys.toList()[i].isPriceImage,
+        //   ),
+        // );
         if (_fieldWidgetsMap.keys.toList()[i].isPriceImage) imageChecker++;
       } else {
         return null;
@@ -202,23 +205,25 @@ class _AddFieldAdminPanelViewState extends State<AddFieldAdminPanelView> {
                                               msg: context.l10n.boop,
                                             );
                                             try {
-                                              for (var field in collectFields) {
-                                                final fieldToPush = ProductField(
-                                                  id: '',
-                                                  productId: widget.productId!,
-                                                  order: field.order,
-                                                  fieldName: field.fieldName,
-                                                  isPriceImage: field.isPriceImage,
-                                                  handler: field.handler,
-                                                  priceImages: field.priceImages,
-                                                  expectedData: field.expectedData,
-                                                );
-                                                context.read<DatabaseBlocAdmin>().add(
-                                                  DatabaseEventAddProductFieldAdmin(
-                                                    productField: fieldToPush,
-                                                  ),
-                                                );
-                                              }
+                                              // TODO(admin): rebuild ProductField with orderToDisplay/fieldNameRu and
+                                              // map the old expectedData onto fieldInputList/priceImages before re-enabling.
+                                              // for (var field in collectFields) {
+                                              //   final fieldToPush = ProductField(
+                                              //     id: '',
+                                              //     productId: widget.productId!,
+                                              //     order: field.order,
+                                              //     fieldName: field.fieldName,
+                                              //     isPriceImage: field.isPriceImage,
+                                              //     handler: field.handler,
+                                              //     priceImages: field.priceImages,
+                                              //     expectedData: field.expectedData,
+                                              //   );
+                                              //   context.read<DatabaseBlocAdmin>().add(
+                                              //     DatabaseEventAddProductFieldAdmin(
+                                              //       productField: fieldToPush,
+                                              //     ),
+                                              //   );
+                                              // }
                                               context.go(
                                                 AppRoutes.home.path,
                                               );

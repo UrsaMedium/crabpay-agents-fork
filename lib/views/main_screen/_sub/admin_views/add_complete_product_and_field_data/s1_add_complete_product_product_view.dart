@@ -55,14 +55,17 @@ class _AddCompleteProductProductViewState extends State<AddCompleteProductProduc
     if (_productNameUI != null && _imageUrl != null && _description != null
     // &&        _currency != null
     ) {
-      return Product(
-        id: '',
-        name: _productNameUI!,
-        image: _imageUrl!,
-        description: _description!,
-        currencies: 'rubDefault',
-        category: '',
-      );
+      // TODO(admin): rebuild Product with the refactored fields (imageUrl, adPrice,
+      // descriptionRu/descriptionEng, shortDescriptionRu/shortDescriptionEng).
+      // return Product(
+      //   id: '',
+      //   name: _productNameUI!,
+      //   image: _imageUrl!,
+      //   description: _description!,
+      //   currencies: 'rubDefault',
+      //   category: '',
+      // );
+      return null;
     } else {
       return null;
     }
@@ -239,20 +242,21 @@ class _AddCompleteProductProductViewState extends State<AddCompleteProductProduc
                         ),
                         ElevatedButton(
                           onPressed: () {
-                            Product collectedAppProduct = Product(
-                              id: '',
-                              name: 'PUBG mobile',
-                              image: 'pubg',
-                              description: 'Mock description',
-                              currencies: 'rubDefault',
-                              category: '',
-                            );
-                            context.read<AdminBloc>().add(
-                              AdminEventPushProductEmidiatly(
-                                context: context,
-                                appProduct: collectedAppProduct,
-                              ),
-                            );
+                            // TODO(admin): rebuild mock Product with refactored fields before re-enabling.
+                            // Product collectedAppProduct = Product(
+                            //   id: '',
+                            //   name: 'PUBG mobile',
+                            //   image: 'pubg',
+                            //   description: 'Mock description',
+                            //   currencies: 'rubDefault',
+                            //   category: '',
+                            // );
+                            // context.read<AdminBloc>().add(
+                            //   AdminEventPushProductEmidiatly(
+                            //     context: context,
+                            //     appProduct: collectedAppProduct,
+                            //   ),
+                            // );
                             // Product? collectedAppProduct = _collectProduct();
                             // if (collectedAppProduct != null) {
                             //   context.read<AdminBloc>().add(
@@ -270,19 +274,20 @@ class _AddCompleteProductProductViewState extends State<AddCompleteProductProduc
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        Product? collectedAppProduct = Product(
-                          id: '',
-                          name: 'Mock Name4',
-                          image: ImageUrl.placeholderAssetPath,
-                          description: 'Mock description',
-                          currencies: 'rubDefault',
-                          category: '',
-                        );
-                        context.read<AdminBloc>().add(
-                          AdminEventSubmitsProduct(
-                            appProduct: collectedAppProduct,
-                          ),
-                        );
+                        // TODO(admin): rebuild mock Product with refactored fields before re-enabling.
+                        // Product? collectedAppProduct = Product(
+                        //   id: '',
+                        //   name: 'Mock Name4',
+                        //   image: ImageUrl.placeholderAssetPath,
+                        //   description: 'Mock description',
+                        //   currencies: 'rubDefault',
+                        //   category: '',
+                        // );
+                        // context.read<AdminBloc>().add(
+                        //   AdminEventSubmitsProduct(
+                        //     appProduct: collectedAppProduct,
+                        //   ),
+                        // );
                         context.pushNamed(AppRoutes.addProductFields.name);
                       },
                       child: Text(context.l10n.mockData),

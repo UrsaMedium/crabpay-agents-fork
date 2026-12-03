@@ -279,7 +279,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       developer.log('---');
       try {
         CachedNetworkImageProvider? cachedNetworkImageProvider = CachedNetworkImageProvider(
-          ImageUrl.productSmall(event.product.image),
+          ImageUrl.productSmall(event.product.imageUrl),
         );
         final futureOfColor = MaterialColorExtractor.extractColorScheme(
           imageProvider: cachedNetworkImageProvider,

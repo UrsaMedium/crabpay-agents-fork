@@ -43,7 +43,7 @@ class CrabOrder {
       itemsToProduct[item] = products.firstWhere(
         (product) => product.id == item.productId,
       );
-      itemsToImages[item] = itemsToProduct[item]?.image ?? 'error';
+      itemsToImages[item] = itemsToProduct[item]?.imageUrl ?? 'error';
     }
     //
     final prices = orderEntry.value.map((item) => item.checkoutPrice).toList();

@@ -79,9 +79,9 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                               MarkdownBody(
                                 selectable: true,
                                 styleSheet: markdownStyle,
-                                data: context.read<ProductViewCubit>().state.product!.description.isEmpty
+                                data: context.read<ProductViewCubit>().state.product!.descriptionRu.isEmpty
                                     ? context.l10n.somethingWentWrongWithDescription
-                                    : context.read<ProductViewCubit>().state.product!.description,
+                                    : context.read<ProductViewCubit>().state.product!.descriptionRu,
                                 builders: {'latex': LatexElementBuilder(textStyle: latexTextStyle)},
                                 extensionSet: md.ExtensionSet(
                                   [LatexBlockSyntax()],

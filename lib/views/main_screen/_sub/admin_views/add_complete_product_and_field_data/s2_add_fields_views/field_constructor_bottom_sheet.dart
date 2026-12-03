@@ -168,17 +168,19 @@ class _AddFieldBottomSheetState extends State<AddFieldBottomSheet> {
                     if (!widget.alreadyExistingFields.any(
                       (element) => element == fieldName,
                     )) {
-                      widget.onNewFieldAdding(
-                        ProductField(
-                          id: 'id',
-                          productId: 'productId',
-                          order: 0,
-                          fieldName: fieldName!,
-                          isPriceImage: false,
-                          handler: handler!,
-                          expectedData: handler! == 'InputField' ? [fieldName!] : expetedDataBoundToAField.values.toList(),
-                        ),
-                      );
+                      // TODO(admin): rebuild ProductField with orderToDisplay/fieldNameRu and
+                      // map the old expectedData list onto fieldInputList/priceImages.
+                      // widget.onNewFieldAdding(
+                      //   ProductField(
+                      //     id: 'id',
+                      //     productId: 'productId',
+                      //     order: 0,
+                      //     fieldName: fieldName!,
+                      //     isPriceImage: false,
+                      //     handler: handler!,
+                      //     expectedData: handler! == 'InputField' ? [fieldName!] : expetedDataBoundToAField.values.toList(),
+                      //   ),
+                      // );
                       context.pop();
                     } else {
                       Fluttertoast.showToast(

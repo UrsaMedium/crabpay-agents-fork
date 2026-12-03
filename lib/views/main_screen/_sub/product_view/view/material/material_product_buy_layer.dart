@@ -175,7 +175,7 @@ class MaterialBuyLayerFields extends StatelessWidget {
   }
 
   List<Widget> _fieldSlivers(BuildContext context, List<ProductField> fields) {
-    fields.sort((a, b) => a.order.compareTo(b.order));
+    fields.sort((a, b) => a.orderToDisplay.compareTo(b.orderToDisplay));
     List<Widget> result = [
       SliverToBoxAdapter(
         child: Padding(
@@ -225,7 +225,7 @@ class MaterialBuyLayerFields extends StatelessWidget {
                               color: context.appColorScheme.errorContainer,
                             ),
                           Text(
-                            'Field\'s order - ${field.order}',
+                            'Field\'s order - ${field.orderToDisplay}',
                             style: TextStyle(
                               color: context.appColorScheme.errorContainer,
                             ),

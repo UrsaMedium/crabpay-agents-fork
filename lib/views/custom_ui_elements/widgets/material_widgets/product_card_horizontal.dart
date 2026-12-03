@@ -69,9 +69,9 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
           }
           return _MaterialProductCardHorizontal(
             id: widget.product.id,
-            imageUrl: widget.product.image,
+            imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: widget.product.description,
+            description: widget.product.descriptionRu,
             tag: widget.tag,
             height: widget.height,
             width: widget.width,

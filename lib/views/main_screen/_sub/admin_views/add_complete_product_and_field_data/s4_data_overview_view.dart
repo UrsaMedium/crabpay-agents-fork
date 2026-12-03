@@ -123,36 +123,38 @@ Widget _fieldsOverview(
                       ),
                     ),
                   ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          Text(context.l10n.expectedData),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 180),
-                            child: Text("${field.expectedData}"),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          Text(context.l10n.order),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 180),
-                            child: Text("${field.order}"),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // TODO(admin): show field.fieldInputList/priceImages instead of the removed expectedData.
+                  // Card(
+                  //   child: Padding(
+                  //     padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  //     child: Row(
+                  //       mainAxisAlignment: .spaceBetween,
+                  //       children: [
+                  //         Text(context.l10n.expectedData),
+                  //         ConstrainedBox(
+                  //           constraints: const BoxConstraints(maxWidth: 180),
+                  //           child: Text("${field.expectedData}"),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
+                  // TODO(admin): show field.orderToDisplay instead of the removed order getter.
+                  // Card(
+                  //   child: Padding(
+                  //     padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  //     child: Row(
+                  //       mainAxisAlignment: .spaceBetween,
+                  //       children: [
+                  //         Text(context.l10n.order),
+                  //         ConstrainedBox(
+                  //           constraints: const BoxConstraints(maxWidth: 180),
+                  //           child: Text("${field.order}"),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ],
@@ -230,36 +232,38 @@ Widget _productOverview(BuildContext context, Product appProduct) {
                     ),
                   ),
                 ),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Row(
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(context.l10n.imageUrl),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 180),
-                          child: Text(appProduct.image),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Row(
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(context.l10n.description),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 180),
-                          child: Text(appProduct.description),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                // TODO(admin): use appProduct.imageUrl instead of the removed image getter.
+                // Card(
+                //   child: Padding(
+                //     padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                //     child: Row(
+                //       mainAxisAlignment: .spaceBetween,
+                //       children: [
+                //         Text(context.l10n.imageUrl),
+                //         ConstrainedBox(
+                //           constraints: const BoxConstraints(maxWidth: 180),
+                //           child: Text(appProduct.image),
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
+                // TODO(admin): use appProduct.descriptionRu/descriptionEng instead of the removed description getter.
+                // Card(
+                //   child: Padding(
+                //     padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                //     child: Row(
+                //       mainAxisAlignment: .spaceBetween,
+                //       children: [
+                //         Text(context.l10n.description),
+                //         ConstrainedBox(
+                //           constraints: const BoxConstraints(maxWidth: 180),
+                //           child: Text(appProduct.description),
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           ],

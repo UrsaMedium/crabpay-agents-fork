@@ -9,18 +9,23 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_inner
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 
+// TODO(admin): restore these uuid imports when admin product/field id generation is re-enabled.
 // import 'package:uuid/uuid.dart';
 // import 'package:uuid/v4.dart';
 
 class DatabaseBlocAdmin extends Bloc<DatabaseEventAdmin, DatabaseStateAdmin> {
+  // TODO(admin): re-wire this (currently commented) when admin auth-stream handling is restored.
   // final AuthInnerInterface _authInterface;
+  // TODO(admin): _authSubscription is never initialized; wire it to an auth stream or remove it.
   late final StreamSubscription<AppAuthUser> _authSubscription;
   DatabaseBlocAdmin({
     required AdminInnerDatabaseHandler databaseHandlerAdmin,
     required AuthInnerInterface authInnerface,
-  }) : // _authInterface = authInnerface,
+  }) : // TODO(admin): restore this assignment together with the _authInterface field.
+       // _authInterface = authInnerface,
        super(const DatabaseStateAdmin()) {
     //
+    // TODO(admin): restore uuid generation when the disabled admin handlers are re-enabled.
     // final _uuid = Uuid();
 
     // Products------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -130,11 +135,14 @@ class DatabaseBlocAdmin extends Bloc<DatabaseEventAdmin, DatabaseStateAdmin> {
           final oldChangedField = ProductField(
             id: event.oldImageField!.id,
             productId: event.oldImageField!.productId,
-            order: event.oldImageField!.order,
+            orderToDisplay: event.oldImageField!.orderToDisplay,
             fieldName: event.oldImageField!.fieldName,
+            fieldNameRu: event.oldImageField!.fieldNameRu,
             handler: event.oldImageField!.handler,
+            fieldDescriptionRu: event.oldImageField!.fieldDescriptionRu,
+            fieldDescriptionEng: event.oldImageField!.fieldDescriptionEng,
+            fieldInputList: event.oldImageField!.fieldInputList,
             isPriceImage: false,
-            expectedData: event.oldImageField!.expectedData,
             priceImages: null,
           );
           await databaseHandlerAdmin.updateProductFieldAdmin(
@@ -144,11 +152,14 @@ class DatabaseBlocAdmin extends Bloc<DatabaseEventAdmin, DatabaseStateAdmin> {
         final newChangedField = ProductField(
           id: event.newImageField.id,
           productId: event.newImageField.productId,
-          order: event.newImageField.order,
+          orderToDisplay: event.newImageField.orderToDisplay,
           fieldName: event.newImageField.fieldName,
+          fieldNameRu: event.newImageField.fieldNameRu,
           handler: event.newImageField.handler,
+          fieldDescriptionRu: event.newImageField.fieldDescriptionRu,
+          fieldDescriptionEng: event.newImageField.fieldDescriptionEng,
+          fieldInputList: event.newImageField.fieldInputList,
           isPriceImage: true,
-          expectedData: event.newImageField.expectedData,
           priceImages: null,
         );
         await databaseHandlerAdmin.updateProductFieldAdmin(

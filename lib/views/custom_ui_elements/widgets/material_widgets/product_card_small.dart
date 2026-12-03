@@ -72,9 +72,9 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
           final finalTag = '${widget.product.id}-${widget.tag}';
           return _MaterialProductCardSmall(
             id: widget.product.id,
-            imageUrl: widget.product.image,
+            imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: widget.product.description,
+            description: widget.product.descriptionRu,
             tag: finalTag,
             width: widget.width,
             margin: widget.margin,

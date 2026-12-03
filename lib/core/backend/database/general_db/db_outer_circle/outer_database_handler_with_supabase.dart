@@ -1,4 +1,3 @@
-import 'dart:convert'; // REQUIRED FOR THE JSON ENCODE FIX
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/currencies_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/inner_database_handler.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
@@ -34,34 +33,70 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
   @override
   Future<List<Product>?> fetchAllProducts() async {
     try {
-      final QueryOptions options = QueryOptions(
-        document: gql(r'''
-          query {
-            productCollection {
-              edges {
-                node { id, name, description, imageUrl, currencies, category }
+      final products = <Product>[];
+      String? after;
+
+      while (true) {
+        final QueryOptions options = QueryOptions(
+          document: gql(r'''
+            query($after: Cursor) {
+              productCollection(first: 100, after: $after) {
+                pageInfo { hasNextPage endCursor }
+                edges {
+                  node {
+                    id
+                    name
+                    image_url
+                    category
+                    ad_price
+                    description_ru
+                    description_eng
+                    short_description_ru
+                    short_description_eng
+                  }
+                }
               }
             }
-          }
-        '''),
-        fetchPolicy: FetchPolicy.networkOnly,
-      );
-
-      final result = await retryer.retry(() => _client.query(options));
-      if (result.hasException) throw result.exception!;
-
-      final nodes = result.data?['productCollection']['edges'] as List? ?? [];
-      return nodes.map((edge) {
-        final node = edge['node'];
-        return Product(
-          id: node['id'],
-          name: node['name'],
-          image: node['imageUrl'],
-          description: node['description'],
-          currencies: node['currencies'],
-          category: node['category'],
+          '''),
+          variables: {'after': after},
+          fetchPolicy: FetchPolicy.networkOnly,
         );
-      }).toList();
+
+        final result = await retryer.retry(() => _client.query(options));
+        if (result.hasException) throw result.exception!;
+
+        final collection = result.data?['productCollection'] as Map<String, dynamic>?;
+        final edges = collection?['edges'] as List? ?? [];
+        for (final edge in edges) {
+          final node = edge['node'];
+          final rawAdPrice = node['ad_price'];
+          final adPrice = double.tryParse(rawAdPrice.toString());
+          if (adPrice == null) {
+            debugPrint('Failed to parse product ad_price: $rawAdPrice');
+          }
+          products.add(
+            Product(
+              id: node['id'],
+              name: node['name'],
+              imageUrl: node['image_url'],
+              category: node['category'],
+              adPrice: adPrice ?? 0.0,
+              descriptionRu: node['description_ru'],
+              descriptionEng: node['description_eng'],
+              shortDescriptionRu: node['short_description_ru'],
+              shortDescriptionEng: node['short_description_eng'],
+            ),
+          );
+        }
+
+        final pageInfo = collection?['pageInfo'] as Map<String, dynamic>?;
+        if (pageInfo?['hasNextPage'] != true) break;
+        final endCursor = pageInfo?['endCursor'] as String?;
+        if (endCursor == null || endCursor == after) break;
+        after = endCursor;
+      }
+
+      return products;
     } catch (e) {
       debugPrint('Failed to fetch: $e');
       Fluttertoast.showToast(msg: 'failedToFetchProducts');
@@ -79,9 +114,32 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final QueryOptions options = QueryOptions(
         document: gql(r'''
           query($productId: UUID!) {
-            productFieldCollection(filter: { productId: { eq: $productId } }) {
+            product_fieldCollection(
+              first: 100
+              filter: { product_id: { eq: $productId } }
+              orderBy: [{ order_to_display: AscNullsLast }]
+            ) {
               edges {
-                node { id, productId, order, fieldName, isPriceImage, handler, priceImages, expectedData }
+                node {
+                  id
+                  product_id
+                  order_to_display
+                  field_name
+                  field_name_ru
+                  is_price_image
+                  handler
+                  field_description_ru
+                  field_description_eng
+                  field_input_listCollection(
+                    first: 100
+                    orderBy: [{ order_to_display: AscNullsLast }]
+                  ) {
+                    edges { node { value value_ru } }
+                  }
+                  price_imageCollection(first: 100) {
+                    edges { node { nominal value } }
+                  }
+                }
               }
             }
           }
@@ -93,36 +151,47 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final result = await retryer.retry(() => _client.query(options));
       if (result.hasException) throw result.exception!;
 
-      final nodes = result.data?['productFieldCollection']['edges'] as List? ?? [];
+      final nodes = result.data?['product_fieldCollection']['edges'] as List? ?? [];
       return nodes.map((edge) {
         final node = edge['node'];
 
-        Map<String, double>? priceImagesMap;
-        if (node['priceImages'] != null) {
-          final dynamic rawImages = node['priceImages'];
-          // Safely handles both Stringified JSON and mapped JSON from the server
-          final Map<String, dynamic> decodedImages = rawImages is String
-              ? jsonDecode(rawImages)
-              : Map<String, dynamic>.from(rawImages);
-          priceImagesMap = decodedImages.map(
-            (k, v) => MapEntry(k, (v as num).toDouble()),
-          );
+        final inputEdges = node['field_input_listCollection']?['edges'] as List? ?? [];
+        Map<String, String>? fieldInputList;
+        if (inputEdges.isNotEmpty) {
+          fieldInputList = <String, String>{
+            for (final inputEdge in inputEdges) inputEdge['node']['value'] as String: inputEdge['node']['value_ru'] as String,
+          };
         }
 
-        List<String>? expectedDataList;
-        if (node['expectedData'] != null && (node['expectedData'] as List).isNotEmpty) {
-          expectedDataList = List<String>.from(node['expectedData']);
+        final priceEdges = node['price_imageCollection']?['edges'] as List? ?? [];
+        Map<String, double>? priceImagesMap;
+        if (priceEdges.isNotEmpty) {
+          priceImagesMap = <String, double>{};
+          for (final priceEdge in priceEdges) {
+            final priceNode = priceEdge['node'];
+            final nominal = priceNode['nominal'] as String;
+            final rawValue = priceNode['value'];
+            final value = double.tryParse(rawValue.toString());
+            if (value == null) {
+              debugPrint('Failed to parse price_image.value for $nominal: $rawValue');
+              continue;
+            }
+            priceImagesMap[nominal] = value;
+          }
         }
 
         return ProductField(
           id: node['id'],
-          productId: node['productId'],
-          order: node['order'],
-          fieldName: node['fieldName'],
-          isPriceImage: node['isPriceImage'],
+          productId: node['product_id'],
+          orderToDisplay: node['order_to_display'],
+          fieldName: node['field_name'],
+          fieldNameRu: node['field_name_ru'],
+          isPriceImage: node['is_price_image'],
           handler: node['handler'],
+          fieldDescriptionRu: node['field_description_ru'] as String?,
+          fieldDescriptionEng: node['field_description_eng'] as String?,
           priceImages: priceImagesMap,
-          expectedData: expectedDataList,
+          fieldInputList: fieldInputList,
         );
       }).toList();
     } catch (e) {

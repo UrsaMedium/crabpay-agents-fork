@@ -28,11 +28,12 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
   final TextEditingController _productDropDownMenuController = TextEditingController();
   Product? _selectedProduct;
   final TextEditingController _imageNameController = TextEditingController();
-  String _imageName = '';
+  // TODO(admin): restore these fields when the update-product flow is re-enabled.
+  // String _imageName = '';
   final TextEditingController _productNameController = TextEditingController();
-  String _productName = '';
+  // String _productName = '';
   final TextEditingController _descriptionController = TextEditingController();
-  String _descriptionText = '';
+  // String _descriptionText = '';
   bool _ignoreStates = true;
 
   @override
@@ -62,9 +63,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
     _imageNameController.clear();
     _productNameController.clear();
     _descriptionController.clear();
-    _descriptionText = '';
-    _productName = '';
-    _imageName = '';
+    // TODO(admin): restore these resets when the update-product flow is re-enabled.
+    // _descriptionText = '';
+    // _productName = '';
+    // _imageName = '';
     _selectedProduct = null;
     _productDropDownMenuEntries = null;
     //
@@ -215,9 +217,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                                           Text(context.l10n.imageName),
                                           TextField(
                                             controller: _imageNameController,
-                                            onChanged: (value) {
-                                              _imageName = value.trim();
-                                            },
+                                            // TODO(admin): restore when _imageName is re-enabled.
+                                            // onChanged: (value) {
+                                            //   _imageName = value.trim();
+                                            // },
                                             decoration: InputDecoration(
                                               filled: true,
                                               border: OutlineInputBorder(
@@ -226,9 +229,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                                               ),
                                             ),
                                           ),
-                                          Text(
-                                            context.l10n.currentImageName(_selectedProduct!.image),
-                                          ),
+                                          // TODO(admin): use _selectedProduct!.imageUrl once re-enabled.
+                                          // Text(
+                                          //   context.l10n.currentImageName(_selectedProduct!.image),
+                                          // ),
                                         ],
                                       ),
                                     ),
@@ -242,9 +246,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                                           Text(context.l10n.productName),
                                           TextField(
                                             controller: _productNameController,
-                                            onChanged: (value) {
-                                              _productName = value.trim();
-                                            },
+                                            // TODO(admin): restore when _productName is re-enabled.
+                                            // onChanged: (value) {
+                                            //   _productName = value.trim();
+                                            // },
                                             decoration: InputDecoration(
                                               filled: true,
                                               border: OutlineInputBorder(
@@ -269,9 +274,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                                           Text(context.l10n.description),
                                           TextField(
                                             controller: _descriptionController,
-                                            onChanged: (value) {
-                                              _descriptionText = value.trim();
-                                            },
+                                            // TODO(admin): restore when _descriptionText is re-enabled.
+                                            // onChanged: (value) {
+                                            //   _descriptionText = value.trim();
+                                            // },
                                             decoration: InputDecoration(
                                               filled: true,
                                               border: OutlineInputBorder(
@@ -280,9 +286,10 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                                               ),
                                             ),
                                           ),
-                                          Text(
-                                            context.l10n.currentDescription(_selectedProduct!.description),
-                                          ),
+                                          // TODO(admin): use _selectedProduct!.descriptionRu/descriptionEng once re-enabled.
+                                          // Text(
+                                          //   context.l10n.currentDescription(_selectedProduct!.description),
+                                          // ),
                                         ],
                                       ),
                                     ),
@@ -300,19 +307,22 @@ class _UpdateProductAdminPanelViewState extends State<UpdateProductAdminPanelVie
                     onPressed: _selectedProduct != null && state.states != DatabaseStatesAdmin.dbLoading
                         ? () {
                             _ignoreStates = false;
-                            final updatedProduct = Product(
-                              id: _selectedProduct!.id,
-                              name: _productName == '' ? _selectedProduct!.name : _productName,
-                              image: _imageName == '' ? _selectedProduct!.image : _imageName,
-                              description: _descriptionText == '' ? _selectedProduct!.description : _descriptionText,
-                              currencies: '',
-                              category: '',
-                            );
-                            context.read<DatabaseBlocAdmin>().add(
-                              DatabaseEventUpdateProductAdmin(
-                                product: updatedProduct,
-                              ),
-                            );
+                            // TODO(admin): rebuild Product with the refactored fields
+                            // (imageUrl, adPrice, descriptionRu/descriptionEng,
+                            // shortDescriptionRu/shortDescriptionEng) before re-enabling.
+                            // final updatedProduct = Product(
+                            //   id: _selectedProduct!.id,
+                            //   name: _productName == '' ? _selectedProduct!.name : _productName,
+                            //   image: _imageName == '' ? _selectedProduct!.image : _imageName,
+                            //   description: _descriptionText == '' ? _selectedProduct!.description : _descriptionText,
+                            //   currencies: '',
+                            //   category: '',
+                            // );
+                            // context.read<DatabaseBlocAdmin>().add(
+                            //   DatabaseEventUpdateProductAdmin(
+                            //     product: updatedProduct,
+                            //   ),
+                            // );
                           }
                         : null,
                     child: state.states == DatabaseStatesAdmin.dbLoading

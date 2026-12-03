@@ -4,7 +4,8 @@ import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/_sub/admin_views/add_complete_product_and_field_data/bloc/admin_bloc.dart';
 import 'package:crabpay/views/main_screen/_sub/admin_views/add_complete_product_and_field_data/bloc/admin_event.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+// TODO(admin): restore when the price-image input loop is re-enabled (FilteringTextInputFormatter).
+// import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
@@ -53,59 +54,61 @@ class DataAndWidgetsPreperation {
 
   Map<String, TextEditingController> _createTextEditingControllers() {
     Map<String, TextEditingController> result = {};
-    for (var iamgePrice in imageField!.expectedData!) {
-      TextEditingController newController = TextEditingController();
-      result[iamgePrice] = newController;
-    }
+    // TODO(admin): iterate imageField.priceImages/fieldInputList once the model is reconciled.
+    // for (var iamgePrice in imageField!.expectedData!) {
+    //   TextEditingController newController = TextEditingController();
+    //   result[iamgePrice] = newController;
+    // }
     return result;
   }
 
   List<Widget> _priceRangeListWidgetGenerator() {
-    Map<String, TextEditingController> controllers = _textEditingControllers;
+    // TODO(admin): rebuild the price-range inputs from imageField.priceImages/fieldInputList.
+    // Map<String, TextEditingController> controllers = _textEditingControllers;
     List<Widget> result = [];
-    for (var aPriceImage in imageField!.expectedData!) {
-      result.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Text(aPriceImage),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 18, left: 8),
-                child: SizedBox(
-                  height: 36,
-                  width: 125,
-                  child: TextField(
-                    controller: controllers[aPriceImage],
-                    onChanged: (value) {
-                      priceImage[aPriceImage] = double.parse(
-                        _textEditingControllers[aPriceImage]!.text,
-                      );
-                    },
-                    keyboardType: .number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
-                    cursorHeight: 24,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      contentPadding: .symmetric(vertical: 2, horizontal: 4),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    // for (var aPriceImage in imageField!.expectedData!) {
+    //   result.add(
+    //     Padding(
+    //       padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8),
+    //       child: Row(
+    //         children: [
+    //           Expanded(
+    //             child: Padding(
+    //               padding: const EdgeInsets.only(left: 16),
+    //               child: Text(aPriceImage),
+    //             ),
+    //           ),
+    //           Padding(
+    //             padding: const EdgeInsets.only(right: 18, left: 8),
+    //             child: SizedBox(
+    //               height: 36,
+    //               width: 125,
+    //               child: TextField(
+    //                 controller: controllers[aPriceImage],
+    //                 onChanged: (value) {
+    //                   priceImage[aPriceImage] = double.parse(
+    //                     _textEditingControllers[aPriceImage]!.text,
+    //                   );
+    //                 },
+    //                 keyboardType: .number,
+    //                 inputFormatters: [
+    //                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+    //                 ],
+    //                 cursorHeight: 24,
+    //                 decoration: InputDecoration(
+    //                   border: OutlineInputBorder(
+    //                     borderRadius: BorderRadius.circular(18),
+    //                   ),
+    //                   contentPadding: .symmetric(vertical: 2, horizontal: 4),
+    //                 ),
+    //               ),
+    //             ),
+    //           ),
+    //         ],
+    //       ),
+    //     ),
+    //   );
+    // }
     return result;
   }
 

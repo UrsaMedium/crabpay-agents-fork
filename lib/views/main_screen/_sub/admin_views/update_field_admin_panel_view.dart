@@ -153,9 +153,10 @@ class _UpdateFieldAdminPanelViewState extends State<UpdateFieldAdminPanelView> {
                           child: Column(
                             children: [
                               Divider(thickness: 3),
-                              Text(
-                                context.l10n.orderOfTheFieldOg(_currentField?.order.toString() ?? ''),
-                              ),
+                              // TODO(admin): use _currentField?.orderToDisplay once re-enabled.
+                              // Text(
+                              //   context.l10n.orderOfTheFieldOg(_currentField?.order.toString() ?? ''),
+                              // ),
                               Text(context.l10n.mustBeInteger),
                               TextField(
                                 controller: _fieldOrder,
@@ -180,35 +181,37 @@ class _UpdateFieldAdminPanelViewState extends State<UpdateFieldAdminPanelView> {
                           return ElevatedButton(
                             onPressed: () {
                               if (state.states != DatabaseStatesAdmin.dbLoading) {
-                                final order = int.tryParse(_fieldOrder.text.trim()) ?? _currentField!.order;
-                                final fieldName = _fieldName.text.trim() != ''
-                                    ? _fieldName.text.trim()
-                                    : _currentField!.fieldName;
-
-                                final newField = ProductField(
-                                  id: _currentField!.id,
-                                  productId: _currentField!.productId,
-                                  order: order,
-                                  fieldName: fieldName,
-                                  handler: _currentField!.handler,
-                                  isPriceImage: _currentField!.isPriceImage,
-                                  priceImages:
-                                      _currentField!.handler == 'InputField' &&
-                                          _currentField!.isPriceImage &&
-                                          _fieldName.text.trim() != ''
-                                      ? {
-                                          fieldName: _currentField!.priceImages!.values.first,
-                                        }
-                                      : _currentField!.priceImages,
-                                  expectedData: _currentField!.handler == 'InputField'
-                                      ? [_currentField!.fieldName]
-                                      : _currentField!.expectedData,
-                                );
-                                context.read<DatabaseBlocAdmin>().add(
-                                  DatabaseEventUpdateProductFieldAdmin(
-                                    field: newField,
-                                  ),
-                                );
+                                // TODO(admin): rebuild ProductField with orderToDisplay/fieldNameRu
+                                // and map the old expectedData onto fieldInputList/priceImages.
+                                // final order = int.tryParse(_fieldOrder.text.trim()) ?? _currentField!.order;
+                                // final fieldName = _fieldName.text.trim() != ''
+                                //     ? _fieldName.text.trim()
+                                //     : _currentField!.fieldName;
+                                //
+                                // final newField = ProductField(
+                                //   id: _currentField!.id,
+                                //   productId: _currentField!.productId,
+                                //   order: order,
+                                //   fieldName: fieldName,
+                                //   handler: _currentField!.handler,
+                                //   isPriceImage: _currentField!.isPriceImage,
+                                //   priceImages:
+                                //       _currentField!.handler == 'InputField' &&
+                                //           _currentField!.isPriceImage &&
+                                //           _fieldName.text.trim() != ''
+                                //       ? {
+                                //           fieldName: _currentField!.priceImages!.values.first,
+                                //         }
+                                //       : _currentField!.priceImages,
+                                //   expectedData: _currentField!.handler == 'InputField'
+                                //       ? [_currentField!.fieldName]
+                                //       : _currentField!.expectedData,
+                                // );
+                                // context.read<DatabaseBlocAdmin>().add(
+                                //   DatabaseEventUpdateProductFieldAdmin(
+                                //     field: newField,
+                                //   ),
+                                // );
                                 Fluttertoast.showToast(
                                   msg: context.l10n.happilyEverAfter,
                                 );

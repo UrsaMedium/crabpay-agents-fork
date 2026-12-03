@@ -132,4 +132,5 @@ class AdminOuterChatHandlerWithSupabase implements AdminInnerChatHandler {
   }
 }
 
+// TODO(admin-chat): re-enable session refresh once the admin chat flow is restored.
 // await _client.auth.refreshSession();

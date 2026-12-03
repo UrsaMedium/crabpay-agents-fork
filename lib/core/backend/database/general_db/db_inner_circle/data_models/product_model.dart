@@ -1,26 +1,35 @@
 class Product {
   final String id;
   final String name;
-  final String image;
-  final String description;
-  final String currencies;
+  final String imageUrl;
   final String category;
+  final double adPrice;
+  final String descriptionRu;
+  final String descriptionEng;
+  final String shortDescriptionRu;
+  final String shortDescriptionEng;
 
   Product({
     required this.id,
     required this.name,
-    required this.image,
-    required this.description,
-    required this.currencies,
+    required this.imageUrl,
     required this.category,
+    required this.adPrice,
+    required this.descriptionRu,
+    required this.descriptionEng,
+    required this.shortDescriptionRu,
+    required this.shortDescriptionEng,
   });
 
   factory Product.intial() => Product(
     id: '',
     name: '',
-    image: '',
-    description: '',
-    currencies: '',
+    imageUrl: '',
     category: '',
+    adPrice: 0.0,
+    descriptionRu: '',
+    descriptionEng: '',
+    shortDescriptionRu: '',
+    shortDescriptionEng: '',
   );
 }
