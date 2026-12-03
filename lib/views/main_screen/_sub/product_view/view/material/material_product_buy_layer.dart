@@ -175,7 +175,7 @@ class MaterialBuyLayerFields extends StatelessWidget {
   }
 
   List<Widget> _fieldSlivers(BuildContext context, List<ProductField> fields) {
-    fields.sort((a, b) => a.orderToDisplay.compareTo(b.orderToDisplay));
+    final sortedFields = [...fields]..sort((a, b) => a.orderToDisplay.compareTo(b.orderToDisplay));
     List<Widget> result = [
       SliverToBoxAdapter(
         child: Padding(
@@ -191,21 +191,13 @@ class MaterialBuyLayerFields extends StatelessWidget {
         ),
       ),
     ];
-    for (var field in fields) {
+    for (var field in sortedFields) {
       result.add(
         SliverToBoxAdapter(
           child: context.read<ProductViewCubit>().state.isAdmin
               ? Stack(
                   children: [
-                    theAppWidgetBuilder(
-                      collectedDataBridge: (p0, p1) => onUserInput(p0, p1),
-                      context: context,
-                      fieldName: field.fieldName,
-                      handler: field.handler,
-                      priceImages: field.priceImages,
-                      expectedData: field.expectedData,
-                      isCupertino: false,
-                    ),
+                    _buildFieldWidget(context, field),
                     Positioned(
                       right: 3,
                       child: Row(
@@ -248,15 +240,7 @@ class MaterialBuyLayerFields extends StatelessWidget {
                     ),
                   ],
                 )
-              : theAppWidgetBuilder(
-                  collectedDataBridge: (p0, p1) => onUserInput(p0, p1),
-                  context: context,
-                  fieldName: field.fieldName,
-                  handler: field.handler,
-                  priceImages: field.priceImages,
-                  expectedData: field.expectedData,
-                  isCupertino: false,
-                ),
+              : _buildFieldWidget(context, field),
         ),
       );
     }
@@ -277,6 +261,52 @@ class MaterialBuyLayerFields extends StatelessWidget {
     }
     result.add(SliverToBoxAdapter(child: SizedBox(height: layout.fieldsBottomSpacer)));
     return result;
+  }
+
+  /// Builds one field widget. The RU label/options are rendered, while the
+  /// bridge forwards the canonical EN [ProductField.fieldName] so the cubit can
+  /// map the received RU label back to the EN key used by `priceImages`.
+  Widget _buildFieldWidget(BuildContext context, ProductField field) {
+    return theAppWidgetBuilder(
+      collectedDataBridge: (p0, p1) => onUserInput(field.fieldName, p1),
+      context: context,
+      fieldName: _displayFieldName(field),
+      handler: field.handler,
+      priceImages: _displayPriceImages(field),
+      expectedData: _displayOptions(field),
+      isCupertino: false,
+    );
+  }
+
+  String _displayFieldName(ProductField field) => field.fieldNameRu.isNotEmpty ? field.fieldNameRu : field.fieldName;
+
+  /// RU option labels, falling back to the EN option key when no RU value is
+  /// stored and to the price-image keys when there is no input list.
+  List<String>? _displayOptions(ProductField field) {
+    final inputList = field.fieldInputList;
+    if (inputList == null || inputList.isEmpty) {
+      return field.priceImages?.keys.toList();
+    }
+    return [
+      for (final entry in inputList.entries) entry.value.isNotEmpty ? entry.value : entry.key,
+    ];
+  }
+
+  /// Remaps `priceImages` from EN nominal keys to the RU labels rendered above,
+  /// so each radio row shows its own price instead of `null`.
+  Map<String, double>? _displayPriceImages(ProductField field) {
+    final prices = field.priceImages;
+    if (!field.isPriceImage || prices == null || prices.isEmpty) return null;
+    final inputList = field.fieldInputList;
+    if (inputList == null || inputList.isEmpty) return prices;
+
+    final displayPrices = <String, double>{};
+    for (final entry in inputList.entries) {
+      final price = prices[entry.key];
+      if (price == null) continue;
+      displayPrices[entry.value.isNotEmpty ? entry.value : entry.key] = price;
+    }
+    return displayPrices.isEmpty ? null : displayPrices;
   }
 }
 
@@ -485,7 +515,7 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
                 color: tint,
                 border: FrostedBorderStyle.solid(border: Border.all(color: rim)),
                 child: Text(
-                  precalculatedPrice == 0 ? '--' : '\$$precalculatedPrice',
+                  precalculatedPrice <= 0 ? '--' : _formatRubPrice(precalculatedPrice),
                   overflow: .clip,
                   style: TextStyle(color: context.appColorScheme.primary),
                 ),
@@ -495,5 +525,14 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Formats a RUB amount without trailing `.00` and with two decimals when a
+  /// fractional part exists (e.g. `431 ₽`, `98.90 ₽`).
+  String _formatRubPrice(double price) {
+    final rounded = double.parse(price.toStringAsFixed(2));
+    final isWhole = rounded == rounded.truncateToDouble();
+    final value = isWhole ? rounded.toStringAsFixed(0) : rounded.toStringAsFixed(2);
+    return '$value ₽';
   }
 }

@@ -326,7 +326,7 @@ class ProductViewState extends Equatable {
       isFavorite: isFavorite ?? this.isFavorite,
       isFavoriteLoading: isFavoriteLoading ?? this.isFavoriteLoading,
       descriptionLayerKey: descriptionLayerKey ?? this.descriptionLayerKey,
-      descHeight: descHeight,
+      descHeight: descHeight ?? this.descHeight,
       descPosition: descPosition ?? this.descPosition,
       descMinPosition: descMinPosition ?? this.descMinPosition,
       tintColor: tintColor ?? this.tintColor,
@@ -367,6 +367,7 @@ class ProductViewState extends Equatable {
     descPosition,
     descMinPosition,
     //buy
+    createBuyLayer,
     productFields,
     imageField,
     amountOfRequiredFields,
@@ -416,10 +417,7 @@ class ProductViewCubit extends Cubit<ProductViewState> {
        ) {
     //
     //
-    ProductField? imageField;
-    if (productFields != null) {
-      imageField = productFields.firstWhere((element) => element.isPriceImage);
-    }
+    final ProductField? imageField = productFields?.where((element) => element.isPriceImage).firstOrNull;
 
     emit(
       state.copyWith(
@@ -489,17 +487,19 @@ class ProductViewCubit extends Cubit<ProductViewState> {
       );
     }
     if (databaseState.states == DatabaseStates.fieldsFetched || databaseState.states == DatabaseStates.fieldsNotFetched) {
+      final product = state.product;
+      if (product == null) return;
       List<ProductField> fields = [
-        ...databaseState.cachedProductFields?[state.product!.id] ?? [],
+        ...databaseState.cachedProductFields?[product.id] ?? [],
       ];
-      final imageField = fields.firstWhere((element) => element.isPriceImage);
+      final imageField = fields.where((element) => element.isPriceImage).firstOrNull;
       emit(
         state.copyWith(
           imageField: imageField,
           productFields: fields,
           amountOfRequiredFields: fields.length,
-          priceFunction: imageField.priceImages,
-          isLinearFunction: imageField.handler == 'InputField',
+          priceFunction: imageField?.priceImages,
+          isLinearFunction: imageField?.handler == 'InputField',
         ),
       );
     }
@@ -623,34 +623,74 @@ class ProductViewCubit extends Cubit<ProductViewState> {
   //buy layer ----------------------------------------------------------
 
   void onUserInput({required String fieldName, required String dataReceived}) {
-    Map<String, String> inputMap = state.retrievedData ?? {};
-    inputMap[fieldName] = dataReceived;
-    double precalculatedPrice = 0;
-    if (state.isLinearFunction! && fieldName == state.imageField!.fieldName) {
-      precalculatedPrice = (double.tryParse(dataReceived) ?? 0) * (state.priceFunction?.values.first ?? 0);
+    final inputMap = Map<String, String>.from(state.retrievedData ?? <String, String>{});
+    final field = state.productFields?.where((element) => element.fieldName == fieldName).firstOrNull;
+    final canonicalValue = _resolveCanonicalValue(field, dataReceived);
+
+    if (canonicalValue.isEmpty) {
+      inputMap.remove(fieldName);
     } else {
-      precalculatedPrice = state.priceFunction?[dataReceived] ?? 0;
+      inputMap[fieldName] = canonicalValue;
     }
 
-    bool isEveryFieldSatisfied = (inputMap.length == state.amountOfRequiredFields);
-    if (isEveryFieldSatisfied) {
-      for (var field in inputMap.keys) {
-        if (inputMap[field]?.isEmpty ?? true) {
-          isEveryFieldSatisfied;
-          break;
-        }
-      }
-    }
-    if (!(state.precalculatedPrice != 0 || precalculatedPrice != 0)) {
-      isEveryFieldSatisfied = false;
-    }
+    final double precalculatedPrice = _precalculatePrice(inputMap);
+    final bool isEveryFieldSatisfied = _areAllFieldsSatisfied(inputMap, precalculatedPrice);
+
     emit(
       state.copyWith(
         isEveryFieldSatisfied: isEveryFieldSatisfied,
-        precalculatedPrice: precalculatedPrice == 0 ? null : precalculatedPrice,
+        precalculatedPrice: precalculatedPrice,
         retrievedData: inputMap,
       ),
     );
+  }
+
+  /// Maps the value the widget reported (the displayed RU label for list
+  /// fields, raw text for inputs) to the canonical EN value stored in
+  /// `field_input_list.value` and used as the `price_image.nominal` key.
+  String _resolveCanonicalValue(ProductField? field, String dataReceived) {
+    if (field == null || field.handler == 'InputField') return dataReceived.trim();
+    final inputList = field.fieldInputList;
+    if (inputList == null || inputList.isEmpty) return dataReceived.trim();
+    for (final entry in inputList.entries) {
+      final displayValue = entry.value.isNotEmpty ? entry.value : entry.key;
+      if (displayValue == dataReceived || entry.key == dataReceived) {
+        return entry.key;
+      }
+    }
+    return dataReceived.trim();
+  }
+
+  /// Derives the price from the price-image field only, so editing a non-price
+  /// field never clears or overwrites the precalculated price.
+  double _precalculatePrice(Map<String, String> inputMap) {
+    final imageField = state.imageField;
+    if (imageField == null) return 0;
+    final priceInput = inputMap[imageField.fieldName];
+    if (priceInput == null || priceInput.isEmpty) return 0;
+
+    final priceFunction = state.priceFunction;
+    if (state.isLinearFunction == true) {
+      final quantity = double.tryParse(priceInput.replaceAll(',', '.'));
+      final unitRate = priceFunction?.values.firstOrNull;
+      if (quantity == null || unitRate == null) return 0;
+      if (!quantity.isFinite || quantity <= 0) return 0;
+      if (!unitRate.isFinite || unitRate <= 0) return 0;
+      return double.parse((quantity * unitRate).toStringAsFixed(2));
+    }
+
+    final price = priceFunction?[priceInput];
+    if (price == null || !price.isFinite || price <= 0) return 0;
+    return price;
+  }
+
+  /// True only when every field has a value and a strictly positive price has
+  /// been derived from the price-image field.
+  bool _areAllFieldsSatisfied(Map<String, String> inputMap, double precalculatedPrice) {
+    final fields = state.productFields;
+    if (fields == null || fields.isEmpty) return false;
+    if (precalculatedPrice <= 0) return false;
+    return fields.every((field) => inputMap[field.fieldName]?.trim().isNotEmpty ?? false);
   }
 
   @override
