@@ -76,10 +76,10 @@ class CartItemWidgetLayout extends Equatable {
 
     return CartItemWidgetLayout(
       horizontalPadding: screenEdgePadding,
-      cornerRadius: math.max(0.0, layout.cornerRadius),
+      cornerRadius: math.max(0.0, layout.cornerRadius)*2,
       innerPadding: innerPadding,
       imageSize: math.max(0.0, layout.width * 0.138),
-      imageCornerRadius: layout.innerCornerRadius(innerPadding),
+      imageCornerRadius: layout.width * 0.1,
       textPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding / 2),
       titleFontSize: layout.mediumFontSize,
       priceFontSize: layout.smallFontSize,
