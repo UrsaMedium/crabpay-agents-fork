@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
@@ -214,7 +215,7 @@ class MaterialBuyLayerFields extends StatelessWidget {
 
 /// Renders one display-ready buy-layer field and, for admins, its overlay
 /// controls. The bridge forwards the canonical EN field name so the cubit can
-/// map the picked RU label back to the EN key used by `priceImages`.
+/// map the picked label (RU or EN) back to the EN key used by `priceImages`.
 class _BuyLayerFieldTile extends StatelessWidget {
   final BuyLayerFieldData field;
   final bool isAdmin;
@@ -227,14 +228,17 @@ class _BuyLayerFieldTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEn = context.select<GlobalLanguageCubit, bool>(
+      (cubit) => cubit.state.isEn,
+    );
     final fieldWidget = theAppWidgetBuilder(
       collectedDataBridge: (p0, p1) => onUserInput(field.canonicalFieldName, p1),
       context: context,
-      fieldName: field.displayFieldName,
+      fieldName: field.displayFieldName(isEn),
       handler: field.handler,
-      priceImages: field.displayPriceImages,
-      expectedData: field.displayOptions,
-      fieldDescription: field.displayDescription,
+      priceImages: field.displayPriceImages(isEn),
+      expectedData: field.displayOptions(isEn),
+      fieldDescription: field.displayDescription(isEn),
       isCupertino: false,
     );
     if (!isAdmin) return fieldWidget;

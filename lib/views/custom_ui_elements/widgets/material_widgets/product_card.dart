@@ -5,6 +5,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/image_provider.dart';
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -60,6 +61,9 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
           final cardTintColor = context.select<DatabaseBloc, int?>(
             (cubit) => cubit.state.cachedProductImageDominantColor?[widget.product.id],
           );
+          final isEn = context.select<GlobalLanguageCubit, bool>(
+            (cubit) => cubit.state.isEn,
+          );
           if (cardTintColor == null) {
             context.read<DatabaseBloc>().add(
               DatabaseEventGetProductCardTintColor(product: widget.product),
@@ -69,7 +73,8 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: widget.product.descriptionRu,
+            description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
+            price: formatRubPrice(widget.product.adPrice),
             tag: widget.tag,
             width: widget.width,
             cornerRadius: widget.cornerRadius ?? widget.width * .1,
@@ -88,6 +93,7 @@ class _MaterialProductCard extends StatelessWidget {
   final String imageUrl;
   final String productName;
   final String description;
+  final String price;
   final double width;
   final double cornerRadius;
   final Color? cardTintColor;
@@ -96,6 +102,7 @@ class _MaterialProductCard extends StatelessWidget {
     required this.imageUrl,
     required this.productName,
     required this.description,
+    required this.price,
     required this.tag,
     required this.width,
     required this.cornerRadius,
@@ -176,7 +183,7 @@ class _MaterialProductCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
                   child: Text(
-                    context.l10n.battlePassCredits,
+                    description,
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(
@@ -194,7 +201,7 @@ class _MaterialProductCard extends StatelessWidget {
                     vertical: layout.textVerticalPaddingMedium,
                   ),
                   child: Text(
-                    context.l10n.price249,
+                    price,
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(

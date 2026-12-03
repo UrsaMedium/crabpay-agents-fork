@@ -8,3 +8,12 @@ extension ContextExtensions on BuildContext {
 }
 
 const double globalCornerRadius = 24;
+
+/// Formats a RUB amount without trailing `.00` and with two decimals when a
+/// fractional part exists (e.g. `431 ₽`, `98.90 ₽`).
+String formatRubPrice(double price) {
+  final rounded = double.parse(price.toStringAsFixed(2));
+  final isWhole = rounded == rounded.truncateToDouble();
+  final value = isWhole ? rounded.toStringAsFixed(0) : rounded.toStringAsFixed(2);
+  return '$value ₽';
+}

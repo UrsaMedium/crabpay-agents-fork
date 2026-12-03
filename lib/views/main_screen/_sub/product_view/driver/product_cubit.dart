@@ -219,8 +219,9 @@ class ProductViewLayout extends Equatable {
   ];
 }
 
-/// Display-ready data for one buy-layer field. RU/EN mapping and formatting are
-/// resolved here so the view only renders values.
+/// Bilingual snapshot of one buy-layer field. The view resolves the RU or EN
+/// strings at render time (against `GlobalLanguageCubit`) so switching language
+/// stays reactive; the cubit only keeps the raw data.
 @immutable
 class BuyLayerFieldData extends Equatable {
   final String id;
@@ -231,31 +232,68 @@ class BuyLayerFieldData extends Equatable {
   /// data.
   final String canonicalFieldName;
 
-  /// RU label shown to the user.
-  final String displayFieldName;
+  /// RU [ProductField.fieldNameRu]; empty when the field has no RU name.
+  final String fieldNameRu;
 
   final String handler;
 
-  /// Trimmed RU hint, `null` when the field has none.
-  final String? displayDescription;
+  /// RU hint, `null` when the field has none.
+  final String? descriptionRu;
 
-  /// RU option labels, falling back to EN keys.
-  final List<String>? displayOptions;
+  /// EN hint, `null` when the field has none.
+  final String? descriptionEng;
 
-  /// `priceImages` remapped from EN nominal keys to the RU labels.
-  final Map<String, double>? displayPriceImages;
+  /// `field_input_list` map: EN value -> RU label.
+  final Map<String, String>? inputList;
+
+  /// `price_image` map: EN nominal -> price.
+  final Map<String, double>? priceImages;
 
   const BuyLayerFieldData({
     required this.id,
     required this.orderToDisplay,
     required this.isPriceImage,
     required this.canonicalFieldName,
-    required this.displayFieldName,
+    required this.fieldNameRu,
     required this.handler,
-    required this.displayDescription,
-    required this.displayOptions,
-    required this.displayPriceImages,
+    required this.descriptionRu,
+    required this.descriptionEng,
+    required this.inputList,
+    required this.priceImages,
   });
+
+  /// Field label, falling back to the EN canonical name when no RU name exists.
+  String displayFieldName(bool isEn) => isEn ? canonicalFieldName : (fieldNameRu.isNotEmpty ? fieldNameRu : canonicalFieldName);
+
+  /// Trimmed hint for the active language, `null` when empty.
+  String? displayDescription(bool isEn) {
+    final raw = isEn ? descriptionEng : descriptionRu;
+    final trimmed = raw?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Option labels for the active language. Falls back to the EN price-image
+  /// nominal keys when there is no `field_input_list`.
+  List<String>? displayOptions(bool isEn) {
+    final list = inputList;
+    if (list == null || list.isEmpty) return priceImages?.keys.toList();
+    return [for (final entry in list.entries) isEn ? entry.key : (entry.value.isNotEmpty ? entry.value : entry.key)];
+  }
+
+  /// `priceImages` keyed by the active language's option labels.
+  Map<String, double>? displayPriceImages(bool isEn) {
+    final prices = priceImages;
+    if (!isPriceImage || prices == null || prices.isEmpty) return null;
+    final list = inputList;
+    if (list == null || list.isEmpty) return prices;
+    final mapped = <String, double>{};
+    for (final entry in list.entries) {
+      final price = prices[entry.key];
+      if (price == null) continue;
+      mapped[isEn ? entry.key : (entry.value.isNotEmpty ? entry.value : entry.key)] = price;
+    }
+    return mapped.isEmpty ? null : mapped;
+  }
 
   @override
   List<Object?> get props => [
@@ -263,11 +301,12 @@ class BuyLayerFieldData extends Equatable {
     orderToDisplay,
     isPriceImage,
     canonicalFieldName,
-    displayFieldName,
+    fieldNameRu,
     handler,
-    displayDescription,
-    displayOptions,
-    displayPriceImages,
+    descriptionRu,
+    descriptionEng,
+    inputList,
+    priceImages,
   ];
 }
 
@@ -716,44 +755,23 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     return sorted;
   }
 
-  /// Maps every [ProductField] into display-ready [BuyLayerFieldData].
+  /// Maps every [ProductField] into a bilingual [BuyLayerFieldData] snapshot.
   List<BuyLayerFieldData> _buildBuyLayerFields(List<ProductField> fields) {
     return [for (final field in fields) _buildBuyLayerField(field)];
   }
 
   BuyLayerFieldData _buildBuyLayerField(ProductField field) {
-    final inputList = field.fieldInputList;
-    final List<String>? displayOptions = (inputList == null || inputList.isEmpty)
-        ? field.priceImages?.keys.toList()
-        : [for (final entry in inputList.entries) entry.value.isNotEmpty ? entry.value : entry.key];
-
-    Map<String, double>? displayPriceImages;
-    final prices = field.priceImages;
-    if (field.isPriceImage && prices != null && prices.isNotEmpty) {
-      if (inputList == null || inputList.isEmpty) {
-        displayPriceImages = prices;
-      } else {
-        final mapped = <String, double>{};
-        for (final entry in inputList.entries) {
-          final price = prices[entry.key];
-          if (price == null) continue;
-          mapped[entry.value.isNotEmpty ? entry.value : entry.key] = price;
-        }
-        displayPriceImages = mapped.isEmpty ? null : mapped;
-      }
-    }
-
-    final String? description = field.fieldDescriptionRu?.trim();
     return BuyLayerFieldData(
       id: field.id,
       orderToDisplay: field.orderToDisplay,
       isPriceImage: field.isPriceImage,
       canonicalFieldName: field.fieldName,
-      displayFieldName: field.fieldNameRu.isNotEmpty ? field.fieldNameRu : field.fieldName,
+      fieldNameRu: field.fieldNameRu,
       handler: field.handler,
-      displayDescription: description == null || description.isEmpty ? null : description,
-      displayOptions: displayOptions,
-      displayPriceImages: displayPriceImages,
+      descriptionRu: field.fieldDescriptionRu,
+      descriptionEng: field.fieldDescriptionEng,
+      inputList: field.fieldInputList,
+      priceImages: field.priceImages,
     );
   }
 
@@ -766,7 +784,7 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     return '$value ₽';
   }
 
-  /// Maps the value the widget reported (the displayed RU label for list
+  /// Maps the value the widget reported (the displayed RU/EN label for list
   /// fields, raw text for inputs) to the canonical EN value stored in
   /// `field_input_list.value` and used as the `price_image.nominal` key.
   String _resolveCanonicalValue(ProductField? field, String dataReceived) {

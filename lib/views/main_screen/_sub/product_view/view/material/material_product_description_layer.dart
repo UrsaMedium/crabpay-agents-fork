@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/markdown_style_sheet.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -27,6 +28,9 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
       headingFontSize: layout.sectionHeaderFontSize,
     );
     final latexTextStyle = TextStyle(fontSize: layout.bodyFontSize);
+    final product = context.read<ProductViewCubit>().state.product!;
+    final isEn = context.select<GlobalLanguageCubit, bool>((cubit) => cubit.state.isEn);
+    final description = isEn ? product.descriptionEng : product.descriptionRu;
     return Container(
       key: context.read<ProductViewCubit>().state.descriptionLayerKey,
       decoration: BoxDecoration(
@@ -45,7 +49,7 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                 Padding(
                   padding: layout.descriptionHeaderPadding,
                   child: Text(
-                    context.read<ProductViewCubit>().state.product!.name,
+                    product.name,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: context.appColorScheme.primaryFixedDim,
@@ -79,9 +83,7 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                               MarkdownBody(
                                 selectable: true,
                                 styleSheet: markdownStyle,
-                                data: context.read<ProductViewCubit>().state.product!.descriptionRu.isEmpty
-                                    ? context.l10n.somethingWentWrongWithDescription
-                                    : context.read<ProductViewCubit>().state.product!.descriptionRu,
+                                data: description.isEmpty ? context.l10n.somethingWentWrongWithDescription : description,
                                 builders: {'latex': LatexElementBuilder(textStyle: latexTextStyle)},
                                 extensionSet: md.ExtensionSet(
                                   [LatexBlockSyntax()],
