@@ -158,17 +158,29 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       dy: dy,
     );
 
+    // Classify the gesture by where it started (same thresholds as
+    // `resolveSnap`) so behaviour is stable for the whole drag.
+    final bool startedInBuy = _dragStartProgress > 1.5;
+    final bool startedInDescription = geometry.hasDistinctDescriptionLayer && _dragStartProgress >= 0.25 && !startedInBuy;
+    final double maxUp = _canOpenBuyForCurrentGesture ? 2.0 : (geometry.hasDistinctDescriptionLayer ? 1.0 : 0.0);
+
     double next = current + delta;
     if (!geometry.hasDistinctDescriptionLayer) {
-      next = next.clamp(-0.5, _canOpenBuyForCurrentGesture ? 2.0 : 0.0);
-    } else {
+      // 2-stop mode: buy never pulls past ground into the dismiss zone.
+      next = next.clamp(startedInBuy ? 0.0 : -0.5, maxUp);
+    } else if (startedInBuy) {
+      // Sliding down from buy tracks the finger 1:1 and stops at the
+      // description stop; it must never collapse straight to 1.0 in one frame.
+      next = next.clamp(1.0, 2.0);
+    } else if (startedInDescription) {
       // Dragging down from the description layer is a damped pull-to-dismiss.
-      if (current >= 0.98 && dy > 0) {
-        next = current + delta * 0.6;
-        next = next.clamp(0.35, 1.0);
+      if (current < 1.0 || (current == 1.0 && dy > 0)) {
+        next = (current + delta * 0.6).clamp(0.35, 1.0);
       } else {
-        next = next.clamp(-0.5, _canOpenBuyForCurrentGesture ? 2.0 : 1.0);
+        next = next.clamp(1.0, maxUp);
       }
+    } else {
+      next = next.clamp(-0.5, maxUp);
     }
     _sheetController.value = next;
   }
@@ -198,15 +210,21 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
   void _animateToLayer(ProductViewLayers target) {
     if (!_cubit.state.isPageReady) return;
     _cubit.setActiveLayer(target);
+    final double currentProgress = _sheetController.value;
     final double targetProgress = _cubit.state.geometry.progressForLayer(_cubit.state.layer);
-    if ((_sheetController.value - targetProgress).abs() < 0.001) {
+    if ((currentProgress - targetProgress).abs() < 0.001) {
       _sheetController.value = targetProgress;
       return;
     }
+    // Sliding back down from the buy layer (buy -> description/ground) covers a
+    // full segment, so it settles with a slightly longer ease-out than the
+    // upward steps. Keep both in the same order of magnitude so the reverse
+    // direction does not feel sluggish.
+    final bool isReversing = targetProgress < currentProgress;
     _sheetController.animateTo(
       targetProgress,
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutQuart,
+      duration: isReversing ? const Duration(milliseconds: 260) : const Duration(milliseconds: 180),
+      curve: isReversing ? Curves.easeOutCubic : Curves.easeOutQuart,
     );
   }
 

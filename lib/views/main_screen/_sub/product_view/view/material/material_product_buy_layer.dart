@@ -105,6 +105,13 @@ class MaterialProductBuyLayer extends StatelessWidget {
                                 padding: layout.fieldsPadding,
                                 child: AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 180),
+                                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                                    alignment: Alignment.centerLeft,
+                                    children: [
+                                      ...previousChildren,
+                                      ?currentChild,
+                                    ],
+                                  ),
                                   child: Text(
                                     _headerLabel(context),
                                     key: ValueKey<String>(_headerLabel(context)),
