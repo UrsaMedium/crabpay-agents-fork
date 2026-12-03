@@ -4,9 +4,9 @@ import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/materi
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Owns the description logic (splitting the markdown into paragraph blocks and
-/// launching tapped links in the external browser) and hands the prepared data
-/// to the pure [MaterialDescriptionWrapper].
+/// Owns the description logic (parsing the markdown-ish source into display
+/// blocks once and launching tapped links in the external browser) and hands
+/// the prepared data to the pure [MaterialDescriptionWrapper].
 ///
 /// Layout values are injected by the caller, so this stays free of any widget
 /// layout/bloc wiring.
@@ -39,34 +39,174 @@ class DescriptionWrapperDriver extends StatefulWidget {
 }
 
 class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
-  late List<String> _paragraphs;
+  late List<DescriptionBlock> _blocks;
 
   @override
   void initState() {
     super.initState();
-    _paragraphs = _chopParagraphs();
+    _blocks = _parseBlocks();
   }
 
   @override
   void didUpdateWidget(covariant DescriptionWrapperDriver oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.description != widget.description || oldWidget.emptyFallback != widget.emptyFallback) {
-      _paragraphs = _chopParagraphs();
+      _blocks = _parseBlocks();
     }
   }
 
-  List<String> _chopParagraphs() {
+  List<DescriptionBlock> _parseBlocks() {
     final String trimmed = widget.description.trim();
     if (trimmed.isEmpty) {
-      return <String>[widget.emptyFallback];
+      return <DescriptionBlock>[
+        DescriptionBlock(spans: <DescriptionSpan>[DescriptionSpan(widget.emptyFallback)]),
+      ];
     }
-    final List<String> blocks = trimmed
-        .split(RegExp(r'\n\s*\n'))
-        .map((String block) => block.trim())
-        .where((String block) => block.isNotEmpty)
-        .toList();
-    return blocks.isEmpty ? <String>[widget.emptyFallback] : blocks;
+    final List<DescriptionBlock> blocks = <DescriptionBlock>[];
+    for (final String chunk in trimmed.split(RegExp(r'\n\s*\n'))) {
+      final List<String> lines = chunk
+          .split('\n')
+          .map((String line) => line.trimRight())
+          .where((String line) => line.trim().isNotEmpty)
+          .toList();
+      if (lines.isEmpty) continue;
+
+      final RegExpMatch? heading = _headingPattern.firstMatch(lines.first);
+      if (heading != null) {
+        final int level = heading.group(1)!.length;
+        blocks.add(
+          DescriptionBlock(
+            spans: _parseInline(heading.group(2)!.trim()),
+            kind: level <= 3 ? DescriptionBlockKind.headingLarge : DescriptionBlockKind.headingSmall,
+          ),
+        );
+        lines.removeAt(0);
+        if (lines.isEmpty) continue;
+      }
+
+      final String joined = lines.map(_normalizeListLine).join('\n').trim();
+      if (joined.isEmpty) continue;
+      if (_latexPattern.hasMatch(joined)) {
+        blocks.add(
+          DescriptionBlock(
+            spans: <DescriptionSpan>[DescriptionSpan(joined)],
+            fallbackMarkdown: joined,
+          ),
+        );
+        continue;
+      }
+      blocks.add(DescriptionBlock(spans: _parseInline(joined)));
+    }
+    if (blocks.isEmpty) {
+      return <DescriptionBlock>[
+        DescriptionBlock(spans: <DescriptionSpan>[DescriptionSpan(widget.emptyFallback)]),
+      ];
+    }
+    return blocks;
   }
+
+  static final RegExp _headingPattern = RegExp(r'^(#{1,6})\s+(.*)$');
+  static final RegExp _latexPattern = RegExp(r'\$[^$\n]{1,200}\$');
+  static final RegExp _bulletPattern = RegExp(r'^[-*+]\s+');
+  static final RegExp _quotePattern = RegExp(r'^>\s+');
+
+  String _normalizeListLine(String line) {
+    String normalized = line.trimLeft();
+    if (_bulletPattern.hasMatch(normalized)) {
+      normalized = '• ${normalized.replaceFirst(_bulletPattern, '')}';
+    } else if (_quotePattern.hasMatch(normalized)) {
+      normalized = normalized.replaceFirst(_quotePattern, '');
+    }
+    return normalized;
+  }
+
+  /// Splits a line into plain/link/code spans, keeping the emphasis styles the
+  /// previous markdown renderer applied (strong, emphasis, strikethrough).
+  List<DescriptionSpan> _parseInline(
+    String text, {
+    bool isStrong = false,
+    bool isEm = false,
+    bool isStrike = false,
+  }) {
+    final List<DescriptionSpan> spans = <DescriptionSpan>[];
+    int index = 0;
+    while (index < text.length) {
+      _InlineHit? hit;
+      for (final _InlineRule rule in _inlineRules) {
+        final Match? match = rule.pattern.firstMatch(text.substring(index));
+        if (match == null) continue;
+        if (hit == null || match.start < hit.start) {
+          hit = _InlineHit(rule, match);
+        }
+      }
+      if (hit == null) {
+        _addText(spans, text.substring(index), isStrong, isEm, isStrike);
+        break;
+      }
+      if (hit.start > 0) {
+        _addText(spans, text.substring(index, index + hit.start), isStrong, isEm, isStrike);
+      }
+      final Match match = hit.match;
+      switch (hit.rule.kind) {
+        case _InlineKind.link:
+          spans.add(
+            DescriptionSpan(
+              match.group(1)!,
+              url: match.group(2),
+              isStrong: isStrong,
+              isEm: isEm,
+              isStrike: isStrike,
+            ),
+          );
+        case _InlineKind.bareLink:
+          final String matched = match.group(0)!;
+          final String url = _trimUrl(matched);
+          spans.add(
+            DescriptionSpan(
+              url,
+              url: url,
+              isStrong: isStrong,
+              isEm: isEm,
+              isStrike: isStrike,
+            ),
+          );
+          if (url.length < matched.length) {
+            _addText(spans, matched.substring(url.length), isStrong, isEm, isStrike);
+          }
+        case _InlineKind.code:
+          spans.add(DescriptionSpan(match.group(1)!, isCode: true));
+        case _InlineKind.strong:
+          spans.addAll(
+            _parseInline(
+              (match.group(1) ?? match.group(2))!,
+              isStrong: true,
+              isEm: isEm,
+              isStrike: isStrike,
+            ),
+          );
+        case _InlineKind.em:
+          spans.addAll(
+            _parseInline(match.group(1)!, isStrong: isStrong, isEm: true, isStrike: isStrike),
+          );
+        case _InlineKind.strike:
+          spans.addAll(
+            _parseInline(match.group(1)!, isStrong: isStrong, isEm: isEm, isStrike: true),
+          );
+      }
+      index += match.end;
+    }
+    if (spans.isEmpty) {
+      _addText(spans, text, isStrong, isEm, isStrike);
+    }
+    return spans;
+  }
+
+  void _addText(List<DescriptionSpan> spans, String text, bool isStrong, bool isEm, bool isStrike) {
+    if (text.isEmpty) return;
+    spans.add(DescriptionSpan(text, isStrong: isStrong, isEm: isEm, isStrike: isStrike));
+  }
+
+  String _trimUrl(String url) => url.replaceFirst(RegExp(r'[.,;:!?\)\]\}]+$'), '');
 
   void _onTapLink(String text, String? href, String title) {
     if (href == null || href.trim().isEmpty) {
@@ -92,7 +232,7 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
   @override
   Widget build(BuildContext context) {
     return MaterialDescriptionWrapper(
-      paragraphs: _paragraphs,
+      blocks: _blocks,
       bodyFontSize: widget.bodyFontSize,
       headingFontSize: widget.headingFontSize,
       containerRadius: widget.containerRadius,
@@ -102,3 +242,49 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
     );
   }
 }
+
+enum _InlineKind { link, bareLink, code, strong, em, strike }
+
+class _InlineRule {
+  const _InlineRule(this.kind, this.pattern);
+
+  final _InlineKind kind;
+  final RegExp pattern;
+}
+
+class _InlineHit {
+  _InlineHit(this.rule, this.match);
+
+  final _InlineRule rule;
+  final Match match;
+
+  /// Match start relative to the scanned substring.
+  int get start => match.start;
+}
+
+final List<_InlineRule> _inlineRules = <_InlineRule>[
+  _InlineRule(
+    _InlineKind.link,
+    RegExp(r'\[([^\]\n]+)\]\(([^)\s]+)\)'),
+  ),
+  _InlineRule(
+    _InlineKind.bareLink,
+    RegExp(r'https?://[^\s<>\[\]]+'),
+  ),
+  _InlineRule(
+    _InlineKind.code,
+    RegExp(r'`([^`\n]+)`'),
+  ),
+  _InlineRule(
+    _InlineKind.strong,
+    RegExp(r'\*\*([^*\n]+)\*\*|__([^_\n]+)__'),
+  ),
+  _InlineRule(
+    _InlineKind.em,
+    RegExp(r'\*([^*\n]+)\*'),
+  ),
+  _InlineRule(
+    _InlineKind.strike,
+    RegExp(r'~~([^~\n]+)~~'),
+  ),
+];

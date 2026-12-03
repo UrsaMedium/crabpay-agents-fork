@@ -20,7 +20,6 @@ class MaterialProductBuyLayer extends StatelessWidget {
   final VoidCallback onAddCartItemPressed;
   final bool isPageReady;
   final ProductViewLayers activeLayer;
-  final double sheetProgress;
   final bool hasReachedDescriptionEnd;
   final VoidCallback onHeaderTapped;
   final ValueChanged<Size> onHeaderSizeChanged;
@@ -40,7 +39,6 @@ class MaterialProductBuyLayer extends StatelessWidget {
     required this.onScrollAction,
     required this.isPageReady,
     required this.activeLayer,
-    required this.sheetProgress,
     required this.hasReachedDescriptionEnd,
     required this.onHeaderTapped,
     required this.onHeaderSizeChanged,
@@ -59,7 +57,6 @@ class MaterialProductBuyLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool showBuyOverlay = activeLayer == ProductViewLayers.buyLayer || sheetProgress > 1.35;
     final bool canScrollFields = activeLayer == ProductViewLayers.buyLayer;
     final bool isHeaderTappable = activeLayer != ProductViewLayers.buyLayer;
 
@@ -154,31 +151,6 @@ class MaterialProductBuyLayer extends StatelessWidget {
                   ],
                 );
               },
-            ),
-          if (isPageReady && showBuyOverlay)
-            Positioned(
-              top: 0,
-              bottom: geometry.effectiveBottomInset + layout.padding / 2,
-              left: layout.padding,
-              right: layout.padding,
-              child: FrostedBackdropGroup(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    MaterialBuyLayerCostDisplay(
-                      layout: layout,
-                      onAddFieldPressed: onAddFieldPressed,
-                      onResetImageFieldPressed: onResetImageFieldPressed,
-                    ),
-                    MaterialBuyLayerButtonRow(
-                      layout: layout,
-                      onAddCartItemPressed: onAddCartItemPressed,
-                      onCartIconPressed: onCartIconPressed,
-                      onDeleteLastAddedItem: onDeleteLastAddedItem,
-                    ),
-                  ],
-                ),
-              ),
             ),
           IgnorePointer(
             child: SizedBox(

@@ -14,7 +14,7 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
   final ProductLayerGeometry geometry;
   final bool isPageReady;
   final ProductViewLayers activeLayer;
-  final double buyOpenProgress;
+  final Animation<double> sheetProgress;
   final ScrollController scrollController;
   final VoidCallback onHeaderTapped;
   final ValueChanged<Size> onHeaderSizeChanged;
@@ -27,7 +27,7 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
     required this.geometry,
     required this.isPageReady,
     required this.activeLayer,
-    required this.buyOpenProgress,
+    required this.sheetProgress,
     required this.scrollController,
     required this.onHeaderTapped,
     required this.onHeaderSizeChanged,
@@ -99,48 +99,50 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                 ),
                 if (isPageReady)
                   Expanded(
-                    child: Opacity(
-                      opacity: (1.0 - buyOpenProgress).clamp(0.0, 1.0),
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: (ScrollNotification notification) {
-                          onScrollAction(notification);
-                          return false;
-                        },
-                        child: SingleChildScrollView(
-                          controller: scrollController,
-                          physics: canScrollDescription
-                              ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
-                              : const NeverScrollableScrollPhysics(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              LayerSizeReporter(
-                                onSizeChanged: onBodySizeChanged,
-                                child: Column(
-                                  spacing: layout.padding,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      context.l10n.description,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: layout.sectionHeaderFontSize,
+                    child: FadeTransition(
+                      opacity: _SheetFadeOutAnimation(sheetProgress),
+                      child: RepaintBoundary(
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: (ScrollNotification notification) {
+                            onScrollAction(notification);
+                            return false;
+                          },
+                          child: SingleChildScrollView(
+                            controller: scrollController,
+                            physics: canScrollDescription
+                                ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                                : const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LayerSizeReporter(
+                                  onSizeChanged: onBodySizeChanged,
+                                  child: Column(
+                                    spacing: layout.padding,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        context.l10n.description,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: layout.sectionHeaderFontSize,
+                                        ),
                                       ),
-                                    ),
-                                    DescriptionWrapperDriver(
-                                      description: description,
-                                      emptyFallback: context.l10n.somethingWentWrongWithDescription,
-                                      bodyFontSize: layout.bodyFontSize,
-                                      headingFontSize: layout.sectionHeaderFontSize,
-                                      containerRadius: layout.cornerRadius,
-                                      containerPadding: EdgeInsets.all(layout.padding),
-                                      paragraphSpacing: layout.padding / 2,
-                                    ),
-                                  ],
+                                      DescriptionWrapperDriver(
+                                        description: description,
+                                        emptyFallback: context.l10n.somethingWentWrongWithDescription,
+                                        bodyFontSize: layout.bodyFontSize,
+                                        headingFontSize: layout.sectionHeaderFontSize,
+                                        containerRadius: layout.cornerRadius,
+                                        containerPadding: EdgeInsets.all(layout.padding),
+                                        paragraphSpacing: layout.padding / 2,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: geometry.buyPeekHeight + layout.padding),
-                            ],
+                                SizedBox(height: geometry.buyPeekHeight + layout.padding),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -176,4 +178,38 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Maps the unbounded sheet progress to the description body opacity:
+/// `1.0 -> 1.0` (fully visible), `2.0 -> 0.0` (hidden behind the buy layer).
+///
+/// This mirrors the previous `(1.0 - buyOpenProgress).clamp(0.0, 1.0)` formula
+/// without forcing a widget rebuild or an offscreen `saveLayer` per frame.
+class _SheetFadeOutAnimation extends Animation<double> {
+  _SheetFadeOutAnimation(this._progress);
+
+  final Animation<double> _progress;
+
+  @override
+  double get value {
+    final double progress = _progress.value;
+    if (progress <= 1.0) return 1.0;
+    if (progress >= 2.0) return 0.0;
+    return 2.0 - progress;
+  }
+
+  @override
+  AnimationStatus get status => _progress.status;
+
+  @override
+  void addListener(VoidCallback listener) => _progress.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _progress.removeListener(listener);
+
+  @override
+  void addStatusListener(AnimationStatusListener listener) => _progress.addStatusListener(listener);
+
+  @override
+  void removeStatusListener(AnimationStatusListener listener) => _progress.removeStatusListener(listener);
 }
