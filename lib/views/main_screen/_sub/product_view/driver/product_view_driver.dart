@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
@@ -33,8 +35,11 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
   late final String heroTag;
   late final AnimationController _sheetController;
   final ValueNotifier<bool> _isDraggingSheet = ValueNotifier<bool>(false);
+  final ScrollController _descriptionScrollController = ScrollController();
   double _dragStartProgress = 0.0;
   bool _isScrollHandoffActive = false;
+  bool _canOpenBuyForCurrentGesture = false;
+  StreamSubscription<ProductViewState>? _cubitSubscription;
 
   ProductViewCubit get _cubit => _productViewCubit!;
 
@@ -83,6 +88,11 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       productFields: productFields,
       tintColor: tintColor == null ? null : Color(tintColor),
     );
+    _cubitSubscription = _productViewCubit!.stream.listen((state) {
+      if (state.layer == ProductViewLayers.descriptionLayer) {
+        _scheduleDescriptionEndCheck();
+      }
+    });
   }
 
   @override
@@ -96,8 +106,10 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
 
   @override
   void dispose() {
+    _cubitSubscription?.cancel();
     _sheetController.dispose();
     _isDraggingSheet.dispose();
+    _descriptionScrollController.dispose();
     _productViewCubit?.close();
     super.dispose();
   }
@@ -130,6 +142,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
     if (!_cubit.state.isPageReady) return;
     _sheetController.stop();
     _dragStartProgress = _sheetController.value;
+    _canOpenBuyForCurrentGesture = _cubit.state.hasReachedDescriptionEnd;
     _isDraggingSheet.value = true;
   }
 
@@ -138,11 +151,26 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
     if (!_isDraggingSheet.value) {
       _onSheetDragStart();
     }
-    final double delta = _cubit.state.geometry.deltaProgressForDrag(
-      currentProgress: _sheetController.value,
+    final ProductLayerGeometry geometry = _cubit.state.geometry;
+    final double current = _sheetController.value;
+    final double delta = geometry.deltaProgressForDrag(
+      currentProgress: current,
       dy: dy,
     );
-    _sheetController.value = (_sheetController.value + delta).clamp(-0.5, 2.0);
+
+    double next = current + delta;
+    if (!geometry.hasDistinctDescriptionLayer) {
+      next = next.clamp(-0.5, _canOpenBuyForCurrentGesture ? 2.0 : 0.0);
+    } else {
+      // Dragging down from the description layer is a damped pull-to-dismiss.
+      if (current >= 0.98 && dy > 0) {
+        next = current + delta * 0.6;
+        next = next.clamp(0.35, 1.0);
+      } else {
+        next = next.clamp(-0.5, _canOpenBuyForCurrentGesture ? 2.0 : 1.0);
+      }
+    }
+    _sheetController.value = next;
   }
 
   void _onSheetDragEnd(double velocity) {
@@ -152,6 +180,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       startProgress: _dragStartProgress,
       currentProgress: _sheetController.value,
       velocity: velocity,
+      canOpenBuyLayer: _canOpenBuyForCurrentGesture,
     );
     if (snap.shouldDismiss) {
       _onBackButtonPressed();
@@ -176,8 +205,8 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
     }
     _sheetController.animateTo(
       targetProgress,
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutQuart,
     );
   }
 
@@ -219,11 +248,35 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
   //buy layer
 
   void _onDescriptionScroll(ScrollNotification notification) {
+    if (notification is ScrollStartNotification) {
+      _canOpenBuyForCurrentGesture = _cubit.state.hasReachedDescriptionEnd;
+    }
+    if (notification is ScrollUpdateNotification || notification is OverscrollNotification) {
+      _checkDescriptionEndVisible();
+    }
     _handleBoundaryScroll(notification, canDragUp: true, canDragDown: true);
   }
 
   void _onBuyScroll(ScrollNotification notification) {
     _handleBoundaryScroll(notification, canDragUp: false, canDragDown: true);
+  }
+
+  /// Marks the description as read once its last line is on screen.
+  void _checkDescriptionEndVisible() {
+    if (_cubit.state.hasReachedDescriptionEnd) return;
+    if (!_descriptionScrollController.hasClients) return;
+    final ScrollPosition position = _descriptionScrollController.position;
+    if (!position.hasContentDimensions) return;
+    if (position.maxScrollExtent <= 8.0 || position.pixels >= position.maxScrollExtent - 8.0) {
+      _cubit.markDescriptionEndReached();
+    }
+  }
+
+  void _scheduleDescriptionEndCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _checkDescriptionEndVisible();
+    });
   }
 
   void _handleBoundaryScroll(
@@ -238,7 +291,12 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       final bool isAtTop = notification.metrics.pixels <= notification.metrics.minScrollExtent + 0.5;
       final bool isAtBottom = notification.metrics.pixels >= notification.metrics.maxScrollExtent - 0.5;
 
-      if ((canDragDown && isAtTop && dy > 0) || (canDragUp && isAtBottom && dy < 0)) {
+      final bool wantsUpFromBottom = canDragUp && isAtBottom && dy < 0;
+      // Reading gate: reaching the bottom only unlocks the buy layer for the
+      // *next* gesture, so the user sees the closing words and the label flips.
+      if (wantsUpFromBottom && !_canOpenBuyForCurrentGesture) return;
+
+      if ((canDragDown && isAtTop && dy > 0) || wantsUpFromBottom) {
         if (!_isScrollHandoffActive) {
           _isScrollHandoffActive = true;
           _onSheetDragStart();
@@ -337,31 +395,31 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             onSheetDragUpdate: _onSheetDragUpdate,
             onSheetDragEnd: _onSheetDragEnd,
             onSheetDragCancel: _onSheetDragCancel,
-            onHeroTapped: () {
-              if (_cubit.state.layer == ProductViewLayers.descriptionLayer) {
-                _animateToLayer(ProductViewLayers.groundLayer);
-              }
-            },
+            onHeroTapped: () {},
             onDescriptionHeaderTapped: () {
-              if (_cubit.state.layer == ProductViewLayers.groundLayer) {
+              final ProductViewState state = _cubit.state;
+              if (state.layer == ProductViewLayers.groundLayer) {
                 _animateToLayer(
-                  _cubit.state.geometry.hasDistinctDescriptionLayer
-                      ? ProductViewLayers.descriptionLayer
-                      : ProductViewLayers.buyLayer,
+                  state.geometry.hasDistinctDescriptionLayer ? ProductViewLayers.descriptionLayer : ProductViewLayers.buyLayer,
                 );
-              } else if (_cubit.state.layer == ProductViewLayers.buyLayer) {
+              } else if (state.layer == ProductViewLayers.buyLayer) {
                 _animateToLayer(
-                  _cubit.state.geometry.hasDistinctDescriptionLayer
+                  state.geometry.hasDistinctDescriptionLayer
                       ? ProductViewLayers.descriptionLayer
                       : ProductViewLayers.groundLayer,
                 );
               }
             },
             onBuyHeaderTapped: () {
-              if (_cubit.state.layer != ProductViewLayers.buyLayer) {
+              final state = _cubit.state;
+              if (state.layer == ProductViewLayers.buyLayer) return;
+              if (state.hasReachedDescriptionEnd) {
                 _animateToLayer(ProductViewLayers.buyLayer);
+              } else if (state.geometry.hasDistinctDescriptionLayer) {
+                _animateToLayer(ProductViewLayers.descriptionLayer);
               }
             },
+            descriptionScrollController: _descriptionScrollController,
             onDescriptionScroll: _onDescriptionScroll,
             onBuyScroll: _onBuyScroll,
             onViewportMetricsChanged: (viewportHeight, keyboardInset) {

@@ -497,6 +497,8 @@
   "@fillAllTheFields": {},
   "readDescription": "Read Description",
   "@readDescription": {},
+  "dragUpOnceMore": "Drag up once more",
+  "@dragUpOnceMore": {},
   "addToCart": "Add To Cart",
   "@addToCart": {},
   "yourProfile": "Your profile:",

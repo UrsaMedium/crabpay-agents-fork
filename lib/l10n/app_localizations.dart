@@ -1107,6 +1107,12 @@ abstract class AppLocalizations {
   /// **'Read Description'**
   String get readDescription;
 
+  /// No description provided for @dragUpOnceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag up once more'**
+  String get dragUpOnceMore;
+
   /// No description provided for @addToCart.
   ///
   /// In en, this message translates to:

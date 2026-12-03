@@ -14,6 +14,8 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
   final ProductLayerGeometry geometry;
   final bool isPageReady;
   final ProductViewLayers activeLayer;
+  final double buyOpenProgress;
+  final ScrollController scrollController;
   final VoidCallback onHeaderTapped;
   final ValueChanged<Size> onHeaderSizeChanged;
   final ValueChanged<Size> onBodySizeChanged;
@@ -25,6 +27,8 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
     required this.geometry,
     required this.isPageReady,
     required this.activeLayer,
+    required this.buyOpenProgress,
+    required this.scrollController,
     required this.onHeaderTapped,
     required this.onHeaderSizeChanged,
     required this.onBodySizeChanged,
@@ -95,42 +99,49 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                 ),
                 if (isPageReady)
                   Expanded(
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (ScrollNotification notification) {
-                        onScrollAction(notification);
-                        return false;
-                      },
-                      child: SingleChildScrollView(
-                        physics: canScrollDescription
-                            ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
-                            : const NeverScrollableScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LayerSizeReporter(
-                              onSizeChanged: onBodySizeChanged,
-                              child: Column(
-                                spacing: layout.padding,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.l10n.description,
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: layout.sectionHeaderFontSize),
-                                  ),
-                                  DescriptionWrapperDriver(
-                                    description: description,
-                                    emptyFallback: context.l10n.somethingWentWrongWithDescription,
-                                    bodyFontSize: layout.bodyFontSize,
-                                    headingFontSize: layout.sectionHeaderFontSize,
-                                    containerRadius: layout.cornerRadius,
-                                    containerPadding: EdgeInsets.all(layout.padding),
-                                    paragraphSpacing: layout.padding / 2,
-                                  ),
-                                ],
+                    child: Opacity(
+                      opacity: (1.0 - buyOpenProgress).clamp(0.0, 1.0),
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (ScrollNotification notification) {
+                          onScrollAction(notification);
+                          return false;
+                        },
+                        child: SingleChildScrollView(
+                          controller: scrollController,
+                          physics: canScrollDescription
+                              ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                              : const NeverScrollableScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              LayerSizeReporter(
+                                onSizeChanged: onBodySizeChanged,
+                                child: Column(
+                                  spacing: layout.padding,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      context.l10n.description,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: layout.sectionHeaderFontSize,
+                                      ),
+                                    ),
+                                    DescriptionWrapperDriver(
+                                      description: description,
+                                      emptyFallback: context.l10n.somethingWentWrongWithDescription,
+                                      bodyFontSize: layout.bodyFontSize,
+                                      headingFontSize: layout.sectionHeaderFontSize,
+                                      containerRadius: layout.cornerRadius,
+                                      containerPadding: EdgeInsets.all(layout.padding),
+                                      paragraphSpacing: layout.padding / 2,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            SizedBox(height: geometry.buyPeekHeight + layout.padding),
-                          ],
+                              SizedBox(height: geometry.buyPeekHeight + layout.padding),
+                            ],
+                          ),
                         ),
                       ),
                     ),

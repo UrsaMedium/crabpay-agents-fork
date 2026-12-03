@@ -345,6 +345,7 @@ class ProductViewState extends Equatable {
   final double? buyHeaderHeight;
   final double? buyFieldsHeight;
   final ProductLayerGeometry geometry;
+  final bool hasReachedDescriptionEnd;
   final Color? tintColor;
   //for buy layer
   final bool createBuyLayer;
@@ -387,6 +388,7 @@ class ProductViewState extends Equatable {
     this.buyHeaderHeight,
     this.buyFieldsHeight,
     required this.geometry,
+    this.hasReachedDescriptionEnd = false,
     this.tintColor,
     this.isPageReady = false,
     this.createBuyLayer = false,
@@ -410,6 +412,7 @@ class ProductViewState extends Equatable {
     double? buyHeaderHeight,
     double? buyFieldsHeight,
     ProductLayerGeometry? geometry,
+    bool? hasReachedDescriptionEnd,
     Color? tintColor,
     //buy
     bool? createBuyLayer,
@@ -442,6 +445,7 @@ class ProductViewState extends Equatable {
       buyHeaderHeight: buyHeaderHeight ?? this.buyHeaderHeight,
       buyFieldsHeight: buyFieldsHeight ?? this.buyFieldsHeight,
       geometry: geometry ?? this.geometry,
+      hasReachedDescriptionEnd: hasReachedDescriptionEnd ?? this.hasReachedDescriptionEnd,
       tintColor: tintColor ?? this.tintColor,
       //buy
       createBuyLayer: createBuyLayer ?? this.createBuyLayer,
@@ -479,6 +483,7 @@ class ProductViewState extends Equatable {
     buyHeaderHeight,
     buyFieldsHeight,
     geometry,
+    hasReachedDescriptionEnd,
     //buy
     createBuyLayer,
     productFields,
@@ -727,6 +732,11 @@ class ProductViewCubit extends Cubit<ProductViewState> {
       nextLayer = ProductViewLayers.groundLayer;
     }
 
+    // A description that fully fits on the ground layer is already "read".
+    final bool fullyVisibleOnGround =
+        state.isPageReady && nextDescBody != null && nextDescBody > 0 && !nextGeometry.hasDistinctDescriptionLayer;
+    final bool nextReachedEnd = state.hasReachedDescriptionEnd || fullyVisibleOnGround;
+
     emit(
       state.copyWith(
         layout: nextLayout,
@@ -738,15 +748,26 @@ class ProductViewCubit extends Cubit<ProductViewState> {
         buyFieldsHeight: nextBuyFields,
         geometry: nextGeometry,
         layer: nextLayer,
+        hasReachedDescriptionEnd: nextReachedEnd,
       ),
     );
   }
 
+  void markDescriptionEndReached() {
+    if (state.hasReachedDescriptionEnd) return;
+    emit(state.copyWith(hasReachedDescriptionEnd: true));
+  }
+
   void setActiveLayer(ProductViewLayers target) {
-    final ProductViewLayers normalized =
-        (target == ProductViewLayers.descriptionLayer && !state.geometry.hasDistinctDescriptionLayer)
+    ProductViewLayers normalized = (target == ProductViewLayers.descriptionLayer && !state.geometry.hasDistinctDescriptionLayer)
         ? ProductViewLayers.groundLayer
         : target;
+    // The buy layer is gated behind the description reading progress.
+    if (normalized == ProductViewLayers.buyLayer && !state.hasReachedDescriptionEnd) {
+      normalized = state.geometry.hasDistinctDescriptionLayer
+          ? ProductViewLayers.descriptionLayer
+          : ProductViewLayers.groundLayer;
+    }
     if (state.layer == normalized) return;
     emit(state.copyWith(layer: normalized));
   }

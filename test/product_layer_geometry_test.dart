@@ -49,6 +49,75 @@ void main() {
       expect(geo.heroHeightFor(geo.ground.descTop), greaterThan(0));
     });
 
+    test('ground hero keeps a 3:4 (width:height) ratio on a standard phone', () {
+      final geo = _solve(viewportHeight: 844.0, pageWidth: 390.0);
+      expect(geo.heroHeightFor(geo.ground.descTop), closeTo(390.0 * 4 / 3, 0.01));
+    });
+
+    test('short buy sheet keeps the description header flush above it (no body peek)', () {
+      final geo = _solve(
+        viewportHeight: 844.0,
+        descBodyHeight: 420.0,
+        buyFieldsHeight: 120.0,
+      );
+
+      expect(geo.buy.buyTop - geo.buy.descTop, closeTo(geo.descPeekHeight, 0.01));
+      expect(geo.hasDistinctDescriptionLayer, isTrue);
+    });
+
+    test('sliding down from descriptionLayer dismisses like the back button', () {
+      final geo = _solve(descBodyHeight: 420.0, buyFieldsHeight: 420.0);
+
+      final flickDown = geo.resolveSnap(
+        startProgress: 1.0,
+        currentProgress: 0.85,
+        velocity: 500.0,
+      );
+      expect(flickDown.shouldDismiss, isTrue);
+
+      final slowDragDown = geo.resolveSnap(
+        startProgress: 1.0,
+        currentProgress: 0.6,
+        velocity: 0.0,
+      );
+      expect(slowDragDown.shouldDismiss, isTrue);
+
+      final buyFlickDown = geo.resolveSnap(
+        startProgress: 2.0,
+        currentProgress: 1.7,
+        velocity: 500.0,
+      );
+      expect(buyFlickDown.shouldDismiss, isFalse);
+      expect(buyFlickDown.targetLayer, equals(ProductViewLayers.descriptionLayer));
+    });
+
+    test('buy layer cannot be reached before the description end is unlocked', () {
+      final geo = _solve(descBodyHeight: 420.0, buyFieldsHeight: 420.0);
+
+      final fromGroundLocked = geo.resolveSnap(
+        startProgress: 0.0,
+        currentProgress: 1.0,
+        velocity: -900.0,
+        canOpenBuyLayer: false,
+      );
+      expect(fromGroundLocked.targetLayer, equals(ProductViewLayers.descriptionLayer));
+
+      final fromDescLocked = geo.resolveSnap(
+        startProgress: 1.0,
+        currentProgress: 2.0,
+        velocity: -900.0,
+        canOpenBuyLayer: false,
+      );
+      expect(fromDescLocked.targetLayer, equals(ProductViewLayers.descriptionLayer));
+
+      final fromDescUnlocked = geo.resolveSnap(
+        startProgress: 1.0,
+        currentProgress: 2.0,
+        velocity: -900.0,
+      );
+      expect(fromDescUnlocked.targetLayer, equals(ProductViewLayers.buyLayer));
+    });
+
     test('short description that fits on ground skips descriptionLayer (2-stop mode)', () {
       final geo = _solve(
         viewportHeight: 844.0,
@@ -108,7 +177,7 @@ void main() {
       expect(s15.buyTop, greaterThan(s2.buyTop));
     });
 
-    test('snap never dismisses from descriptionLayer or buyLayer, only from groundLayer', () {
+    test('snap dismisses from groundLayer and never dismisses from buyLayer', () {
       final geo = _solve(descBodyHeight: 420.0, buyFieldsHeight: 420.0);
 
       final fromGroundFlickDown = geo.resolveSnap(
@@ -117,14 +186,6 @@ void main() {
         velocity: 600.0,
       );
       expect(fromGroundFlickDown.shouldDismiss, isTrue);
-
-      final fromDescFlickDown = geo.resolveSnap(
-        startProgress: 1.0,
-        currentProgress: 0.7,
-        velocity: 600.0,
-      );
-      expect(fromDescFlickDown.shouldDismiss, isFalse);
-      expect(fromDescFlickDown.targetLayer, equals(ProductViewLayers.groundLayer));
 
       final fromBuyFlickDown = geo.resolveSnap(
         startProgress: 2.0,

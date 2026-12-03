@@ -41,6 +41,7 @@ class MaterialProductView extends StatelessWidget {
   final ValueChanged<Size> onDescBodySizeChanged;
   final ValueChanged<Size> onBuyHeaderSizeChanged;
   final ValueChanged<Size> onBuyFieldsSizeChanged;
+  final ScrollController descriptionScrollController;
 
   const MaterialProductView({
     super.key,
@@ -48,6 +49,7 @@ class MaterialProductView extends StatelessWidget {
     required this.layout,
     required this.sheetProgress,
     required this.isDraggingSheet,
+    required this.descriptionScrollController,
     required this.onBackButtonPressed,
     required this.onAdminProductPanelPressed,
     required this.onFavoritePressed,
@@ -107,6 +109,9 @@ class MaterialProductView extends StatelessWidget {
               final activeLayer = context.select<ProductViewCubit, ProductViewLayers>(
                 (cubit) => cubit.state.layer,
               );
+              final hasReachedDescriptionEnd = context.select<ProductViewCubit, bool>(
+                (cubit) => cubit.state.hasReachedDescriptionEnd,
+              );
 
               return GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -122,10 +127,10 @@ class MaterialProductView extends StatelessWidget {
                         isDraggingSheet.value ||
                         sheetProgress.status == AnimationStatus.forward ||
                         sheetProgress.status == AnimationStatus.reverse;
-                    final Duration animDuration = isImmediate ? Duration.zero : const Duration(milliseconds: 250);
+                    final Duration animDuration = isImmediate ? Duration.zero : const Duration(milliseconds: 180);
                     final double heroHeight = isPageReady
                         ? geometry.heroHeightFor(stop.descTop)
-                        : layout.pageWidth.clamp(0.0, geometry.viewportHeight * 0.65);
+                        : geometry.heroHeightFor(geometry.ground.descTop);
 
                     return Stack(
                       children: [
@@ -205,6 +210,8 @@ class MaterialProductView extends StatelessWidget {
                             geometry: geometry,
                             isPageReady: isPageReady,
                             activeLayer: activeLayer,
+                            buyOpenProgress: ((sheetProgress.value - 1.0) / 1.0).clamp(0.0, 1.0),
+                            scrollController: descriptionScrollController,
                             onHeaderTapped: onDescriptionHeaderTapped,
                             onScrollAction: onDescriptionScroll,
                             onHeaderSizeChanged: onDescHeaderSizeChanged,
@@ -224,6 +231,7 @@ class MaterialProductView extends StatelessWidget {
                             isPageReady: isPageReady,
                             activeLayer: activeLayer,
                             sheetProgress: sheetProgress.value,
+                            hasReachedDescriptionEnd: hasReachedDescriptionEnd,
                             onHeaderTapped: onBuyHeaderTapped,
                             onScrollAction: onBuyScroll,
                             onHeaderSizeChanged: onBuyHeaderSizeChanged,

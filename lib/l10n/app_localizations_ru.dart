@@ -566,6 +566,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get readDescription => 'Прочтите описание';
 
   @override
+  String get dragUpOnceMore => 'Потяните вверх ещё раз';
+
+  @override
   String get addToCart => 'В корзину';
 
   @override

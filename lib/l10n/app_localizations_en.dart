@@ -566,6 +566,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readDescription => 'Read Description';
 
   @override
+  String get dragUpOnceMore => 'Drag up once more';
+
+  @override
   String get addToCart => 'Add To Cart';
 
   @override

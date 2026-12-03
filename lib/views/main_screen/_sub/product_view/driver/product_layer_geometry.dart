@@ -42,9 +42,10 @@ class LayerSnapResult extends Equatable {
 @immutable
 class ProductLayerGeometry extends Equatable {
   static const double _kMinDescriptionLift = 36.0;
-  static const double _kDismissVelocityThreshold = 420.0;
-  static const double _kSnapVelocityThreshold = 240.0;
+  static const double _kDismissVelocityThreshold = 360.0;
+  static const double _kSnapVelocityThreshold = 150.0;
   static const double _kRubberBandFactor = 0.35;
+  static const double _kDescriptionDismissProgress = 0.72;
 
   final LayerStop ground;
   final LayerStop description;
@@ -108,7 +109,7 @@ class ProductLayerGeometry extends Equatable {
     final double buyPeekHeight = resolvedBuyHeader + safeBottomPadding;
     final double descPeekHeight = resolvedDescHeader;
 
-    // 1. Ground stop: hero targets pageWidth - heroBottomInset, clamped to
+    // 1. Ground stop: hero targets a 3:4 (width:height) frame, clamped to
     //    keep the description header + peeking buy bar comfortably visible.
     final double minGroundDescTop = math.min(
       safeViewport * 0.35,
@@ -118,18 +119,8 @@ class ProductLayerGeometry extends Equatable {
       minGroundDescTop,
       safeViewport - buyPeekHeight - resolvedDescHeader - padding * 2,
     );
-    final double preferredGroundDescTop = safePageWidth - heroBottomInset;
-    double groundDescTop = _clamp(preferredGroundDescTop, minGroundDescTop, maxGroundDescTop);
-
-    // If we know the description body is short, gently expand the hero so
-    // there is no empty void below a 1-2 line description.
-    if (descBodyHeight != null && descBodyHeight > 0) {
-      final double totalDescNatural = resolvedDescHeader + descBodyHeight + buyPeekHeight + padding;
-      final double fitDescTop = safeViewport - totalDescNatural;
-      if (fitDescTop > groundDescTop) {
-        groundDescTop = _clamp(fitDescTop, groundDescTop, maxGroundDescTop);
-      }
-    }
+    final double preferredGroundDescTop = safePageWidth * (4.0 / 3.0) - heroBottomInset;
+    final double groundDescTop = _clamp(preferredGroundDescTop, minGroundDescTop, maxGroundDescTop);
 
     final double groundBuyTop = math.max(groundDescTop + resolvedDescHeader, safeViewport - buyPeekHeight);
     final LayerStop ground = LayerStop(descTop: groundDescTop, buyTop: groundBuyTop);
@@ -157,12 +148,10 @@ class ProductLayerGeometry extends Equatable {
     final double maxBuyTop = math.max(minBuyTop, groundBuyTop - padding);
     final double buyOpenTop = _clamp(safeViewport - naturalBuyHeight, minBuyTop, maxBuyTop);
 
-    // Keep the product title peeking cleanly right above the buy sheet.
-    final double buyDescTop = _clamp(
-      buyOpenTop - descPeekHeight,
-      appBarBottom,
-      groundDescTop,
-    );
+    // Keep the product title peeking cleanly right above the buy sheet. No
+    // upper clamp: a short buy sheet must not leave a gap where the scrolled
+    // description body could peek through.
+    final double buyDescTop = math.max(appBarBottom, buyOpenTop - descPeekHeight);
 
     final LayerStop buy = LayerStop(descTop: buyDescTop, buyTop: buyOpenTop);
 
@@ -254,54 +243,71 @@ class ProductLayerGeometry extends Equatable {
   }
 
   /// Resolves the target layer (or dismiss) after a drag or flick ends.
-  /// Never dismisses directly from `buyLayer` or `descriptionLayer`.
+  ///
+  /// Sliding down from either `descriptionLayer` or `groundLayer` dismisses the
+  /// route (acts as the back button). `buyLayer` only steps down to
+  /// `descriptionLayer` (or `groundLayer` in 2-stop mode) and never dismisses.
+  /// [canOpenBuyLayer] is `false` until the user reached the end of the
+  /// description during a previous gesture.
   LayerSnapResult resolveSnap({
     required double startProgress,
     required double currentProgress,
     required double velocity,
+    bool canOpenBuyLayer = true,
   }) {
+    const LayerSnapResult dismiss = LayerSnapResult(
+      targetLayer: ProductViewLayers.groundLayer,
+      shouldDismiss: true,
+    );
+    const LayerSnapResult ground = LayerSnapResult(targetLayer: ProductViewLayers.groundLayer, shouldDismiss: false);
+    const LayerSnapResult description = LayerSnapResult(
+      targetLayer: ProductViewLayers.descriptionLayer,
+      shouldDismiss: false,
+    );
+    const LayerSnapResult buy = LayerSnapResult(targetLayer: ProductViewLayers.buyLayer, shouldDismiss: false);
+
     final bool startedAtGround = startProgress < 0.25;
+    final bool startedInBuy = startProgress > 1.5;
+
     if (startedAtGround && (currentProgress <= -0.22 || velocity > _kDismissVelocityThreshold)) {
-      return const LayerSnapResult(
-        targetLayer: ProductViewLayers.groundLayer,
-        shouldDismiss: true,
-      );
+      return dismiss;
     }
 
-    if (!hasDistinctDescriptionLayer) {
-      if (velocity < -_kSnapVelocityThreshold) {
-        return const LayerSnapResult(targetLayer: ProductViewLayers.buyLayer, shouldDismiss: false);
-      }
-      if (velocity > _kSnapVelocityThreshold) {
-        return const LayerSnapResult(targetLayer: ProductViewLayers.groundLayer, shouldDismiss: false);
-      }
-      return LayerSnapResult(
-        targetLayer: currentProgress >= 1.0 ? ProductViewLayers.buyLayer : ProductViewLayers.groundLayer,
-        shouldDismiss: false,
-      );
+    final bool flickedUp = velocity < -_kSnapVelocityThreshold;
+    final bool flickedDown = velocity > _kSnapVelocityThreshold;
+
+    if (flickedUp) {
+      if (startedInBuy) return canOpenBuyLayer ? buy : description;
+      if (startedAtGround && hasDistinctDescriptionLayer) return description;
+      return canOpenBuyLayer ? buy : (hasDistinctDescriptionLayer ? description : ground);
     }
 
-    // Fast flicks step at most one layer at a time.
-    if (velocity < -_kSnapVelocityThreshold) {
-      if (startProgress < 0.5) {
-        return const LayerSnapResult(targetLayer: ProductViewLayers.descriptionLayer, shouldDismiss: false);
-      }
-      return const LayerSnapResult(targetLayer: ProductViewLayers.buyLayer, shouldDismiss: false);
-    }
-    if (velocity > _kSnapVelocityThreshold) {
-      if (startProgress > 1.5) {
-        return const LayerSnapResult(targetLayer: ProductViewLayers.descriptionLayer, shouldDismiss: false);
-      }
-      return const LayerSnapResult(targetLayer: ProductViewLayers.groundLayer, shouldDismiss: false);
+    if (flickedDown) {
+      if (startedInBuy) return hasDistinctDescriptionLayer ? description : ground;
+      // Downward flicks from ground or description behave as the back button.
+      return dismiss;
     }
 
-    if (currentProgress < 0.5) {
-      return const LayerSnapResult(targetLayer: ProductViewLayers.groundLayer, shouldDismiss: false);
+    if (startedAtGround) {
+      if (!hasDistinctDescriptionLayer) {
+        return currentProgress >= 1.0 && canOpenBuyLayer ? buy : ground;
+      }
+      return currentProgress >= 0.5 ? description : ground;
     }
-    if (currentProgress < 1.5) {
-      return const LayerSnapResult(targetLayer: ProductViewLayers.descriptionLayer, shouldDismiss: false);
+
+    if (startedInBuy) {
+      if (currentProgress > 1.5) return buy;
+      return hasDistinctDescriptionLayer ? description : ground;
     }
-    return const LayerSnapResult(targetLayer: ProductViewLayers.buyLayer, shouldDismiss: false);
+
+    // Started on the description layer.
+    if (currentProgress >= 1.0) {
+      return canOpenBuyLayer ? buy : description;
+    }
+    if (currentProgress <= _kDescriptionDismissProgress) {
+      return dismiss;
+    }
+    return description;
   }
 
   static double _clamp(double value, double min, double max) {

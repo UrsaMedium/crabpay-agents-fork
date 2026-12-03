@@ -21,6 +21,7 @@ class MaterialProductBuyLayer extends StatelessWidget {
   final bool isPageReady;
   final ProductViewLayers activeLayer;
   final double sheetProgress;
+  final bool hasReachedDescriptionEnd;
   final VoidCallback onHeaderTapped;
   final ValueChanged<Size> onHeaderSizeChanged;
   final ValueChanged<Size> onFieldsSizeChanged;
@@ -40,10 +41,21 @@ class MaterialProductBuyLayer extends StatelessWidget {
     required this.isPageReady,
     required this.activeLayer,
     required this.sheetProgress,
+    required this.hasReachedDescriptionEnd,
     required this.onHeaderTapped,
     required this.onHeaderSizeChanged,
     required this.onFieldsSizeChanged,
   });
+
+  String _headerLabel(BuildContext context) {
+    if (activeLayer == ProductViewLayers.buyLayer) {
+      return context.l10n.fillAllTheFields;
+    }
+    if (hasReachedDescriptionEnd) {
+      return context.l10n.dragUpOnceMore;
+    }
+    return context.l10n.readDescription;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,14 +106,16 @@ class MaterialProductBuyLayer extends StatelessWidget {
                               ),
                               Padding(
                                 padding: layout.fieldsPadding,
-                                child: Text(
-                                  activeLayer != ProductViewLayers.buyLayer
-                                      ? context.l10n.readDescription
-                                      : context.l10n.fillAllTheFields,
-                                  style: TextStyle(
-                                    fontSize: layout.sectionHeaderFontSize,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.appColorScheme.tertiary,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  child: Text(
+                                    _headerLabel(context),
+                                    key: ValueKey<String>(_headerLabel(context)),
+                                    style: TextStyle(
+                                      fontSize: layout.sectionHeaderFontSize,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.appColorScheme.tertiary,
+                                    ),
                                   ),
                                 ),
                               ),
