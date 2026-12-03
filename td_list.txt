@@ -35,7 +35,7 @@
     notify on canceling order
 
 --  massive overhaul of the product view:
-        improved description
-            separation by pragraphs
+        + improved description
+            + separation by pragraphs
         + move some descriptions to the buy menu
         improve sheets sliding, their heights and scenarious on different height availability

@@ -4,18 +4,30 @@ import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effe
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/description_wrapper_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
+import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_size_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialProductDescriptionLayer extends StatelessWidget {
   final Function(ScrollNotification) onScrollAction;
   final ProductViewLayout layout;
+  final ProductLayerGeometry geometry;
   final bool isPageReady;
+  final ProductViewLayers activeLayer;
+  final VoidCallback onHeaderTapped;
+  final ValueChanged<Size> onHeaderSizeChanged;
+  final ValueChanged<Size> onBodySizeChanged;
+
   const MaterialProductDescriptionLayer({
     super.key,
     required this.onScrollAction,
     required this.layout,
+    required this.geometry,
     required this.isPageReady,
+    required this.activeLayer,
+    required this.onHeaderTapped,
+    required this.onHeaderSizeChanged,
+    required this.onBodySizeChanged,
   });
 
   @override
@@ -23,66 +35,102 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
     final product = context.read<ProductViewCubit>().state.product!;
     final isEn = context.select<GlobalLanguageCubit, bool>((cubit) => cubit.state.isEn);
     final description = isEn ? product.descriptionEng : product.descriptionRu;
+    final bool canScrollDescription = activeLayer == ProductViewLayers.descriptionLayer;
+    final bool isHeaderTappable = activeLayer == ProductViewLayers.groundLayer || activeLayer == ProductViewLayers.buyLayer;
+
     return Container(
-      key: context.read<ProductViewCubit>().state.descriptionLayerKey,
       decoration: BoxDecoration(
         color: context.appColorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.only(
-          topLeft: .circular(layout.sheetTopRadius),
-          topRight: .circular(layout.sheetTopRadius),
+          topLeft: Radius.circular(layout.sheetTopRadius),
+          topRight: Radius.circular(layout.sheetTopRadius),
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           Padding(
             padding: layout.descriptionPadding,
             child: Column(
               children: [
-                Padding(
-                  padding: layout.descriptionHeaderPadding,
-                  child: Text(
-                    product.name,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.appColorScheme.primaryFixedDim,
-                      fontSize: layout.titleFontSize,
-                      fontWeight: FontWeight.w600,
+                LayerSizeReporter(
+                  onSizeChanged: onHeaderSizeChanged,
+                  child: MouseRegion(
+                    cursor: isHeaderTappable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: isHeaderTappable ? onHeaderTapped : null,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(top: layout.dragHandleVerticalPadding),
+                            child: Center(
+                              child: Container(
+                                width: layout.dragHandleWidth,
+                                height: layout.dragHandleHeight,
+                                decoration: BoxDecoration(
+                                  color: context.appColorScheme.outline.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(layout.dragHandleHeight / 2),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: layout.descriptionHeaderPadding,
+                            child: Text(
+                              product.name,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: context.appColorScheme.primaryFixedDim,
+                                fontSize: layout.titleFontSize,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 if (isPageReady)
-                  Align(
-                    alignment: .topLeft,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.heightOf(context) * .5,
-                        minHeight: MediaQuery.heightOf(context) * .3,
-                      ),
-                      child: NotificationListener(
-                        onNotification: (ScrollNotification notification) {
-                          onScrollAction(notification);
-                          return false;
-                        },
-                        child: SingleChildScrollView(
-                          child: Column(
-                            spacing: layout.padding,
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(
-                                context.l10n.description,
-                                style: TextStyle(fontWeight: .bold, fontSize: layout.sectionHeaderFontSize),
+                  Expanded(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification notification) {
+                        onScrollAction(notification);
+                        return false;
+                      },
+                      child: SingleChildScrollView(
+                        physics: canScrollDescription
+                            ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                            : const NeverScrollableScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LayerSizeReporter(
+                              onSizeChanged: onBodySizeChanged,
+                              child: Column(
+                                spacing: layout.padding,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.l10n.description,
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: layout.sectionHeaderFontSize),
+                                  ),
+                                  DescriptionWrapperDriver(
+                                    description: description,
+                                    emptyFallback: context.l10n.somethingWentWrongWithDescription,
+                                    bodyFontSize: layout.bodyFontSize,
+                                    headingFontSize: layout.sectionHeaderFontSize,
+                                    containerRadius: layout.cornerRadius,
+                                    containerPadding: EdgeInsets.all(layout.padding),
+                                    paragraphSpacing: layout.padding / 2,
+                                  ),
+                                ],
                               ),
-                              DescriptionWrapperDriver(
-                                description: description,
-                                emptyFallback: context.l10n.somethingWentWrongWithDescription,
-                                bodyFontSize: layout.bodyFontSize,
-                                headingFontSize: layout.sectionHeaderFontSize,
-                                containerRadius: layout.cornerRadius,
-                                containerPadding: EdgeInsets.all(layout.padding),
-                                paragraphSpacing: layout.padding / 2,
-                              ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(height: geometry.buyPeekHeight + layout.padding),
+                          ],
                         ),
                       ),
                     ),

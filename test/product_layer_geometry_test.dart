@@ -1,0 +1,138 @@
+import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_layer_geometry.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ProductLayerGeometry _solve({
+  double viewportHeight = 844.0,
+  double pageWidth = 390.0,
+  double topPadding = 44.0,
+  double bottomPadding = 34.0,
+  double keyboardInset = 0.0,
+  double? descHeaderHeight = 64.0,
+  double? descBodyHeight = 360.0,
+  double? buyHeaderHeight = 56.0,
+  double? buyFieldsHeight = 340.0,
+}) {
+  return ProductLayerGeometry.solve(
+    viewportHeight: viewportHeight,
+    pageWidth: pageWidth,
+    topPadding: topPadding,
+    bottomPadding: bottomPadding,
+    keyboardInset: keyboardInset,
+    appBarHeight: 48.0,
+    padding: 8.0,
+    tapTargetSize: 48.0,
+    buttonRowHeight: 56.0,
+    priceDisplayHeight: 44.0,
+    heroBottomInset: 24.0,
+    descHeaderHeight: descHeaderHeight,
+    descBodyHeight: descBodyHeight,
+    buyHeaderHeight: buyHeaderHeight,
+    buyFieldsHeight: buyFieldsHeight,
+  );
+}
+
+void main() {
+  group('ProductLayerGeometry.solve', () {
+    test('standard phone with long description and tall buy fields produces 3 distinct ordered stops', () {
+      final geo = _solve(
+        viewportHeight: 844.0,
+        descBodyHeight: 420.0,
+        buyFieldsHeight: 420.0,
+      );
+
+      expect(geo.hasDistinctDescriptionLayer, isTrue);
+      expect(geo.ground.descTop, greaterThan(geo.description.descTop));
+      expect(geo.description.descTop, greaterThanOrEqualTo(geo.appBarBottom));
+      expect(geo.buy.buyTop, lessThan(geo.ground.buyTop));
+      expect(geo.buy.buyTop, greaterThanOrEqualTo(geo.appBarBottom));
+      expect(geo.buy.descTop, lessThanOrEqualTo(geo.buy.buyTop));
+      expect(geo.heroHeightFor(geo.ground.descTop), greaterThan(0));
+    });
+
+    test('short description that fits on ground skips descriptionLayer (2-stop mode)', () {
+      final geo = _solve(
+        viewportHeight: 844.0,
+        descBodyHeight: 40.0,
+        buyFieldsHeight: 280.0,
+      );
+
+      expect(geo.hasDistinctDescriptionLayer, isFalse);
+      expect(geo.description, equals(geo.ground));
+      expect(geo.progressForLayer(ProductViewLayers.descriptionLayer), equals(0.0));
+      expect(geo.progressForLayer(ProductViewLayers.buyLayer), equals(2.0));
+    });
+
+    test('short web viewport and tiny viewport never produce negative hero height or invalid clamps', () {
+      for (final height in [520.0, 260.0]) {
+        final geo = _solve(
+          viewportHeight: height,
+          pageWidth: 600.0,
+          topPadding: 0.0,
+          bottomPadding: 0.0,
+          descBodyHeight: 300.0,
+          buyFieldsHeight: 400.0,
+        );
+
+        expect(geo.heroHeightFor(geo.ground.descTop), greaterThanOrEqualTo(0.0));
+        expect(geo.heroHeightFor(geo.description.descTop), greaterThanOrEqualTo(0.0));
+        expect(geo.heroHeightFor(geo.buy.descTop), greaterThanOrEqualTo(0.0));
+        expect(geo.buy.buyTop, greaterThanOrEqualTo(geo.appBarBottom));
+      }
+    });
+
+    test('keyboard inset increases effectiveBottomInset and keeps buy sheet above keyboard', () {
+      final closed = _solve(viewportHeight: 844.0, keyboardInset: 0.0, buyFieldsHeight: 220.0);
+      final open = _solve(viewportHeight: 844.0, keyboardInset: 300.0, buyFieldsHeight: 220.0);
+
+      expect(open.effectiveBottomInset, equals(300.0));
+      expect(open.buy.buyTop, lessThan(closed.buy.buyTop));
+      expect(open.buy.buyTop, greaterThanOrEqualTo(open.appBarBottom));
+    });
+  });
+
+  group('ProductLayerGeometry interpolation & snap', () {
+    test('interpolation is monotonic from ground (0) -> description (1) -> buy (2)', () {
+      final geo = _solve(descBodyHeight: 420.0, buyFieldsHeight: 420.0);
+      final s0 = geo.interpolate(0.0);
+      final s05 = geo.interpolate(0.5);
+      final s1 = geo.interpolate(1.0);
+      final s15 = geo.interpolate(1.5);
+      final s2 = geo.interpolate(2.0);
+
+      expect(s0, equals(geo.ground));
+      expect(s1, equals(geo.description));
+      expect(s2, equals(geo.buy));
+      expect(s05.descTop, lessThan(s0.descTop));
+      expect(s05.descTop, greaterThan(s1.descTop));
+      expect(s15.buyTop, lessThan(s1.buyTop));
+      expect(s15.buyTop, greaterThan(s2.buyTop));
+    });
+
+    test('snap never dismisses from descriptionLayer or buyLayer, only from groundLayer', () {
+      final geo = _solve(descBodyHeight: 420.0, buyFieldsHeight: 420.0);
+
+      final fromGroundFlickDown = geo.resolveSnap(
+        startProgress: 0.0,
+        currentProgress: -0.1,
+        velocity: 600.0,
+      );
+      expect(fromGroundFlickDown.shouldDismiss, isTrue);
+
+      final fromDescFlickDown = geo.resolveSnap(
+        startProgress: 1.0,
+        currentProgress: 0.7,
+        velocity: 600.0,
+      );
+      expect(fromDescFlickDown.shouldDismiss, isFalse);
+      expect(fromDescFlickDown.targetLayer, equals(ProductViewLayers.groundLayer));
+
+      final fromBuyFlickDown = geo.resolveSnap(
+        startProgress: 2.0,
+        currentProgress: 1.6,
+        velocity: 600.0,
+      );
+      expect(fromBuyFlickDown.shouldDismiss, isFalse);
+      expect(fromBuyFlickDown.targetLayer, equals(ProductViewLayers.descriptionLayer));
+    });
+  });
+}

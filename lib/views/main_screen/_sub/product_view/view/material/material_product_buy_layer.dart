@@ -4,6 +4,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effe
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
+import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_size_reporter.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/widget_factory.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,17 +12,24 @@ import 'package:go_router/go_router.dart';
 
 class MaterialProductBuyLayer extends StatelessWidget {
   final ProductViewLayout layout;
+  final ProductLayerGeometry geometry;
   final VoidCallback onResetImageFieldPressed;
   final VoidCallback onAddFieldPressed;
   final VoidCallback onDeleteLastAddedItem;
   final VoidCallback onCartIconPressed;
   final VoidCallback onAddCartItemPressed;
   final bool isPageReady;
+  final ProductViewLayers activeLayer;
+  final double sheetProgress;
+  final VoidCallback onHeaderTapped;
+  final ValueChanged<Size> onHeaderSizeChanged;
+  final ValueChanged<Size> onFieldsSizeChanged;
   final Function(String, String) onUserInput;
   final Function(ScrollNotification) onScrollAction;
   const MaterialProductBuyLayer({
     super.key,
     required this.layout,
+    required this.geometry,
     required this.onResetImageFieldPressed,
     required this.onAddFieldPressed,
     required this.onDeleteLastAddedItem,
@@ -30,112 +38,157 @@ class MaterialProductBuyLayer extends StatelessWidget {
     required this.onUserInput,
     required this.onScrollAction,
     required this.isPageReady,
+    required this.activeLayer,
+    required this.sheetProgress,
+    required this.onHeaderTapped,
+    required this.onHeaderSizeChanged,
+    required this.onFieldsSizeChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool showBuyOverlay = activeLayer == ProductViewLayers.buyLayer || sheetProgress > 1.35;
+    final bool canScrollFields = activeLayer == ProductViewLayers.buyLayer;
+    final bool isHeaderTappable = activeLayer != ProductViewLayers.buyLayer;
+
     return Container(
-      key: context.read<ProductViewCubit>().state.buyLayerKey,
       decoration: BoxDecoration(
         color: context.appColorScheme.surfaceContainer,
-        borderRadius: BorderRadius.vertical(top: .circular(layout.sheetTopRadius)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(layout.sheetTopRadius)),
       ),
-      clipBehavior: .antiAlias,
-
-      child: Column(
-        mainAxisSize: .min,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
           if (isPageReady)
-            Stack(
-              children: [
-                Builder(
-                  builder: (context) {
-                    final layer = context.select<ProductViewCubit, ProductViewLayers>(
-                      (value) => value.state.layer,
-                    );
-                    final createBuyLayer = context.select<ProductViewCubit, bool>(
-                      (cubit) => cubit.state.createBuyLayer,
-                    );
-                    return !createBuyLayer
-                        ? Padding(
-                            padding: layout.fieldsPadding,
-                            child: Text(
-                              context.l10n.readDescription,
-                              style: TextStyle(
-                                fontSize: layout.sectionHeaderFontSize,
-                                fontWeight: .w700,
-                                color: context.appColorScheme.tertiary,
-                              ),
-                            ),
-                          )
-                        : Stack(
-                            alignment: .bottomCenter,
+            Builder(
+              builder: (context) {
+                final createBuyLayer = context.select<ProductViewCubit, bool>(
+                  (cubit) => cubit.state.createBuyLayer,
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LayerSizeReporter(
+                      onSizeChanged: onHeaderSizeChanged,
+                      child: MouseRegion(
+                        cursor: isHeaderTappable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: isHeaderTappable ? onHeaderTapped : null,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxHeight: MediaQuery.heightOf(context) * .7,
-                                ),
-                                child: MaterialBuyLayerFields(
-                                  layout: layout,
-                                  layer: layer,
-                                  onScrollAction: (p0) => onScrollAction(p0),
-                                  onUserInput: (p0, p1) => onUserInput(p0, p1),
-                                ),
-                              ),
-                              if (layer == ProductViewLayers.buyLayer)
-                                Positioned(
-                                  top: 0,
-                                  bottom: layout.padding / 2,
-                                  left: layout.padding,
-                                  right: layout.padding,
-                                  child: FrostedBackdropGroup(
-                                    child: Column(
-                                      mainAxisAlignment: .spaceBetween,
-                                      children: [
-                                        MaterialBuyLayerCostDisplay(
-                                          layout: layout,
-                                          onAddFieldPressed: onAddFieldPressed,
-                                          onResetImageFieldPressed: onResetImageFieldPressed,
-                                        ),
-                                        MaterialBuyLayerButtonRow(
-                                          layout: layout,
-                                          onAddCartItemPressed: onAddCartItemPressed,
-                                          onCartIconPressed: onCartIconPressed,
-                                          onDeleteLastAddedItem: onDeleteLastAddedItem,
-                                        ),
-                                      ],
+                              Padding(
+                                padding: EdgeInsets.only(top: layout.dragHandleVerticalPadding),
+                                child: Center(
+                                  child: Container(
+                                    width: layout.dragHandleWidth,
+                                    height: layout.dragHandleHeight,
+                                    decoration: BoxDecoration(
+                                      color: context.appColorScheme.outline.withValues(alpha: 0.4),
+                                      borderRadius: BorderRadius.circular(layout.dragHandleHeight / 2),
                                     ),
                                   ),
                                 ),
+                              ),
+                              Padding(
+                                padding: layout.fieldsPadding,
+                                child: Text(
+                                  activeLayer != ProductViewLayers.buyLayer
+                                      ? context.l10n.readDescription
+                                      : context.l10n.fillAllTheFields,
+                                  style: TextStyle(
+                                    fontSize: layout.sectionHeaderFontSize,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.appColorScheme.tertiary,
+                                  ),
+                                ),
+                              ),
                             ],
-                          );
-                  },
-                ),
-                IgnorePointer(
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: layout.gradientBarHeight,
-                    child: CustomPaint(
-                      painter: FrostedBorderPainter(
-                        style: FrostedBorderStyle.gradient(
-                          colors: [
-                            context.appColorScheme.outline.withValues(alpha: .6),
-                            context.appColorScheme.outline.withValues(alpha: .3),
-                            Colors.transparent,
-                            Colors.transparent,
-                          ],
-                          width: layout.gradientBorderWidth,
+                          ),
                         ),
-                        borderRadius: BorderRadius.circular(layout.sheetTopRadius),
-                        outlineColor: context.appColorScheme.outline,
-                        config: FrostedEffectScope.maybeOf(context)?.config ?? const FrostedEffectConfig(),
-                        textDirection: Directionality.of(context),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    if (createBuyLayer)
+                      Expanded(
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: (ScrollNotification notification) {
+                            onScrollAction(notification);
+                            return false;
+                          },
+                          child: SingleChildScrollView(
+                            physics: canScrollFields
+                                ? const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+                                : const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                LayerSizeReporter(
+                                  onSizeChanged: onFieldsSizeChanged,
+                                  child: MaterialBuyLayerFields(
+                                    layout: layout,
+                                    onUserInput: onUserInput,
+                                  ),
+                                ),
+                                SizedBox(height: geometry.effectiveBottomInset),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
+          if (isPageReady && showBuyOverlay)
+            Positioned(
+              top: 0,
+              bottom: geometry.effectiveBottomInset + layout.padding / 2,
+              left: layout.padding,
+              right: layout.padding,
+              child: FrostedBackdropGroup(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MaterialBuyLayerCostDisplay(
+                      layout: layout,
+                      onAddFieldPressed: onAddFieldPressed,
+                      onResetImageFieldPressed: onResetImageFieldPressed,
+                    ),
+                    MaterialBuyLayerButtonRow(
+                      layout: layout,
+                      onAddCartItemPressed: onAddCartItemPressed,
+                      onCartIconPressed: onCartIconPressed,
+                      onDeleteLastAddedItem: onDeleteLastAddedItem,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          IgnorePointer(
+            child: SizedBox(
+              width: double.infinity,
+              height: layout.gradientBarHeight,
+              child: CustomPaint(
+                painter: FrostedBorderPainter(
+                  style: FrostedBorderStyle.gradient(
+                    colors: [
+                      context.appColorScheme.outline.withValues(alpha: .6),
+                      context.appColorScheme.outline.withValues(alpha: .3),
+                      Colors.transparent,
+                      Colors.transparent,
+                    ],
+                    width: layout.gradientBorderWidth,
+                  ),
+                  borderRadius: BorderRadius.circular(layout.sheetTopRadius),
+                  outlineColor: context.appColorScheme.outline,
+                  config: FrostedEffectScope.maybeOf(context)?.config ?? const FrostedEffectConfig(),
+                  textDirection: Directionality.of(context),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -145,14 +198,10 @@ class MaterialProductBuyLayer extends StatelessWidget {
 class MaterialBuyLayerFields extends StatelessWidget {
   final ProductViewLayout layout;
   final Function(String, String) onUserInput;
-  final Function(ScrollNotification) onScrollAction;
-  final ProductViewLayers layer;
   const MaterialBuyLayerFields({
     super.key,
     required this.layout,
     required this.onUserInput,
-    required this.onScrollAction,
-    required this.layer,
   });
 
   @override
@@ -164,51 +213,27 @@ class MaterialBuyLayerFields extends StatelessWidget {
       (cubit) => cubit.state.isAdmin,
     );
 
-    return NotificationListener(
-      onNotification: (ScrollNotification notification) {
-        onScrollAction(notification);
-
-        return false;
-      },
-      child: CustomScrollView(
-        shrinkWrap: true,
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: layout.fieldsPadding,
-              child: Text(
-                layer != ProductViewLayers.buyLayer ? context.l10n.readDescription : context.l10n.fillAllTheFields,
-                style: TextStyle(
-                  fontSize: layout.sectionHeaderFontSize,
-                  fontWeight: .w700,
-                  color: context.appColorScheme.tertiary,
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final field in fields)
+          _BuyLayerFieldTile(
+            field: field,
+            isAdmin: isAdmin,
+            onUserInput: onUserInput,
+          ),
+        if (fields.isEmpty)
+          Padding(
+            padding: EdgeInsets.all(layout.padding),
+            child: MaterialShimeringPlaceHolder(
+              width: double.maxFinite,
+              height: layout.shimmerHeight,
+              cornerRadius: layout.shimmerRadius,
+              color: context.appColorScheme.surfaceContainerHigh,
             ),
           ),
-          for (final field in fields)
-            SliverToBoxAdapter(
-              child: _BuyLayerFieldTile(
-                field: field,
-                isAdmin: isAdmin,
-                onUserInput: onUserInput,
-              ),
-            ),
-          if (fields.isEmpty)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(layout.padding),
-                child: MaterialShimeringPlaceHolder(
-                  width: double.maxFinite,
-                  height: layout.shimmerHeight,
-                  cornerRadius: layout.shimmerRadius,
-                  color: context.appColorScheme.surfaceContainerHigh,
-                ),
-              ),
-            ),
-          SliverToBoxAdapter(child: SizedBox(height: layout.fieldsBottomSpacer)),
-        ],
-      ),
+        SizedBox(height: layout.fieldsBottomSpacer),
+      ],
     );
   }
 }

@@ -28,9 +28,13 @@ class ProductViewDriver extends StatefulWidget {
   State<ProductViewDriver> createState() => _ProductViewDriverState();
 }
 
-class _ProductViewDriverState extends State<ProductViewDriver> {
+class _ProductViewDriverState extends State<ProductViewDriver> with SingleTickerProviderStateMixin {
   ProductViewCubit? _productViewCubit;
   late final String heroTag;
+  late final AnimationController _sheetController;
+  final ValueNotifier<bool> _isDraggingSheet = ValueNotifier<bool>(false);
+  double _dragStartProgress = 0.0;
+  bool _isScrollHandoffActive = false;
 
   ProductViewCubit get _cubit => _productViewCubit!;
 
@@ -38,6 +42,10 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
   void initState() {
     super.initState();
     heroTag = widget.tag;
+    _sheetController = AnimationController.unbounded(
+      vsync: this,
+      value: 0.0,
+    );
     final theProduct = context
         .read<DatabaseBloc>()
         .state
@@ -79,12 +87,17 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
 
   @override
   void didChangeDependencies() {
-    _productViewCubit?.setScreenHeight(MediaQuery.heightOf(context));
+    _productViewCubit?.setViewportMetrics(
+      viewportHeight: MediaQuery.heightOf(context),
+      keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+    );
     super.didChangeDependencies();
   }
 
   @override
   void dispose() {
+    _sheetController.dispose();
+    _isDraggingSheet.dispose();
     _productViewCubit?.close();
     super.dispose();
   }
@@ -113,17 +126,59 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
 
   //admin
 
-  void _onVerticalSwipe(DragEndDetails? details, BuildContext context) {
-    if (details != null) {
-      if ((details.primaryVelocity ?? 0) < -200) {
-        _cubit.setLayer(true);
-      } else if ((details.primaryVelocity ?? 0) > 200) {
-        if (_cubit.state.layer == ProductViewLayers.descriptionLayer || _cubit.state.layer == ProductViewLayers.groundLayer) {
-          context.pop();
-        }
-        _cubit.setLayer(false);
-      }
+  void _onSheetDragStart() {
+    if (!_cubit.state.isPageReady) return;
+    _sheetController.stop();
+    _dragStartProgress = _sheetController.value;
+    _isDraggingSheet.value = true;
+  }
+
+  void _onSheetDragUpdate(double dy) {
+    if (!_cubit.state.isPageReady) return;
+    if (!_isDraggingSheet.value) {
+      _onSheetDragStart();
     }
+    final double delta = _cubit.state.geometry.deltaProgressForDrag(
+      currentProgress: _sheetController.value,
+      dy: dy,
+    );
+    _sheetController.value = (_sheetController.value + delta).clamp(-0.5, 2.0);
+  }
+
+  void _onSheetDragEnd(double velocity) {
+    if (!_cubit.state.isPageReady) return;
+    _isDraggingSheet.value = false;
+    final snap = _cubit.state.geometry.resolveSnap(
+      startProgress: _dragStartProgress,
+      currentProgress: _sheetController.value,
+      velocity: velocity,
+    );
+    if (snap.shouldDismiss) {
+      _onBackButtonPressed();
+      return;
+    }
+    _animateToLayer(snap.targetLayer);
+  }
+
+  void _onSheetDragCancel() {
+    if (!_isDraggingSheet.value) return;
+    _isDraggingSheet.value = false;
+    _animateToLayer(_cubit.state.layer);
+  }
+
+  void _animateToLayer(ProductViewLayers target) {
+    if (!_cubit.state.isPageReady) return;
+    _cubit.setActiveLayer(target);
+    final double targetProgress = _cubit.state.geometry.progressForLayer(_cubit.state.layer);
+    if ((_sheetController.value - targetProgress).abs() < 0.001) {
+      _sheetController.value = targetProgress;
+      return;
+    }
+    _sheetController.animateTo(
+      targetProgress,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _onBackButtonPressed() {
@@ -163,9 +218,42 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
 
   //buy layer
 
-  void _scrollAction(ScrollNotification notification, BuildContext context) {
-    if (notification is ScrollEndNotification) {
-      _onVerticalSwipe(notification.dragDetails, context);
+  void _onDescriptionScroll(ScrollNotification notification) {
+    _handleBoundaryScroll(notification, canDragUp: true, canDragDown: true);
+  }
+
+  void _onBuyScroll(ScrollNotification notification) {
+    _handleBoundaryScroll(notification, canDragUp: false, canDragDown: true);
+  }
+
+  void _handleBoundaryScroll(
+    ScrollNotification notification, {
+    required bool canDragUp,
+    required bool canDragDown,
+  }) {
+    if (!_cubit.state.isPageReady) return;
+
+    if (notification is OverscrollNotification && notification.dragDetails != null) {
+      final double dy = notification.dragDetails!.delta.dy;
+      final bool isAtTop = notification.metrics.pixels <= notification.metrics.minScrollExtent + 0.5;
+      final bool isAtBottom = notification.metrics.pixels >= notification.metrics.maxScrollExtent - 0.5;
+
+      if ((canDragDown && isAtTop && dy > 0) || (canDragUp && isAtBottom && dy < 0)) {
+        if (!_isScrollHandoffActive) {
+          _isScrollHandoffActive = true;
+          _onSheetDragStart();
+        }
+        _onSheetDragUpdate(dy);
+      }
+    } else if (notification is ScrollUpdateNotification && _isScrollHandoffActive && notification.dragDetails != null) {
+      final double dy = notification.dragDetails!.delta.dy;
+      if (dy != 0) {
+        _onSheetDragUpdate(dy);
+      }
+    } else if (notification is ScrollEndNotification && _isScrollHandoffActive) {
+      _isScrollHandoffActive = false;
+      final double velocity = notification.dragDetails?.primaryVelocity ?? 0.0;
+      _onSheetDragEnd(velocity);
     }
   }
 
@@ -240,17 +328,58 @@ class _ProductViewDriverState extends State<ProductViewDriver> {
           return MaterialProductView(
             tag: heroTag,
             layout: layout,
+            sheetProgress: _sheetController,
+            isDraggingSheet: _isDraggingSheet,
             onAdminProductPanelPressed: _onAdminProductPanelPressed,
             onBackButtonPressed: _onBackButtonPressed,
             onFavoritePressed: () => _onFavoritePressed(context),
-            onVerticalSwipe: (p0) => _onVerticalSwipe(p0, context),
+            onSheetDragStart: _onSheetDragStart,
+            onSheetDragUpdate: _onSheetDragUpdate,
+            onSheetDragEnd: _onSheetDragEnd,
+            onSheetDragCancel: _onSheetDragCancel,
+            onHeroTapped: () {
+              if (_cubit.state.layer == ProductViewLayers.descriptionLayer) {
+                _animateToLayer(ProductViewLayers.groundLayer);
+              }
+            },
+            onDescriptionHeaderTapped: () {
+              if (_cubit.state.layer == ProductViewLayers.groundLayer) {
+                _animateToLayer(
+                  _cubit.state.geometry.hasDistinctDescriptionLayer
+                      ? ProductViewLayers.descriptionLayer
+                      : ProductViewLayers.buyLayer,
+                );
+              } else if (_cubit.state.layer == ProductViewLayers.buyLayer) {
+                _animateToLayer(
+                  _cubit.state.geometry.hasDistinctDescriptionLayer
+                      ? ProductViewLayers.descriptionLayer
+                      : ProductViewLayers.groundLayer,
+                );
+              }
+            },
+            onBuyHeaderTapped: () {
+              if (_cubit.state.layer != ProductViewLayers.buyLayer) {
+                _animateToLayer(ProductViewLayers.buyLayer);
+              }
+            },
+            onDescriptionScroll: _onDescriptionScroll,
+            onBuyScroll: _onBuyScroll,
+            onViewportMetricsChanged: (viewportHeight, keyboardInset) {
+              _cubit.setViewportMetrics(
+                viewportHeight: viewportHeight,
+                keyboardInset: keyboardInset,
+              );
+            },
+            onDescHeaderSizeChanged: (size) => _cubit.updateMeasuredHeights(descHeaderHeight: size.height),
+            onDescBodySizeChanged: (size) => _cubit.updateMeasuredHeights(descBodyHeight: size.height),
+            onBuyHeaderSizeChanged: (size) => _cubit.updateMeasuredHeights(buyHeaderHeight: size.height),
+            onBuyFieldsSizeChanged: (size) => _cubit.updateMeasuredHeights(buyFieldsHeight: size.height),
             onAddCartItemPressed: () => _onAddCartItemPressed(context),
             onAddFieldPressed: () => _onAddFieldPressed(context),
             onCartIconPressed: () => _onCartIconPressed(context),
             onDeleteLastAddedItem: () => _onDeleteLastAddedItem(context),
             onResetImageFieldPressed: () => _onResetImageFieldPressed(context),
             onUserInput: (p0, p1) => _onUserInput(context: context, fieldName: p0, inputData: p1),
-            onScrollAction: (p0) => _scrollAction(p0, context),
             onPageTransitionEnd: _onPageTransitionEnd,
           );
         },
