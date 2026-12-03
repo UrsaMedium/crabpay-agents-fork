@@ -219,6 +219,58 @@ class ProductViewLayout extends Equatable {
   ];
 }
 
+/// Display-ready data for one buy-layer field. RU/EN mapping and formatting are
+/// resolved here so the view only renders values.
+@immutable
+class BuyLayerFieldData extends Equatable {
+  final String id;
+  final int orderToDisplay;
+  final bool isPriceImage;
+
+  /// EN [ProductField.fieldName], the canonical key used for pricing and cart
+  /// data.
+  final String canonicalFieldName;
+
+  /// RU label shown to the user.
+  final String displayFieldName;
+
+  final String handler;
+
+  /// Trimmed RU hint, `null` when the field has none.
+  final String? displayDescription;
+
+  /// RU option labels, falling back to EN keys.
+  final List<String>? displayOptions;
+
+  /// `priceImages` remapped from EN nominal keys to the RU labels.
+  final Map<String, double>? displayPriceImages;
+
+  const BuyLayerFieldData({
+    required this.id,
+    required this.orderToDisplay,
+    required this.isPriceImage,
+    required this.canonicalFieldName,
+    required this.displayFieldName,
+    required this.handler,
+    required this.displayDescription,
+    required this.displayOptions,
+    required this.displayPriceImages,
+  });
+
+  @override
+  List<Object?> get props => [
+    id,
+    orderToDisplay,
+    isPriceImage,
+    canonicalFieldName,
+    displayFieldName,
+    handler,
+    displayDescription,
+    displayOptions,
+    displayPriceImages,
+  ];
+}
+
 @immutable
 class ProductViewState extends Equatable {
   final bool isPageReady;
@@ -240,6 +292,7 @@ class ProductViewState extends Equatable {
   //for buy layer
   final bool createBuyLayer;
   final List<ProductField>? productFields;
+  final List<BuyLayerFieldData> buyLayerFields;
   final ProductField? imageField;
   final Map<String, double>? priceFunction;
   final bool? isLinearFunction;
@@ -247,6 +300,7 @@ class ProductViewState extends Equatable {
   final bool isEveryFieldSatisfied;
   final Map<String, String>? retrievedData;
   final double precalculatedPrice;
+  final String formattedPrice;
   final int itemsInCart;
   final GlobalKey buyLayerKey;
   final double? buyLayerHeight;
@@ -258,6 +312,7 @@ class ProductViewState extends Equatable {
     this.userId,
     this.product,
     this.productFields,
+    this.buyLayerFields = const [],
     this.imageField,
     this.layer = ProductViewLayers.groundLayer,
     this.isFavorite = false,
@@ -265,6 +320,7 @@ class ProductViewState extends Equatable {
     this.isEveryFieldSatisfied = false,
     this.retrievedData,
     this.precalculatedPrice = 0,
+    this.formattedPrice = '--',
     this.amountOfRequiredFields,
     this.priceFunction,
     this.isLinearFunction,
@@ -303,6 +359,7 @@ class ProductViewState extends Equatable {
     //buy
     bool? createBuyLayer,
     List<ProductField>? productFields,
+    List<BuyLayerFieldData>? buyLayerFields,
     ProductField? imageField,
     int? amountOfRequiredFields,
     Map<String, double>? priceFunction,
@@ -310,6 +367,7 @@ class ProductViewState extends Equatable {
     bool? isEveryFieldSatisfied,
     Map<String, String>? retrievedData,
     double? precalculatedPrice,
+    String? formattedPrice,
     int? itemsInCart,
     bool? isCartLoading,
     GlobalKey? buyLayerKey,
@@ -333,12 +391,14 @@ class ProductViewState extends Equatable {
       //buy
       createBuyLayer: createBuyLayer ?? this.createBuyLayer,
       productFields: productFields ?? this.productFields,
+      buyLayerFields: buyLayerFields ?? this.buyLayerFields,
       imageField: imageField ?? this.imageField,
       priceFunction: priceFunction ?? this.priceFunction,
       isLinearFunction: isLinearFunction ?? this.isLinearFunction,
       amountOfRequiredFields: amountOfRequiredFields ?? this.amountOfRequiredFields,
       isEveryFieldSatisfied: isEveryFieldSatisfied ?? this.isEveryFieldSatisfied,
       precalculatedPrice: precalculatedPrice ?? this.precalculatedPrice,
+      formattedPrice: formattedPrice ?? this.formattedPrice,
       retrievedData: retrievedData ?? this.retrievedData,
       itemsInCart: itemsInCart ?? this.itemsInCart,
       isCartLoading: isCartLoading ?? this.isCartLoading,
@@ -369,6 +429,7 @@ class ProductViewState extends Equatable {
     //buy
     createBuyLayer,
     productFields,
+    buyLayerFields,
     imageField,
     amountOfRequiredFields,
     priceFunction,
@@ -376,6 +437,7 @@ class ProductViewState extends Equatable {
     isEveryFieldSatisfied,
     retrievedData,
     precalculatedPrice,
+    formattedPrice,
     itemsInCart,
     isCartLoading,
     buyLayerKey,
@@ -417,7 +479,8 @@ class ProductViewCubit extends Cubit<ProductViewState> {
        ) {
     //
     //
-    final ProductField? imageField = productFields?.where((element) => element.isPriceImage).firstOrNull;
+    final sortedFields = _sortFields(productFields);
+    final ProductField? imageField = sortedFields.where((element) => element.isPriceImage).firstOrNull;
 
     emit(
       state.copyWith(
@@ -425,7 +488,8 @@ class ProductViewCubit extends Cubit<ProductViewState> {
         isAnonymous: isAnonymous,
         userId: userId,
         product: product,
-        productFields: productFields,
+        productFields: productFields == null ? null : sortedFields,
+        buyLayerFields: _buildBuyLayerFields(sortedFields),
         imageField: imageField,
         amountOfRequiredFields: productFields?.length,
         priceFunction: imageField?.priceImages,
@@ -489,14 +553,13 @@ class ProductViewCubit extends Cubit<ProductViewState> {
     if (databaseState.states == DatabaseStates.fieldsFetched || databaseState.states == DatabaseStates.fieldsNotFetched) {
       final product = state.product;
       if (product == null) return;
-      List<ProductField> fields = [
-        ...databaseState.cachedProductFields?[product.id] ?? [],
-      ];
+      List<ProductField> fields = _sortFields(databaseState.cachedProductFields?[product.id]);
       final imageField = fields.where((element) => element.isPriceImage).firstOrNull;
       emit(
         state.copyWith(
           imageField: imageField,
           productFields: fields,
+          buyLayerFields: _buildBuyLayerFields(fields),
           amountOfRequiredFields: fields.length,
           priceFunction: imageField?.priceImages,
           isLinearFunction: imageField?.handler == 'InputField',
@@ -640,9 +703,67 @@ class ProductViewCubit extends Cubit<ProductViewState> {
       state.copyWith(
         isEveryFieldSatisfied: isEveryFieldSatisfied,
         precalculatedPrice: precalculatedPrice,
+        formattedPrice: precalculatedPrice <= 0 ? '--' : _formatRubPrice(precalculatedPrice),
         retrievedData: inputMap,
       ),
     );
+  }
+
+  /// Sorts fields once by display order so views never mutate state lists.
+  List<ProductField> _sortFields(List<ProductField>? fields) {
+    final sorted = [...?fields];
+    sorted.sort((a, b) => a.orderToDisplay.compareTo(b.orderToDisplay));
+    return sorted;
+  }
+
+  /// Maps every [ProductField] into display-ready [BuyLayerFieldData].
+  List<BuyLayerFieldData> _buildBuyLayerFields(List<ProductField> fields) {
+    return [for (final field in fields) _buildBuyLayerField(field)];
+  }
+
+  BuyLayerFieldData _buildBuyLayerField(ProductField field) {
+    final inputList = field.fieldInputList;
+    final List<String>? displayOptions = (inputList == null || inputList.isEmpty)
+        ? field.priceImages?.keys.toList()
+        : [for (final entry in inputList.entries) entry.value.isNotEmpty ? entry.value : entry.key];
+
+    Map<String, double>? displayPriceImages;
+    final prices = field.priceImages;
+    if (field.isPriceImage && prices != null && prices.isNotEmpty) {
+      if (inputList == null || inputList.isEmpty) {
+        displayPriceImages = prices;
+      } else {
+        final mapped = <String, double>{};
+        for (final entry in inputList.entries) {
+          final price = prices[entry.key];
+          if (price == null) continue;
+          mapped[entry.value.isNotEmpty ? entry.value : entry.key] = price;
+        }
+        displayPriceImages = mapped.isEmpty ? null : mapped;
+      }
+    }
+
+    final String? description = field.fieldDescriptionRu?.trim();
+    return BuyLayerFieldData(
+      id: field.id,
+      orderToDisplay: field.orderToDisplay,
+      isPriceImage: field.isPriceImage,
+      canonicalFieldName: field.fieldName,
+      displayFieldName: field.fieldNameRu.isNotEmpty ? field.fieldNameRu : field.fieldName,
+      handler: field.handler,
+      displayDescription: description == null || description.isEmpty ? null : description,
+      displayOptions: displayOptions,
+      displayPriceImages: displayPriceImages,
+    );
+  }
+
+  /// Formats a RUB amount without trailing `.00` and with two decimals when a
+  /// fractional part exists (e.g. `431 ₽`, `98.90 ₽`).
+  String _formatRubPrice(double price) {
+    final rounded = double.parse(price.toStringAsFixed(2));
+    final isWhole = rounded == rounded.truncateToDouble();
+    final value = isWhole ? rounded.toStringAsFixed(0) : rounded.toStringAsFixed(2);
+    return '$value ₽';
   }
 
   /// Maps the value the widget reported (the displayed RU label for list

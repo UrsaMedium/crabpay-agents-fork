@@ -14,12 +14,14 @@ class RadioConstructor extends StatefulWidget {
   final String feildName;
   final Map<String, double>? priceImages;
   final bool isCupertino;
+  final String? fieldDescription;
   const RadioConstructor({
     super.key,
     required this.expectedData,
     required this.feildName,
     required this.collectedDataBridge,
     this.priceImages,
+    this.fieldDescription,
     required this.isCupertino,
   });
 
@@ -67,6 +69,7 @@ class _RadioConstructorState extends State<RadioConstructor> {
             fieldName: widget.feildName,
             expectedData: widget.expectedData,
             priceImages: widget.priceImages,
+            fieldDescription: widget.fieldDescription,
             groupValue: _groupValue,
             onChanged: radioReacts,
           );
@@ -81,6 +84,7 @@ class _MaterialRadioField extends StatelessWidget {
   final String fieldName;
   final List<String> expectedData;
   final Map<String, double>? priceImages;
+  final String? fieldDescription;
   final String? groupValue;
   final ValueChanged<String?> onChanged;
   const _MaterialRadioField({
@@ -88,6 +92,7 @@ class _MaterialRadioField extends StatelessWidget {
     required this.fieldName,
     required this.expectedData,
     required this.priceImages,
+    required this.fieldDescription,
     required this.groupValue,
     required this.onChanged,
   });
@@ -147,6 +152,12 @@ class _MaterialRadioField extends StatelessWidget {
               ),
             ),
           ),
+          if ((fieldDescription ?? '').trim().isNotEmpty)
+            _FieldDescription(
+              description: fieldDescription!.trim(),
+              padding: layout.radioDescriptionPadding,
+              fontSize: layout.descriptionFontSize,
+            ),
           RadioGroup<String>(
             groupValue: groupValue,
             onChanged: onChanged,
@@ -164,11 +175,13 @@ class DropdownMenuConstructor extends StatefulWidget {
   final List<String> expectedData;
   final String fieldName;
   final bool isCupertino;
+  final String? fieldDescription;
   const DropdownMenuConstructor({
     super.key,
     required this.expectedData,
     required this.fieldName,
     required this.collectedDataBridge,
+    this.fieldDescription,
     required this.isCupertino,
   });
 
@@ -217,6 +230,7 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
             layout: layout,
             fieldName: widget.fieldName,
             expectedData: widget.expectedData,
+            fieldDescription: widget.fieldDescription,
             controller: _selectedItem,
             onSelected: _onSelected,
           );
@@ -230,18 +244,22 @@ class _MaterialDropdownField extends StatelessWidget {
   final WidgetFactoryLayout layout;
   final String fieldName;
   final List<String> expectedData;
+  final String? fieldDescription;
   final TextEditingController controller;
   final ValueChanged<String?> onSelected;
   const _MaterialDropdownField({
     required this.layout,
     required this.fieldName,
     required this.expectedData,
+    required this.fieldDescription,
     required this.controller,
     required this.onSelected,
   });
 
   @override
   Widget build(BuildContext context) {
+    final description = (fieldDescription ?? '').trim();
+    final hasDescription = description.isNotEmpty;
     return Card(
       elevation: 8,
       clipBehavior: Clip.antiAlias,
@@ -265,23 +283,34 @@ class _MaterialDropdownField extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: layout.fieldBodyPadding,
-            child: DropdownMenu<String>(
-              expandedInsets: EdgeInsets.zero,
-              inputDecorationTheme: InputDecorationTheme(
-                filled: true,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(layout.cornerRadius),
-                  borderSide: BorderSide(
-                    color: context.appColorScheme.primary,
-                    width: 1,
+            padding: hasDescription ? layout.fieldBodyWithDescriptionPadding : layout.fieldBodyPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownMenu<String>(
+                  expandedInsets: EdgeInsets.zero,
+                  inputDecorationTheme: InputDecorationTheme(
+                    filled: true,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(layout.cornerRadius),
+                      borderSide: BorderSide(
+                        color: context.appColorScheme.primary,
+                        width: 1,
+                      ),
+                    ),
                   ),
+                  onSelected: onSelected,
+                  controller: controller,
+                  dropdownMenuEntries: [
+                    for (final each in expectedData) DropdownMenuEntry(value: each, label: each),
+                  ],
                 ),
-              ),
-              onSelected: onSelected,
-              controller: controller,
-              dropdownMenuEntries: [
-                for (final each in expectedData) DropdownMenuEntry(value: each, label: each),
+                if (hasDescription)
+                  _FieldDescription(
+                    description: description,
+                    padding: layout.bottomDescriptionPadding,
+                    fontSize: layout.descriptionFontSize,
+                  ),
               ],
             ),
           ),
@@ -298,12 +327,14 @@ class InputFieldConstructor extends StatefulWidget {
   final String fieldName;
   final List<String> expectedData;
   final bool isCupertino;
+  final String? fieldDescription;
   const InputFieldConstructor({
     super.key,
     required this.context,
     required this.fieldName,
     required this.expectedData,
     required this.collectedDataBridge,
+    this.fieldDescription,
     required this.isCupertino,
   });
 
@@ -349,6 +380,7 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
           return _MaterialInputField(
             layout: layout,
             fieldName: widget.fieldName,
+            fieldDescription: widget.fieldDescription,
             controller: _textFieldController,
             onChanged: _onChanged,
           );
@@ -361,17 +393,21 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
 class _MaterialInputField extends StatelessWidget {
   final WidgetFactoryLayout layout;
   final String fieldName;
+  final String? fieldDescription;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   const _MaterialInputField({
     required this.layout,
     required this.fieldName,
+    required this.fieldDescription,
     required this.controller,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final description = (fieldDescription ?? '').trim();
+    final hasDescription = description.isNotEmpty;
     return Card(
       elevation: 8,
       clipBehavior: Clip.antiAlias,
@@ -392,17 +428,28 @@ class _MaterialInputField extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: layout.fieldBodyPadding,
-            child: TextField(
-              decoration: InputDecoration(
-                filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(layout.cornerRadius),
-                  borderSide: BorderSide.none,
+            padding: hasDescription ? layout.fieldBodyWithDescriptionPadding : layout.fieldBodyPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  decoration: InputDecoration(
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(layout.cornerRadius),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  controller: controller,
+                  onChanged: onChanged,
                 ),
-              ),
-              controller: controller,
-              onChanged: onChanged,
+                if (hasDescription)
+                  _FieldDescription(
+                    description: description,
+                    padding: layout.bottomDescriptionPadding,
+                    fontSize: layout.descriptionFontSize,
+                  ),
+              ],
             ),
           ),
         ],
@@ -419,6 +466,7 @@ Widget theAppWidgetBuilder({
   required String handler,
   Map<String, double>? priceImages,
   List<String>? expectedData,
+  String? fieldDescription,
   required bool isCupertino,
 }) {
   Map<String, double> pricing = {};
@@ -435,6 +483,7 @@ Widget theAppWidgetBuilder({
         context: context,
         fieldName: fieldName,
         expectedData: expectedData ?? ['User data'],
+        fieldDescription: fieldDescription,
         isCupertino: isCupertino,
       );
     case 'RadioList': // pass map of option name : option
@@ -443,6 +492,7 @@ Widget theAppWidgetBuilder({
         collectedDataBridge: (p0, p1) => collectedDataBridge(p0, p1),
         expectedData: expectedData ?? ['error'],
         feildName: fieldName,
+        fieldDescription: fieldDescription,
         isCupertino: isCupertino,
       );
     case 'DropdownList': // pass map of option name : option
@@ -450,9 +500,40 @@ Widget theAppWidgetBuilder({
         collectedDataBridge: (p0, p1) => collectedDataBridge(p0, p1),
         expectedData: expectedData ?? ['error'],
         fieldName: fieldName,
+        fieldDescription: fieldDescription,
         isCupertino: isCupertino,
       );
     default:
       return Text(context.l10n.error);
+  }
+}
+
+/// Small hint rendered above a radio field or below an input / dropdown field.
+class _FieldDescription extends StatelessWidget {
+  final String description;
+  final EdgeInsets padding;
+  final double fontSize;
+  const _FieldDescription({
+    required this.description,
+    required this.padding,
+    required this.fontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          description,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: .w400,
+            color: context.appColorScheme.onSurface.withValues(alpha: .7),
+          ),
+        ),
+      ),
+    );
   }
 }

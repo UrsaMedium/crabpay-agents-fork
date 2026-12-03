@@ -1,4 +1,3 @@
-import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -157,8 +156,11 @@ class MaterialBuyLayerFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fields = context.select<ProductViewCubit, List<ProductField>>(
-      (cubit) => cubit.state.productFields ?? [],
+    final fields = context.select<ProductViewCubit, List<BuyLayerFieldData>>(
+      (cubit) => cubit.state.buyLayerFields,
+    );
+    final isAdmin = context.select<ProductViewCubit, bool>(
+      (cubit) => cubit.state.isAdmin,
     );
 
     return NotificationListener(
@@ -169,144 +171,119 @@ class MaterialBuyLayerFields extends StatelessWidget {
       },
       child: CustomScrollView(
         shrinkWrap: true,
-        slivers: _fieldSlivers(context, fields),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: layout.fieldsPadding,
+              child: Text(
+                layer != ProductViewLayers.buyLayer ? context.l10n.readDescription : context.l10n.fillAllTheFields,
+                style: TextStyle(
+                  fontSize: layout.sectionHeaderFontSize,
+                  fontWeight: .w700,
+                  color: context.appColorScheme.tertiary,
+                ),
+              ),
+            ),
+          ),
+          for (final field in fields)
+            SliverToBoxAdapter(
+              child: _BuyLayerFieldTile(
+                field: field,
+                isAdmin: isAdmin,
+                onUserInput: onUserInput,
+              ),
+            ),
+          if (fields.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(layout.padding),
+                child: MaterialShimeringPlaceHolder(
+                  width: double.maxFinite,
+                  height: layout.shimmerHeight,
+                  cornerRadius: layout.shimmerRadius,
+                  color: context.appColorScheme.surfaceContainerHigh,
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(child: SizedBox(height: layout.fieldsBottomSpacer)),
+        ],
       ),
     );
   }
+}
 
-  List<Widget> _fieldSlivers(BuildContext context, List<ProductField> fields) {
-    final sortedFields = [...fields]..sort((a, b) => a.orderToDisplay.compareTo(b.orderToDisplay));
-    List<Widget> result = [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: layout.fieldsPadding,
-          child: Text(
-            layer != ProductViewLayers.buyLayer ? context.l10n.readDescription : context.l10n.fillAllTheFields,
-            style: TextStyle(
-              fontSize: layout.sectionHeaderFontSize,
-              fontWeight: .w700,
-              color: context.appColorScheme.tertiary,
-            ),
-          ),
-        ),
-      ),
-    ];
-    for (var field in sortedFields) {
-      result.add(
-        SliverToBoxAdapter(
-          child: context.read<ProductViewCubit>().state.isAdmin
-              ? Stack(
-                  children: [
-                    _buildFieldWidget(context, field),
-                    Positioned(
-                      right: 3,
-                      child: Row(
-                        children: [
-                          if (field.isPriceImage)
-                            IconButton(
-                              onPressed: () {
-                                context.pushNamed(
-                                  'update_price_images_field_admin_panel_view',
-                                  pathParameters: {
-                                    'fieldId': field.id,
-                                    'productId': context.read<ProductViewCubit>().state.product!.id,
-                                  },
-                                );
-                              },
-                              icon: Icon(Icons.price_change_rounded),
-                              color: context.appColorScheme.errorContainer,
-                            ),
-                          Text(
-                            'Field\'s order - ${field.orderToDisplay}',
-                            style: TextStyle(
-                              color: context.appColorScheme.errorContainer,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              context.pushNamed(
-                                'update_field_admin_panel_view',
-                                pathParameters: {
-                                  'fieldId': field.id,
-                                  'productId': context.read<ProductViewCubit>().state.product!.id,
-                                },
-                              );
-                            },
-                            icon: Icon(Icons.settings),
-                            color: context.appColorScheme.errorContainer,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : _buildFieldWidget(context, field),
-        ),
-      );
-    }
-    if (fields.isEmpty) {
-      result.add(
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.all(layout.padding),
-            child: MaterialShimeringPlaceHolder(
-              width: double.maxFinite,
-              height: layout.shimmerHeight,
-              cornerRadius: layout.shimmerRadius,
-              color: context.appColorScheme.surfaceContainerHigh,
-            ),
-          ),
-        ),
-      );
-    }
-    result.add(SliverToBoxAdapter(child: SizedBox(height: layout.fieldsBottomSpacer)));
-    return result;
-  }
+/// Renders one display-ready buy-layer field and, for admins, its overlay
+/// controls. The bridge forwards the canonical EN field name so the cubit can
+/// map the picked RU label back to the EN key used by `priceImages`.
+class _BuyLayerFieldTile extends StatelessWidget {
+  final BuyLayerFieldData field;
+  final bool isAdmin;
+  final Function(String, String) onUserInput;
+  const _BuyLayerFieldTile({
+    required this.field,
+    required this.isAdmin,
+    required this.onUserInput,
+  });
 
-  /// Builds one field widget. The RU label/options are rendered, while the
-  /// bridge forwards the canonical EN [ProductField.fieldName] so the cubit can
-  /// map the received RU label back to the EN key used by `priceImages`.
-  Widget _buildFieldWidget(BuildContext context, ProductField field) {
-    return theAppWidgetBuilder(
-      collectedDataBridge: (p0, p1) => onUserInput(field.fieldName, p1),
+  @override
+  Widget build(BuildContext context) {
+    final fieldWidget = theAppWidgetBuilder(
+      collectedDataBridge: (p0, p1) => onUserInput(field.canonicalFieldName, p1),
       context: context,
-      fieldName: _displayFieldName(field),
+      fieldName: field.displayFieldName,
       handler: field.handler,
-      priceImages: _displayPriceImages(field),
-      expectedData: _displayOptions(field),
+      priceImages: field.displayPriceImages,
+      expectedData: field.displayOptions,
+      fieldDescription: field.displayDescription,
       isCupertino: false,
     );
-  }
+    if (!isAdmin) return fieldWidget;
 
-  String _displayFieldName(ProductField field) => field.fieldNameRu.isNotEmpty ? field.fieldNameRu : field.fieldName;
-
-  /// RU option labels, falling back to the EN option key when no RU value is
-  /// stored and to the price-image keys when there is no input list.
-  List<String>? _displayOptions(ProductField field) {
-    final inputList = field.fieldInputList;
-    if (inputList == null || inputList.isEmpty) {
-      return field.priceImages?.keys.toList();
-    }
-    return [
-      for (final entry in inputList.entries) entry.value.isNotEmpty ? entry.value : entry.key,
-    ];
-  }
-
-  /// Remaps `priceImages` from EN nominal keys to the RU labels rendered above,
-  /// so each radio row shows its own price instead of `null`.
-  Map<String, double>? _displayPriceImages(ProductField field) {
-    final prices = field.priceImages;
-    if (!field.isPriceImage || prices == null || prices.isEmpty) return null;
-    final inputList = field.fieldInputList;
-    if (inputList == null || inputList.isEmpty) return prices;
-
-    final displayPrices = <String, double>{};
-    for (final entry in inputList.entries) {
-      final price = prices[entry.key];
-      if (price == null) continue;
-      displayPrices[entry.value.isNotEmpty ? entry.value : entry.key] = price;
-    }
-    return displayPrices.isEmpty ? null : displayPrices;
+    return Stack(
+      children: [
+        fieldWidget,
+        Positioned(
+          right: 3,
+          child: Row(
+            children: [
+              if (field.isPriceImage)
+                IconButton(
+                  onPressed: () {
+                    context.pushNamed(
+                      'update_price_images_field_admin_panel_view',
+                      pathParameters: {
+                        'fieldId': field.id,
+                        'productId': context.read<ProductViewCubit>().state.product!.id,
+                      },
+                    );
+                  },
+                  icon: Icon(Icons.price_change_rounded),
+                  color: context.appColorScheme.errorContainer,
+                ),
+              Text(
+                'Field\'s order - ${field.orderToDisplay}',
+                style: TextStyle(
+                  color: context.appColorScheme.errorContainer,
+                ),
+              ),
+              IconButton(
+                onPressed: () {
+                  context.pushNamed(
+                    'update_field_admin_panel_view',
+                    pathParameters: {
+                      'fieldId': field.id,
+                      'productId': context.read<ProductViewCubit>().state.product!.id,
+                    },
+                  );
+                },
+                icon: Icon(Icons.settings),
+                color: context.appColorScheme.errorContainer,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -500,8 +477,11 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
               final precalculatedPrice = context.select<ProductViewCubit, double>(
                 (cubit) => cubit.state.precalculatedPrice,
               );
+              final formattedPrice = context.select<ProductViewCubit, String>(
+                (cubit) => cubit.state.formattedPrice,
+              );
               final highGraphics = FrostedEffectScope.maybeOf(context)?.highGraphics ?? false;
-              final isPlaceholder = precalculatedPrice == 0;
+              final isPlaceholder = precalculatedPrice <= 0;
               final tint = isPlaceholder ? context.appColorScheme.surfaceContainerHigh : context.appColorScheme.onPrimary;
               final rim = isPlaceholder
                   ? context.appColorScheme.surfaceContainer.withValues(alpha: highGraphics ? .5 : .95)
@@ -515,7 +495,7 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
                 color: tint,
                 border: FrostedBorderStyle.solid(border: Border.all(color: rim)),
                 child: Text(
-                  precalculatedPrice <= 0 ? '--' : _formatRubPrice(precalculatedPrice),
+                  formattedPrice,
                   overflow: .clip,
                   style: TextStyle(color: context.appColorScheme.primary),
                 ),
@@ -525,14 +505,5 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// Formats a RUB amount without trailing `.00` and with two decimals when a
-  /// fractional part exists (e.g. `431 ₽`, `98.90 ₽`).
-  String _formatRubPrice(double price) {
-    final rounded = double.parse(price.toStringAsFixed(2));
-    final isWhole = rounded == rounded.truncateToDouble();
-    final value = isWhole ? rounded.toStringAsFixed(0) : rounded.toStringAsFixed(2);
-    return '$value ₽';
   }
 }

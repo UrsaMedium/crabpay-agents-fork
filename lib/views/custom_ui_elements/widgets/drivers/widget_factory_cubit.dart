@@ -34,6 +34,18 @@ class WidgetFactoryLayout extends Equatable {
   /// Font size of the field titles.
   final double headerFontSize;
 
+  /// Font size of the hint shown under/above a field.
+  final double descriptionFontSize;
+
+  /// Padding around the field body when a hint is also rendered below it.
+  final EdgeInsets fieldBodyWithDescriptionPadding;
+
+  /// Padding around a hint rendered below an input or dropdown field.
+  final EdgeInsets bottomDescriptionPadding;
+
+  /// Padding around a hint rendered above a radio field.
+  final EdgeInsets radioDescriptionPadding;
+
   const WidgetFactoryLayout({
     required this.cornerRadius,
     required this.radioHeaderPadding,
@@ -43,6 +55,10 @@ class WidgetFactoryLayout extends Equatable {
     required this.fieldBodyPadding,
     required this.priceRightPadding,
     required this.headerFontSize,
+    required this.descriptionFontSize,
+    required this.fieldBodyWithDescriptionPadding,
+    required this.bottomDescriptionPadding,
+    required this.radioDescriptionPadding,
   });
 
   factory WidgetFactoryLayout.fromAppLayout(AppLayoutState layout) {
@@ -58,6 +74,10 @@ class WidgetFactoryLayout extends Equatable {
       fieldBodyPadding: EdgeInsets.only(left: edge, right: edge, bottom: edge),
       priceRightPadding: edge,
       headerFontSize: layout.bigFontSize,
+      descriptionFontSize: layout.smallFontSize,
+      fieldBodyWithDescriptionPadding: EdgeInsets.only(left: edge, right: edge, bottom: padding),
+      bottomDescriptionPadding: EdgeInsets.fromLTRB(edge * 1.25, 0, edge * 1.25, edge),
+      radioDescriptionPadding: EdgeInsets.fromLTRB(edge * 1.5, padding / 2, edge * 1.5, padding / 2),
     );
   }
 
@@ -71,6 +91,10 @@ class WidgetFactoryLayout extends Equatable {
     fieldBodyPadding,
     priceRightPadding,
     headerFontSize,
+    descriptionFontSize,
+    fieldBodyWithDescriptionPadding,
+    bottomDescriptionPadding,
+    radioDescriptionPadding,
   ];
 }
 
