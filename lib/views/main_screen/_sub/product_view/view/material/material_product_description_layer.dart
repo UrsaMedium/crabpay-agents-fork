@@ -1,14 +1,11 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/global_language_driver.dart';
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/markdown_style_sheet.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/drivers/description_wrapper_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:flutter_markdown_latex/flutter_markdown_latex.dart';
-import 'package:markdown/markdown.dart' as md;
 
 class MaterialProductDescriptionLayer extends StatelessWidget {
   final Function(ScrollNotification) onScrollAction;
@@ -23,11 +20,6 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final markdownStyle = appMarkdownStyleSheet(
-      bodyFontSize: layout.bodyFontSize,
-      headingFontSize: layout.sectionHeaderFontSize,
-    );
-    final latexTextStyle = TextStyle(fontSize: layout.bodyFontSize);
     final product = context.read<ProductViewCubit>().state.product!;
     final isEn = context.select<GlobalLanguageCubit, bool>((cubit) => cubit.state.isEn);
     final description = isEn ? product.descriptionEng : product.descriptionRu;
@@ -80,15 +72,14 @@ class MaterialProductDescriptionLayer extends StatelessWidget {
                                 context.l10n.description,
                                 style: TextStyle(fontWeight: .bold, fontSize: layout.sectionHeaderFontSize),
                               ),
-                              MarkdownBody(
-                                selectable: true,
-                                styleSheet: markdownStyle,
-                                data: description.isEmpty ? context.l10n.somethingWentWrongWithDescription : description,
-                                builders: {'latex': LatexElementBuilder(textStyle: latexTextStyle)},
-                                extensionSet: md.ExtensionSet(
-                                  [LatexBlockSyntax()],
-                                  [LatexInlineSyntax()],
-                                ),
+                              DescriptionWrapperDriver(
+                                description: description,
+                                emptyFallback: context.l10n.somethingWentWrongWithDescription,
+                                bodyFontSize: layout.bodyFontSize,
+                                headingFontSize: layout.sectionHeaderFontSize,
+                                containerRadius: layout.cornerRadius,
+                                containerPadding: EdgeInsets.all(layout.padding),
+                                paragraphSpacing: layout.padding / 2,
                               ),
                             ],
                           ),
