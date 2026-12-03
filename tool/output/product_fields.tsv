@@ -1,79 +1,72 @@
-productId	order	fieldName	isPriceImage	handler	priceImages	expectedData
-81b16a4c-cd7c-479c-900f-62cdb04e9ed9	0	Steam login	false	InputField		["Steam login"]
-81b16a4c-cd7c-479c-900f-62cdb04e9ed9	10	Steam RUB	true	InputField	{"Steam RUB":0.989}	["Steam RUB"]
-7e92af47-8681-472d-940f-c04b4ab803df	0	Steam login	false	InputField		["Steam login"]
-7e92af47-8681-472d-940f-c04b4ab803df	10	Steam KZT	true	InputField	{"Steam KZT":0.18}	["Steam KZT"]
-2cc61a51-62dc-4fb0-8d44-2813325ba1f6	0	Telegram @username	false	InputField		["Telegram @username"]
-2cc61a51-62dc-4fb0-8d44-2813325ba1f6	10	Stars	true	InputField	{"Stars":1.396}	["Stars"]
-e9c5574e-0330-4a31-ac15-a132a60e3e25	0	UID	false	InputField		["UID"]
-e9c5574e-0330-4a31-ac15-a132a60e3e25	10	Amount	true	RadioList	{"60 UC":82,"325 UC":422,"660 UC":842,"985 UC":1264,"1320 UC":1684,"1800 UC":2102,"2125 UC":2524,"2460 UC":2944,"3850 UC":4192,"4175 UC":4614,"4510 UC":5034,"8100 UC":8362,"16200 UC":16722}	["60 UC","325 UC","660 UC","985 UC","1320 UC","1800 UC","2125 UC","2460 UC","3850 UC","4175 UC","4510 UC","8100 UC","16200 UC"]
-59f017ae-ab6a-4963-9b1e-23c77187e4f1	0	UID	false	InputField		["UID"]
-59f017ae-ab6a-4963-9b1e-23c77187e4f1	10	Server	false	DropdownList		["Europe","America","Asia","HongKong/Taiwan/Macao"]
-59f017ae-ab6a-4963-9b1e-23c77187e4f1	20	Nominal	true	RadioList	{"60 Genesis crystals":96,"300 (+30) Genesis crystals":431,"980 (+110) Genesis crystals":1331,"1980 (+260) Genesis crystals":2666,"3280 (+600) Genesis crystals":4476,"6480 (+1600) Genesis crystals":9046,"Blessing of the welkin moon 30 days":431}	["60 Genesis crystals","300 (+30) Genesis crystals","980 (+110) Genesis crystals","1980 (+260) Genesis crystals","3280 (+600) Genesis crystals","6480 (+1600) Genesis crystals","Blessing of the welkin moon 30 days"]
-d0750144-cbac-4854-8b4c-596b1dc1260f	0	UID	false	InputField		["UID"]
-d0750144-cbac-4854-8b4c-596b1dc1260f	10	Server	false	DropdownList		["Europe","America","Asia","HongKong/Taiwan/Macao"]
-d0750144-cbac-4854-8b4c-596b1dc1260f	20	Nominal	true	RadioList	{"60 Oneric Shards":96,"300 (+30) Oneric Shards":431,"980 (+110) Oneric Shards":1331,"1980 (+260) Oneric Shards":2666,"3280 (+600) Oneric Shards":4756,"6480 (+1600) Oneric Shards":8566,"Supply Pass 30 days":431}	["60 Oneric Shards","300 (+30) Oneric Shards","980 (+110) Oneric Shards","1980 (+260) Oneric Shards","3280 (+600) Oneric Shards","6480 (+1600) Oneric Shards","Supply Pass 30 days"]
-74195226-6b65-4e96-a06d-c4a7104d09f4	0	UID	false	InputField		["UID"]
-74195226-6b65-4e96-a06d-c4a7104d09f4	10	Server	false	DropdownList		["Europe","America","Asia","HongKong/Taiwan/Macao"]
-74195226-6b65-4e96-a06d-c4a7104d09f4	20	Nominal	true	RadioList	{"60 Monochrome":96,"300 (+30) Monochrome":431,"980 (+110) Monochrome":1331,"1980 (+260) Monochrome":2666,"3280 (+600) Monochrome":4756,"6480 (+1600) Monochrome":8566,"Interknot-membership 30 days":431}	["60 Monochrome","300 (+30) Monochrome","980 (+110) Monochrome","1980 (+260) Monochrome","3280 (+600) Monochrome","6480 (+1600) Monochrome","Interknot-membership 30 days"]
-9dbf36cf-c6a4-432e-976c-2d818d236070	0	UID	false	InputField		["UID"]
-9dbf36cf-c6a4-432e-976c-2d818d236070	10	Server	false	DropdownList		["Europe","America","South-East Asia","Asia","Taiwan/Hong Kong/Macao"]
-9dbf36cf-c6a4-432e-976c-2d818d236070	20	Nominal	true	RadioList	{"60 Lunite":79,"300 (+30) Lunite":383,"980 (+110) Lunite":1154,"1980 (+260) Lunite":2284,"3280 (+600) Lunite":3779,"6480 (+1600) Lunite":7434,"Lunite Subscription":383}	["60 Lunite","300 (+30) Lunite","980 (+110) Lunite","1980 (+260) Lunite","3280 (+600) Lunite","6480 (+1600) Lunite","Lunite Subscription"]
-74392574-d67a-4c2f-8a62-edce26bef631	0	User ID	false	InputField		["User ID"]
-74392574-d67a-4c2f-8a62-edce26bef631	10	Server ID	false	InputField		["Server ID"]
-74392574-d67a-4c2f-8a62-edce26bef631	20	Nominal	true	RadioList	{"32 + 3 Diamonds":55,"50 + 5 Diamonds":87,"150 + 15 Diamonds":261,"250 + 25 Diamonds":434,"500 + 65 Diamonds":873,"1000 + 155 Diamonds":1745,"1500 + 265 Diamonds":2605,"2500 + 475 Diamonds":4345,"5000 + 1000 Diamonds":8670,"Diamond pass":173}	["32 + 3 Diamonds","50 + 5 Diamonds","150 + 15 Diamonds","250 + 25 Diamonds","500 + 65 Diamonds","1000 + 155 Diamonds","1500 + 265 Diamonds","2500 + 475 Diamonds","5000 + 1000 Diamonds","Diamond pass"]
-0411f9c7-6752-487b-92c7-dfaecffec1e9	0	User ID	false	InputField		["User ID"]
-0411f9c7-6752-487b-92c7-dfaecffec1e9	10	Server ID	false	InputField		["Server ID"]
-0411f9c7-6752-487b-92c7-dfaecffec1e9	20	Nominal	true	RadioList	{"13 + 1 Diamonds":23,"38 + 4 Diamonds":67,"78 + 8 Diamonds":123,"156 + 16 Diamonds":240,"234 + 23 Diamonds":348,"625 + 81 Diamonds":938,"1860 + 335 Diamonds":2833,"3099 + 589 Diamonds":4723,"4649 + 883 Diamonds":7123,"7740 + 1548 Diamonds":11823,"Diamond pass":153,"Twilight pass":798}	["13 + 1 Diamonds","38 + 4 Diamonds","78 + 8 Diamonds","156 + 16 Diamonds","234 + 23 Diamonds","625 + 81 Diamonds","1860 + 335 Diamonds","3099 + 589 Diamonds","4649 + 883 Diamonds","7740 + 1548 Diamonds","Diamond pass","Twilight pass"]
-83ac4a7d-1dac-4630-9d25-65b658a846c6	0	User ID	false	InputField		["User ID"]
-83ac4a7d-1dac-4630-9d25-65b658a846c6	10	Server ID	false	InputField		["Server ID"]
-83ac4a7d-1dac-4630-9d25-65b658a846c6	20	Nominal	true	RadioList	{"499 W-Gold":390,"999 W-Gold":780,"1999 W-Gold":1550,"2999 W-Gold":2325,"4999 W-Gold":3880,"9999 W-Gold":7840,"29999 W-Gold":23590}	["499 W-Gold","999 W-Gold","1999 W-Gold","2999 W-Gold","4999 W-Gold","9999 W-Gold","29999 W-Gold"]
-a8941222-0ccd-46f0-85bf-d3654a275db4	0	UID	false	InputField		["UID"]
-a8941222-0ccd-46f0-85bf-d3654a275db4	10	Amount	true	RadioList	{"100 Lattices":79,"500 Lattices":379,"1000 Lattices":754,"2180 Lattices":1504,"5680 Lattices":3754,"11680 Lattices":7504}	["100 Lattices","500 Lattices","1000 Lattices","2180 Lattices","5680 Lattices","11680 Lattices"]
-dbbfbf6e-181a-4513-92f9-425c7f0aaf9a	0	ID	false	InputField		["ID"]
-dbbfbf6e-181a-4513-92f9-425c7f0aaf9a	10	Nominal	true	RadioList	{"50 + 1 + 5 Gold":37,"100 + 5 + 11 Gold":71,"300 + 20 Gold":198,"300 + 20 + 32 Gold":210,"500 + 40 Gold":329,"500 + 40 + 54 Gold":350,"1000 + 100 Gold":658,"1000 + 100 + 110 Gold":697,"2000 + 260 Gold":1315,"2000 + 260 + 226 Gold":1392,"5000 + 800 Gold":3277,"5000 + 800 + 580 Gold":3477,"Strike Pass Elite":287,"Strike Pass Premium":637}	["50 + 1 + 5 Gold","100 + 5 + 11 Gold","300 + 20 Gold","300 + 20 + 32 Gold","500 + 40 Gold","500 + 40 + 54 Gold","1000 + 100 Gold","1000 + 100 + 110 Gold","2000 + 260 Gold","2000 + 260 + 226 Gold","5000 + 800 Gold","5000 + 800 + 580 Gold","Strike Pass Elite","Strike Pass Premium"]
-f9692230-e29d-414d-a641-eb37aec645ab	0	ID	false	InputField		["ID"]
-f9692230-e29d-414d-a641-eb37aec645ab	10	Amount	true	RadioList	{"18 Delta Coins":20,"3O Delta Coins":36,"6O Delta Coins":71,"32O Delta Coins":355,"46O Delta Coins":513,"75O Delta Coins":705,"148O Delta Coins":1405,"198O Delta Coins":1755,"395O Delta Coins":3505,"81OO Delta Coins":7000,"162OO Delta Coins":13990,"243OO Delta Coins":20960}	["18 Delta Coins","3O Delta Coins","6O Delta Coins","32O Delta Coins","46O Delta Coins","75O Delta Coins","148O Delta Coins","198O Delta Coins","395O Delta Coins","81OO Delta Coins","162OO Delta Coins","243OO Delta Coins"]
-b633f60c-37fe-47ab-a846-f00de6c2acd0	0	ID	false	InputField		["ID"]
-b633f60c-37fe-47ab-a846-f00de6c2acd0	10	Nominal	true	RadioList	{"60 Echo Beads":81,"180 Echo Beads":236,"300 + 30 Echo Beads":391,"600 + 68 Echo Beads":776,"900 + 115 Echo Beads":1166,"1800 + 268 Echo Beads":2326,"3000 + 458 Echo Beads":3841,"6000 + 1200 Echo Beads":7731,"12000 + 2400 Echo Beads":15431,"Monthly Pass":391,"Elite Battle Pass":776,"Premium Battle Pass":1541}	["60 Echo Beads","180 Echo Beads","300 + 30 Echo Beads","600 + 68 Echo Beads","900 + 115 Echo Beads","1800 + 268 Echo Beads","3000 + 458 Echo Beads","6000 + 1200 Echo Beads","12000 + 2400 Echo Beads","Monthly Pass","Elite Battle Pass","Premium Battle Pass"]
-0f12d6b5-c757-41d1-841a-d74930c851cb	0	UID	false	InputField		["UID"]
-0f12d6b5-c757-41d1-841a-d74930c851cb	10	Nominal	true	RadioList	{"110 Diamonds":72,"341 Diamonds":217,"572 Diamonds":352,"1166 Diamonds":706,"2398 Diamonds":1407,"6150 Diamonds":3562,"Weekly Membership":142,"Monthly Membership":512}	["110 Diamonds","341 Diamonds","572 Diamonds","1166 Diamonds","2398 Diamonds","6150 Diamonds","Weekly Membership","Monthly Membership"]
-a1321c65-ac12-4426-bb26-9ba0f05edcf3	0	User ID	false	InputField		["User ID"]
-a1321c65-ac12-4426-bb26-9ba0f05edcf3	10	Region	false	DropdownList		["Europe","North America","South America","Sotheast Asia","Japan","Korea","Taiwan/HK"]
-a1321c65-ac12-4426-bb26-9ba0f05edcf3	20	Server	false	InputField		["Server"]
-a1321c65-ac12-4426-bb26-9ba0f05edcf3	30	Nominal	true	RadioList	{"62 Crystgin":88,"339 Crystgin":438,"1120 Crystgin":1308,"2340 Crystgin":2613,"3979 Crystgin":4353,"8075 Crystgin":8703,"Meta Pass":438,"Battle Pass (Advanced)":873}	["62 Crystgin","339 Crystgin","1120 Crystgin","2340 Crystgin","3979 Crystgin","8075 Crystgin","Meta Pass","Battle Pass (Advanced)"]
-17fa9d6b-9d36-4d69-8fde-e9c237ccb866	0	ID	false	InputField		["ID"]
-17fa9d6b-9d36-4d69-8fde-e9c237ccb866	10	Server	false	DropdownList		["Europe","North America","Asia"]
-17fa9d6b-9d36-4d69-8fde-e9c237ccb866	20	Nominal	true	RadioList	{"60 + 6 Echoes":83,"305 + 30 Echoes":423,"690 + 69 Echoes":843,"2025 + 202 Echoes":2743,"3330 + 333 Echoes":4218,"6590 + 659 Echoes":8433}	["60 + 6 Echoes","305 + 30 Echoes","690 + 69 Echoes","2025 + 202 Echoes","3330 + 333 Echoes","6590 + 659 Echoes"]
-21d76c51-6d75-4281-ab01-ac5be0d3335f	0	ID	false	InputField		["ID"]
-21d76c51-6d75-4281-ab01-ac5be0d3335f	10	Nominal	true	RadioList	{"100 Bonds":90,"500 + 10 Bonds":435,"1000 + 40 Bonds":865,"2500 + 125 Bonds":2160,"5000 + 300 Bonds":4320,"10000 + 800 Bonds":8640}	["100 Bonds","500 + 10 Bonds","1000 + 40 Bonds","2500 + 125 Bonds","5000 + 300 Bonds","10000 + 800 Bonds"]
-44c596d0-cd02-4791-9ff8-6d855c1d50da	0	UID	false	InputField		["UID"]
-44c596d0-cd02-4791-9ff8-6d855c1d50da	10	Server	false	DropdownList		["Europe","America","Asia"]
-44c596d0-cd02-4791-9ff8-6d855c1d50da	20	Nominal	true	RadioList	{"5 RC (Android)":65,"28 RC (Android)":311,"34 RC (Android)":390,"59 RC (Android)":634,"71 RC (Android)":758,"119 RC (Android)":1285,"299 RC (Android)":3225,"600 RC (Android)":6385,"5 RC (iOS)":65,"28 RC (iOS)":311,"34 RC (iOS)":390,"59 RC (iOS)":634,"71 RC (iOS)":758,"119 RC (iOS)":1285,"299 RC (iOS)":3225,"600 RC (iOS)":6385}	["5 RC (Android)","28 RC (Android)","34 RC (Android)","59 RC (Android)","71 RC (Android)","119 RC (Android)","299 RC (Android)","600 RC (Android)","5 RC (iOS)","28 RC (iOS)","34 RC (iOS)","59 RC (iOS)","71 RC (iOS)","119 RC (iOS)","299 RC (iOS)","600 RC (iOS)"]
-dbbed27b-c22b-44c4-beb7-3ddc100765f2	0	ID	false	InputField		["ID"]
-dbbed27b-c22b-44c4-beb7-3ddc100765f2	10	Nominal	true	RadioList	{"60 Bonds":77,"310 + 25 Bonds":377,"630 + 45 Bonds":752,"1580 + 110 Bonds":1877,"3200 + 200 Bonds":3757,"6500 + 320 Bonds":7497,"Advanced Battle Pass Monthly Activation":92,"Premium Battle Pass Monthly Activation":357,"Bulletproof Case":212,"Composite Case":622}	["60 Bonds","310 + 25 Bonds","630 + 45 Bonds","1580 + 110 Bonds","3200 + 200 Bonds","6500 + 320 Bonds","Advanced Battle Pass Monthly Activation","Premium Battle Pass Monthly Activation","Bulletproof Case","Composite Case"]
-e69e64da-1201-48b8-b8a0-f38ea59acf8c	0	Space ID	false	InputField		["Space ID"]
-e69e64da-1201-48b8-b8a0-f38ea59acf8c	10	Nominal	true	RadioList	{"100 + 28 Goldstar":58,"300 + 95 Goldstar":174,"500 + 20 Goldstar":287,"1000 + 360 Goldstar":574,"2000 + 760 Goldstar":1146,"5000 + 2000 Goldstar":2863}	["100 + 28 Goldstar","300 + 95 Goldstar","500 + 20 Goldstar","1000 + 360 Goldstar","2000 + 760 Goldstar","5000 + 2000 Goldstar"]
-3ed1aee2-38ff-40a5-9b22-6043c3019eb1	0	ID	false	InputField		["ID"]
-3ed1aee2-38ff-40a5-9b22-6043c3019eb1	10	Nominal	true	RadioList	{"100 Diamonds":82,"500 Diamonds":402,"1000 Diamonds":802,"2000 Diamonds":1657,"5000 Diamonds":4022,"10000 Diamonds":8042}	["100 Diamonds","500 Diamonds","1000 Diamonds","2000 Diamonds","5000 Diamonds","10000 Diamonds"]
-c26db79d-64b3-49cd-9525-72ad8df9f50f	0	NO	false	InputField		["NO"]
-c26db79d-64b3-49cd-9525-72ad8df9f50f	10	Nominal	true	RadioList	{"60 Coupons":77,"300 Coupons":377,"980 Coupons":1127,"1980 Coupons":2242,"3280 Coupons":3727,"6480 Coupons":7417,"Membership (exclusive)":392,"Rename Card":792,"First Top-Up Pack":84}	["60 Coupons","300 Coupons","980 Coupons","1980 Coupons","3280 Coupons","6480 Coupons","Membership (exclusive)","Rename Card","First Top-Up Pack"]
-754698b8-7b25-46b2-8e92-e6de0b12b596	0	Hunter No	false	InputField		["Hunter No"]
-754698b8-7b25-46b2-8e92-e6de0b12b596	10	Server	false	DropdownList		["Europe","America","Asia"]
-754698b8-7b25-46b2-8e92-e6de0b12b596	20	Nominal	true	RadioList	{"60 Crystals":74,"300 Crystals + 30 Diamonds":377,"450 Crystals + 90 Diamonds":527,"980 Crystals + 150 Diamonds":1141,"1980 Crystals + 360 Diamonds":2287,"3280 Crystals + 720 Diamonds":3669,"6480 Crystals + 1600 Diamonds":7489,"Aurum Pass":377,"Companionship Pack":1424}	["60 Crystals","300 Crystals + 30 Diamonds","450 Crystals + 90 Diamonds","980 Crystals + 150 Diamonds","1980 Crystals + 360 Diamonds","3280 Crystals + 720 Diamonds","6480 Crystals + 1600 Diamonds","Aurum Pass","Companionship Pack"]
-0348fc7b-c309-4f3e-a54a-d8d35fe9b0c6	0	UID	false	InputField		["UID"]
-0348fc7b-c309-4f3e-a54a-d8d35fe9b0c6	10	Server	false	DropdownList		["Avrora","Lexington","Sandy","Washington","Amagi","Little Enterprise","Belfast"]
-0348fc7b-c309-4f3e-a54a-d8d35fe9b0c6	20	Nominal	true	RadioList	{"60 Gems":82,"300 Gems":382,"600 Gems":757,"1200 Gems":1572,"2400 Gems":3207}	["60 Gems","300 Gems","600 Gems","1200 Gems","2400 Gems"]
-86aa3073-f833-4239-b313-15ca5fcf079a	0	ID	false	InputField		["ID"]
-86aa3073-f833-4239-b313-15ca5fcf079a	10	Nominal	true	RadioList	{"80 A-Coins":68,"400 A-Coins":339,"800 A-Coins":593,"1600 A-Coins":1101,"4000 A-Coins":2708,"8000 A-Coins":5073,"14000 A-Coins":8448,"20 Fortunte Keys":1778,"40 Fortune Keys":3378,"500 Pilot Marks":148,"2500 Pilot Marks":683,"5000 ImplantParts":343,"25000 ImplantParts":1628}	["80 A-Coins","400 A-Coins","800 A-Coins","1600 A-Coins","4000 A-Coins","8000 A-Coins","14000 A-Coins","20 Fortunte Keys","40 Fortune Keys","500 Pilot Marks","2500 Pilot Marks","5000 ImplantParts","25000 ImplantParts"]
-8c5ee503-d000-48f4-a93e-828daa5a8731	0	UID	false	InputField		["UID"]
-8c5ee503-d000-48f4-a93e-828daa5a8731	10	Nominal	true	RadioList	{"16 Tokens":17,"80 Tokens":80,"240 Tokens":232,"400 Tokens":387,"560 Tokens":537,"800 + 30 Tokens":782,"1200 + 45 Tokens":1152,"2400 + 108 Tokens":2317,"4000 + 180 Tokens":3857,"8000 + 360 Tokens":7687}	["16 Tokens","80 Tokens","240 Tokens","400 Tokens","560 Tokens","800 + 30 Tokens","1200 + 45 Tokens","2400 + 108 Tokens","4000 + 180 Tokens","8000 + 360 Tokens"]
-3f6a2b77-1a2d-4a1e-84c2-9ba1e5f9e1bb	0	ID	false	InputField		["ID"]
-3f6a2b77-1a2d-4a1e-84c2-9ba1e5f9e1bb	10	Nominal	true	RadioList	{"20 + 1 Dragon Crystals":78,"120 + 6 Dragon Crystals":383,"280 + 14 Dragon Crystals":768,"560 + 28 Dragon Crystals":1588,"1480 + 74 Dragon Crystals":3853,"3000 + 150 Dragon Crystals":7708,"Esperia Classic Gazette":383,"Esperia Premium Gazette":1203}	["20 + 1 Dragon Crystals","120 + 6 Dragon Crystals","280 + 14 Dragon Crystals","560 + 28 Dragon Crystals","1480 + 74 Dragon Crystals","3000 + 150 Dragon Crystals","Esperia Classic Gazette","Esperia Premium Gazette"]
-5eb6a686-1b6c-409e-9c41-65bf52b0d1e6	0	UID	false	InputField		["UID"]
-5eb6a686-1b6c-409e-9c41-65bf52b0d1e6	10	Nominal	true	RadioList	{"60 Ultracubes":64,"300 (+30) Ultracubes":309,"980 (+150) Ultracubes":959,"1980 (+400) Ultracubes":1914,"3280 (+700) Ultracubes":3182,"6480 (+1600) Ultracubes":5744,"Black Key VIP 30 days":309,"Weekly Arrest Pack":65,"Monthly Arrest Pack I":959,"Monthly Arrest Pack II":1694}	["60 Ultracubes","300 (+30) Ultracubes","980 (+150) Ultracubes","1980 (+400) Ultracubes","3280 (+700) Ultracubes","6480 (+1600) Ultracubes","Black Key VIP 30 days","Weekly Arrest Pack","Monthly Arrest Pack I","Monthly Arrest Pack II"]
-f35ed17a-6625-4857-b753-c354987ad8a0	0	UID	false	InputField		["UID"]
-f35ed17a-6625-4857-b753-c354987ad8a0	10	Server	false	DropdownList		["Europe/Middle East/Africa/Asia (EMEA & APAC)","America (NA & LATAM)"]
-f35ed17a-6625-4857-b753-c354987ad8a0	20	Nominal	true	RadioList	{"60 Silver":75,"300 (+10) Silver":375,"600 (+30) Silver":750,"1500 (+150) Silver":1865,"3000 (+450) Silver":3725,"6000 (+1200) Silver":7445}	["60 Silver","300 (+10) Silver","600 (+30) Silver","1500 (+150) Silver","3000 (+450) Silver","6000 (+1200) Silver"]
-e059b96e-e4b6-4130-bfd3-44ec5fa75087	0	UID	false	InputField		["UID"]
-e059b96e-e4b6-4130-bfd3-44ec5fa75087	10	Nominal	true	RadioList	{"110 Diamonds":91,"231 Diamonds":182,"583 Diamonds":453,"645 Diamonds":543,"1188 Diamonds":904,"2420 Diamonds":1806,"Weekly Membership":171,"Monthly Membership":801}	["110 Diamonds","231 Diamonds","583 Diamonds","645 Diamonds","1188 Diamonds","2420 Diamonds","Weekly Membership","Monthly Membership"]
+productId	order_to_display	field_name	field_name_ru	is_price_image	handler	field_description_ru	field_description_eng
+8b207280-0404-4282-92c5-232c7ab7f2d8	0	My steam login (not nickname)	Логин steam (не ник)	false	InputField	Логин от стима - это имя аккаунта по котрому вы входите в стим (не ник). Также узнать можно в Об аккаунте в самом стиме (https://store.steampowered.com/account).	Steam login is what you use to log in to steam. You can also find in Account details in steam.
+8b207280-0404-4282-92c5-232c7ab7f2d8	10	STEAM RUB	STEAM RUB	true	InputField		
+01d15af0-f3e9-443e-bd91-06106ebec18d	0	My steam login (not nickname)	Логин steam (не ник)	false	InputField	Логин от стима - это имя аккаунта по котрому вы входите в стим (не ник). Также узнать можно в Об аккаунте в самом стиме (https://store.steampowered.com/account).	Steam login is what you use to log in to steam. You can also find in Account details in steam.
+01d15af0-f3e9-443e-bd91-06106ebec18d	10	STEAM KZT	STEAM KZT	true	InputField		
+65f20f80-6216-4a50-ad16-ea4a6564ecfb	0	Telegram @username	Telegram @username	false	InputField		
+65f20f80-6216-4a50-ad16-ea4a6564ecfb	10	Stars	Звёзд	true	InputField		
+67dec616-f62e-45ee-bf15-603fd37225ce	0	UID	UID	false	InputField		
+67dec616-f62e-45ee-bf15-603fd37225ce	10	Amount	Количество	true	RadioList		
+260142c2-5871-497d-a5a6-629783cbbbfd	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+260142c2-5871-497d-a5a6-629783cbbbfd	10	Server	Сервер	false	DropdownList		
+260142c2-5871-497d-a5a6-629783cbbbfd	20	Nominal	Товар	true	RadioList		
+3c1fe1f6-81fa-415d-b657-42dca295f282	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+3c1fe1f6-81fa-415d-b657-42dca295f282	10	Server	Сервер	false	DropdownList		
+3c1fe1f6-81fa-415d-b657-42dca295f282	20	Nominal	Товар	true	RadioList		
+c17fd4a2-64d6-428f-8217-7d6b82c84861	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+c17fd4a2-64d6-428f-8217-7d6b82c84861	10	Server	Сервер	false	DropdownList		
+c17fd4a2-64d6-428f-8217-7d6b82c84861	20	Nominal	Товар	true	RadioList		
+22b4c79d-6ad9-42c5-b9c0-573ef5400ccd	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+22b4c79d-6ad9-42c5-b9c0-573ef5400ccd	10	Server	Сервер	false	DropdownList		
+22b4c79d-6ad9-42c5-b9c0-573ef5400ccd	20	Nominal	Товар	true	RadioList		
+a9c6bc11-3bda-453d-a2da-745ba222e8be	0	User ID	ID Игрока	false	InputField		
+a9c6bc11-3bda-453d-a2da-745ba222e8be	10	Server ID	ID Сервера	false	InputField		
+a9c6bc11-3bda-453d-a2da-745ba222e8be	20	Nominal	Товар	true	RadioList		
+205cfabf-af6a-44a6-9485-920e5df91985	0	User ID	ID Игрока	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+205cfabf-af6a-44a6-9485-920e5df91985	10	Server ID	ID Сервера	false	InputField		
+205cfabf-af6a-44a6-9485-920e5df91985	20	Nominal	Товар	true	RadioList		
+21ab527d-537b-49e9-8a27-d014e2d4b852	0	User ID	ID Игрока	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+21ab527d-537b-49e9-8a27-d014e2d4b852	10	Server ID	ID Сервера	false	InputField		
+21ab527d-537b-49e9-8a27-d014e2d4b852	20	Nominal	Товар	true	RadioList		
+9d94839b-5085-4222-9fc9-564ce5abbffb	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+9d94839b-5085-4222-9fc9-564ce5abbffb	10	Amount	Количество	true	RadioList		
+c77034f0-cdf5-4ffa-abd0-f461c8a5208e	0	ID	ID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+c77034f0-cdf5-4ffa-abd0-f461c8a5208e	10	Nominal	Товар	true	RadioList		
+6c9c540b-e72a-4a08-86b9-a10aaeab5299	0	ID	ID	false	InputField	Id из игры, можно найти в профиле	Id from game
+6c9c540b-e72a-4a08-86b9-a10aaeab5299	10	Amount	Количество	true	RadioList		
+eddb5b0a-223a-4273-afef-5039acec66a0	0	ID	ID	false	InputField		
+eddb5b0a-223a-4273-afef-5039acec66a0	10	Nominal	Товар	true	RadioList		
+62cf808b-2dd4-4362-91f9-c173bc55d725	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+62cf808b-2dd4-4362-91f9-c173bc55d725	10	Nominal	Товар	true	RadioList		
+2eb06c1b-8df7-4d63-987b-6ab46c532b63	0	ID	ID	false	InputField	ID из игры	ID from game
+2eb06c1b-8df7-4d63-987b-6ab46c532b63	10	Server	Сервер	false	DropdownList		
+2eb06c1b-8df7-4d63-987b-6ab46c532b63	20	Nominal	Товар	true	RadioList		
+c5999f9b-7b95-4b12-bc55-92943205ea5b	0	ID	ID	false	InputField	OpenId из игры, можно найти в профиле (центре аккаунта)	OpenId from game profile
+c5999f9b-7b95-4b12-bc55-92943205ea5b	10	Nominal	Товар	true	RadioList		
+70b7fa29-1641-4c34-be3c-b8b460f1b412	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+70b7fa29-1641-4c34-be3c-b8b460f1b412	10	Server	Сервер	false	DropdownList		
+70b7fa29-1641-4c34-be3c-b8b460f1b412	20	Nominal	Товар	true	RadioList		
+6cd2d922-65ac-459b-94f8-8e8c09ee9a36	0	ID	ID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+6cd2d922-65ac-459b-94f8-8e8c09ee9a36	10	Nominal	Товар	true	RadioList		
+c8bea098-9516-4974-ba8b-1396bf4c4fc6	0	Space ID	Space ID	false	InputField	Space ID из игры, можно найти в профиле	Space ID from game profile
+c8bea098-9516-4974-ba8b-1396bf4c4fc6	10	Nominal	Товар	true	RadioList		
+f72229dc-f936-4fc9-af04-cd4fb170c431	0	ID	ID	false	InputField	ID шефа из игры	ID from game
+f72229dc-f936-4fc9-af04-cd4fb170c431	10	Nominal	Товар	true	RadioList		
+ae733a75-9ab8-445c-9f42-ee5a2292775e	0	NO	ID	false	InputField	ID из профиля игры	NO from game profile
+ae733a75-9ab8-445c-9f42-ee5a2292775e	10	Nominal	Товар	true	RadioList		
+1346e848-f03d-402c-befb-072879215f35	0	Hunter No	Hunter No	false	InputField	Hunter No из игры	Hunter No from game
+1346e848-f03d-402c-befb-072879215f35	10	Server	Сервер	false	DropdownList		
+1346e848-f03d-402c-befb-072879215f35	20	Nominal	Товар	true	RadioList		
+07fb922d-ae75-4639-8577-ffa542fbad2c	0	UID	UID	false	InputField	ID из игры, можно найти в профиле	ID from game profile
+07fb922d-ae75-4639-8577-ffa542fbad2c	10	Server	Сервер	false	DropdownList		
+07fb922d-ae75-4639-8577-ffa542fbad2c	20	Nominal	Товар	true	RadioList		
+8d92a0d1-00ad-4dd4-9a15-ce2f6662dab2	0	ID	ID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+8d92a0d1-00ad-4dd4-9a15-ce2f6662dab2	10	Nominal	Товар	true	RadioList		
+4d4de056-f16d-4581-9c15-d824799ce225	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+4d4de056-f16d-4581-9c15-d824799ce225	10	Nominal	Товар	true	RadioList		
+215d0f20-5d19-4b40-9505-726ce84fcc49	0	ID	ID	false	InputField	ID из игры	ID from game
+215d0f20-5d19-4b40-9505-726ce84fcc49	10	Nominal	Товар	true	RadioList		
+6630b3bb-3472-4cbc-b75a-8314d90a9d23	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+6630b3bb-3472-4cbc-b75a-8314d90a9d23	10	Nominal	Товар	true	RadioList		
+59a35fe7-9c2b-40d1-82bc-fbea6d35c650	0	UID	UID	false	InputField	UID из игры, можно найти в профиле	UID from game profile
+59a35fe7-9c2b-40d1-82bc-fbea6d35c650	10	Nominal	Товар	true	RadioList		

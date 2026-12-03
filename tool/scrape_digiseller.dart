@@ -6,33 +6,64 @@ import 'package:uuid/uuid.dart';
 
 const _sellerId = 1159210;
 const _api = 'https://api.digiseller.com/api';
-const _currencies = 'rubDefault';
 const _categories = {'Mobile Game', 'Service'};
 
 class _Meta {
   final String name;
   final String category;
+  final String? shortEn;
+  final String? shortRu;
 
-  const _Meta(this.name, this.category);
+  const _Meta(this.name, this.category, {this.shortEn, this.shortRu});
 }
 
 const _meta = <String, _Meta>{
-  '4172384': _Meta('Steam RU and CIS', 'Service'),
-  '5226638': _Meta('Steam KZ and CIS', 'Service'),
-  '5275956': _Meta('Telegram Stars', 'Service'),
+  '4172384': _Meta(
+    'Steam RU and CIS',
+    'Service',
+    shortEn: 'Top-up | Autodelivery',
+    shortRu: 'Пополнение | Автодоставка',
+  ),
+  '5226638': _Meta(
+    'Steam KZ and CIS',
+    'Service',
+    shortEn: 'Top-up | Autodelivery',
+    shortRu: 'Пополнение | Автодоставка',
+  ),
+  '5275956': _Meta(
+    'Telegram Stars',
+    'Service',
+    shortEn: 'by @username | Automatic delivery',
+    shortRu: 'по @username | Автодоставка',
+  ),
   '4417543': _Meta('PUBG mobile', 'Mobile Game'),
   '5959080': _Meta('Genshin Impact', 'Mobile Game'),
   '6404737': _Meta('Honkai Star Rail', 'Mobile Game'),
   '6405121': _Meta('Zenless Zone Zero', 'Mobile Game'),
   '5139575': _Meta('Wuthering Waves', 'Mobile Game'),
-  '4952542': _Meta('Mobile Legends RU', 'Mobile Game'),
-  '4650128': _Meta('Mobile Legends Global', 'Mobile Game'),
+  '4952542': _Meta(
+    'Mobile Legends RU',
+    'Mobile Game',
+    shortEn: 'Diamonds / Pass | by UID | Auto',
+    shortRu: 'Алмазы / Пропуск | по ID | Авто',
+  ),
+  '4650128': _Meta(
+    'Mobile Legends Global',
+    'Mobile Game',
+    shortEn: 'Diamonds / Pass | by UID | Auto',
+    shortRu: 'Алмазы / Пропуск | по ID | Авто',
+  ),
   '4984546': _Meta('Watcher Of Realms', 'Mobile Game'),
   '4788059': _Meta('Marvel Rivals', 'Mobile Game'),
   '4681339': _Meta('Blood Strike', 'Mobile Game'),
   '4795995': _Meta('Delta Force', 'Mobile Game'),
   '5663640': _Meta('Where Winds Meet', 'Mobile Game'),
-  '5381526': _Meta('Free Fire RU and CIS', 'Mobile Game'),
+  '5381526': _Meta(
+    'Free Fire RU and CIS',
+    'Mobile Game',
+    shortEn: 'Diamonds | by UID | Autodelivery',
+    shortRu: 'Алмазы | по UID | Автодоставка',
+  ),
   '4796092': _Meta('Once Human', 'Mobile Game'),
   '5062486': _Meta('Identity V', 'Mobile Game'),
   '4705898': _Meta('Arena Breakout Infinite', 'Mobile Game'),
@@ -41,50 +72,88 @@ const _meta = <String, _Meta>{
   '5061592': _Meta('Super Sus', 'Mobile Game'),
   '5303678': _Meta('State Of Survival', 'Mobile Game'),
   '5250357': _Meta('Life Makeover', 'Mobile Game'),
-  '5063110': _Meta('Love And Deepspace', 'Mobile Game'),
+  '5063110': _Meta(
+    'Love And Deepspace',
+    'Mobile Game',
+    shortEn: 'Crystals / AurumPass | by ID',
+    shortRu: 'Кристаллы / Пропуск | по ID | Автодоставка',
+  ),
   '5303684': _Meta('Azur Lane', 'Mobile Game'),
   '5431874': _Meta('Mech Arena', 'Mobile Game'),
   '4832312': _Meta('Honor Of Kings', 'Mobile Game'),
-  '5102636': _Meta('Afk Journey', 'Mobile Game'),
+  '5102636': _Meta('Afk Journey', 'Mobile Game', shortEn: 'Crystals / Gazette | by ID'),
   '5250623': _Meta('Path To Nowhere', 'Mobile Game'),
   '5399785': _Meta('Destiny Rising', 'Mobile Game'),
-  '5059168': _Meta('Free Fire Global', 'Mobile Game'),
+  '5059168': _Meta(
+    'Free Fire Global',
+    'Mobile Game',
+    shortEn: 'Diamonds | by UID | Autodelivery',
+    shortRu: 'Алмазы | по UID | Автодоставка',
+  ),
 };
 
-const _textLabelOverrides = <String, String>{'4172384': 'Steam login', '5226638': 'Steam login'};
+/// Digiseller returns the unit name in Russian even for `en-US`; override those.
+const _unitLabelEnOverrides = <String, String>{'5275956': 'Stars'};
 
-const _unitLabelOverrides = <String, String>{'4172384': 'Steam RUB', '5226638': 'Steam KZT', '5275956': 'Stars'};
+class _FieldInputItem {
+  final String value;
+  final String valueRu;
+  final int order;
+
+  const _FieldInputItem({required this.value, required this.valueRu, required this.order});
+}
+
+class _PriceImageRow {
+  final String nominal;
+  final String value;
+
+  const _PriceImageRow({required this.nominal, required this.value});
+}
 
 class _Field {
   final int order;
-  final String name;
+  final String fieldName;
+  final String fieldNameRu;
   final bool isPriceImage;
   final String handler;
-  final Map<String, num>? priceImages;
-  final List<String> expectedData;
+  final String? descriptionRu;
+  final String? descriptionEng;
+  final List<_FieldInputItem> inputList;
+  final List<_PriceImageRow> priceImages;
 
   const _Field({
     required this.order,
-    required this.name,
+    required this.fieldName,
+    required this.fieldNameRu,
     required this.isPriceImage,
     required this.handler,
+    required this.descriptionRu,
+    required this.descriptionEng,
+    required this.inputList,
     required this.priceImages,
-    required this.expectedData,
   });
 }
 
 class _Product {
   final String digisellerId;
   final String name;
-  final String description;
+  final String descriptionRu;
+  final String descriptionEng;
+  final String shortDescriptionRu;
+  final String shortDescriptionEng;
   final String category;
+  final String adPrice;
   final List<_Field> fields;
 
   const _Product({
     required this.digisellerId,
     required this.name,
-    required this.description,
+    required this.descriptionRu,
+    required this.descriptionEng,
+    required this.shortDescriptionRu,
+    required this.shortDescriptionEng,
     required this.category,
+    required this.adPrice,
     required this.fields,
   });
 
@@ -129,9 +198,12 @@ Future<void> main(List<String> args) async {
   File('${dir.path}/seed_digiseller_products.sql').writeAsStringSync(_buildSql(products, productIds, uuid));
   File('${dir.path}/products.tsv').writeAsStringSync(_buildProductsTsv(products, productIds));
   File('${dir.path}/product_fields.tsv').writeAsStringSync(_buildFieldsTsv(products, productIds));
+  File('${dir.path}/field_input_list.tsv').writeAsStringSync(_buildInputListTsv(products));
+  File('${dir.path}/price_images.tsv').writeAsStringSync(_buildPriceImagesTsv(products));
 
   final fieldCount = products.fold<int>(0, (sum, p) => sum + p.fields.length);
-  stdout.writeln('Done: ${products.length} products, $fieldCount fields -> ${dir.path}');
+  final priceCount = products.fold<int>(0, (sum, p) => sum + p.fields.fold<int>(0, (n, f) => n + f.priceImages.length));
+  stdout.writeln('Done: ${products.length} products, $fieldCount fields, $priceCount price images -> ${dir.path}');
 }
 
 Future<Map<String, dynamic>> _getJsonp(http.Client client, Uri url) async {
@@ -167,27 +239,83 @@ Future<Map<String, dynamic>> _fetchProduct(http.Client client, String id, String
 _Product _buildProduct(String id, Map<String, dynamic> ru, Map<String, dynamic> en) {
   final meta = _meta[id];
   if (meta == null) stderr.writeln('WARNING: no metadata for $id, using fallback name and category');
-  final name = meta?.name ?? (en['name'] as String).split('|').first.trim();
+
+  final fullEn = (en['name'] as String? ?? '').trim();
+  final fullRu = (ru['name'] as String? ?? '').trim();
+  final fallbackName = fullEn.split('|').first.trim();
+  final name = meta?.name ?? (fallbackName.isEmpty ? fullRu.split('|').first.trim() : fallbackName);
   final category = meta?.category ?? 'Mobile Game';
+
+  final descriptionRu = _cleanDescription(
+    ru['info'] as String? ?? '',
+    ru['add_info'] as String? ?? '',
+    'Дополнительная информация:',
+  );
+  var descriptionEng = _cleanDescription(
+    en['info'] as String? ?? '',
+    en['add_info'] as String? ?? '',
+    'Additional information:',
+  );
+  if (descriptionEng.isEmpty) {
+    stderr.writeln('WARNING: $id has no English description, falling back to Russian');
+    descriptionEng = descriptionRu;
+  }
 
   return _Product(
     digisellerId: id,
     name: name,
-    description: _cleanDescription(ru['info'] as String? ?? '', ru['add_info'] as String? ?? ''),
+    descriptionRu: descriptionRu,
+    descriptionEng: descriptionEng,
+    shortDescriptionRu: meta?.shortRu ?? _shortDescription(fullRu, name),
+    shortDescriptionEng: meta?.shortEn ?? _shortDescription(fullEn, name),
     category: category,
+    adPrice: _adPrice(id, ru, en),
     fields: _buildFields(id, ru, en),
   );
+}
+
+String _adPrice(String id, Map<String, dynamic> ru, Map<String, dynamic> en) {
+  if (ru['collection'] == 'unit') {
+    final amount = _asNum((ru['prices_unit'] as Map?)?['unit_amount']);
+    if (amount == null || amount <= 0) throw StateError('Unit product $id has no prices_unit.unit_amount');
+    return _formatNumber(amount);
+  }
+
+  final base = _asNum(((ru['prices'] as Map?)?['initial'] as Map?)?['RUB']);
+  if (base == null) throw StateError('Product $id has no prices.initial.RUB');
+
+  num? lowest;
+  for (final option in (en['options'] as List? ?? const [])) {
+    final o = option as Map<String, dynamic>;
+    if (o['type'] != 'radio') continue;
+    for (final variant in (o['variants'] as List? ?? const [])) {
+      final v = variant as Map<String, dynamic>;
+      if ((v['visible'] ?? 1) == 0) continue;
+      final price = _roundPrice(base + (_asNum(v['modify_value']) ?? 0));
+      if (lowest == null || price < lowest) lowest = price;
+    }
+  }
+  return _formatPrice(lowest ?? base);
 }
 
 List<_Field> _buildFields(String id, Map<String, dynamic> ru, Map<String, dynamic> en) {
   final fields = <_Field>[];
   var order = 0;
-  final base = ((ru['prices'] as Map?)?['initial'] as Map?)?['RUB'] as num?;
+  final base = _asNum(((ru['prices'] as Map?)?['initial'] as Map?)?['RUB']);
+  final ruOptions = <String, Map<String, dynamic>>{};
+  for (final option in (ru['options'] as List? ?? const [])) {
+    final map = (option as Map).cast<String, dynamic>();
+    ruOptions[map['id'].toString()] = map;
+  }
 
   for (final option in (en['options'] as List? ?? const [])) {
     final o = option as Map<String, dynamic>;
     final type = o['type'] as String;
     final label = (o['label'] as String).trim();
+    final ruOption = ruOptions[o['id'].toString()];
+    final labelRu = ((ruOption?['label'] as String?) ?? label).trim();
+    final descriptionEng = _cleanNullable(o['comment'] as String?);
+    final descriptionRu = _cleanNullable(ruOption?['comment'] as String?);
     final variants = ((o['variants'] as List?) ?? const [])
         .cast<Map<String, dynamic>>()
         .where((v) => (v['visible'] ?? 1) != 0)
@@ -197,44 +325,68 @@ List<_Field> _buildFields(String id, Map<String, dynamic> ru, Map<String, dynami
       case 'checkbox':
         continue;
       case 'text':
-        final fieldName = _textLabelOverrides[id] ?? label;
         fields.add(
           _Field(
             order: order,
-            name: fieldName,
+            fieldName: label,
+            fieldNameRu: labelRu,
             isPriceImage: false,
             handler: 'InputField',
-            priceImages: null,
-            expectedData: [fieldName],
+            descriptionRu: descriptionRu,
+            descriptionEng: descriptionEng,
+            inputList: [_FieldInputItem(value: label, valueRu: labelRu, order: 0)],
+            priceImages: const [],
           ),
         );
       case 'select':
-        fields.add(
-          _Field(
-            order: order,
-            name: label,
-            isPriceImage: false,
-            handler: 'DropdownList',
-            priceImages: null,
-            expectedData: variants.map((v) => (v['text'] as String).trim()).toList(),
-          ),
-        );
-      case 'radio':
-        if (base == null) throw StateError('Product $id has a radio option but no base RUB price');
-        final prices = <String, num>{};
+        final inputs = <_FieldInputItem>[];
+        var inputOrder = 0;
         for (final v in variants) {
           final text = (v['text'] as String).trim();
-          if (prices.containsKey(text)) throw StateError('Product $id has duplicate variant "$text"');
-          prices[text] = _roundPrice(base + (v['modify_value'] as num? ?? 0));
+          inputs.add(_FieldInputItem(value: text, valueRu: _ruVariantText(ruOption, v), order: inputOrder));
+          inputOrder += 10;
         }
         fields.add(
           _Field(
             order: order,
-            name: label,
+            fieldName: label,
+            fieldNameRu: labelRu,
+            isPriceImage: false,
+            handler: 'DropdownList',
+            descriptionRu: descriptionRu,
+            descriptionEng: descriptionEng,
+            inputList: inputs,
+            priceImages: const [],
+          ),
+        );
+      case 'radio':
+        if (base == null) throw StateError('Product $id has a radio option but no prices.initial.RUB');
+        final inputs = <_FieldInputItem>[];
+        final prices = <_PriceImageRow>[];
+        var inputOrder = 0;
+        for (final v in variants) {
+          final text = (v['text'] as String).trim();
+          if (prices.any((p) => p.nominal == text)) throw StateError('Product $id has duplicate variant "$text"');
+          inputs.add(_FieldInputItem(value: text, valueRu: _ruVariantText(ruOption, v), order: inputOrder));
+          prices.add(
+            _PriceImageRow(
+              nominal: text,
+              value: _formatPrice(_roundPrice(base + (_asNum(v['modify_value']) ?? 0))),
+            ),
+          );
+          inputOrder += 10;
+        }
+        fields.add(
+          _Field(
+            order: order,
+            fieldName: label,
+            fieldNameRu: labelRu,
             isPriceImage: true,
             handler: 'RadioList',
+            descriptionRu: descriptionRu,
+            descriptionEng: descriptionEng,
+            inputList: inputs,
             priceImages: prices,
-            expectedData: prices.keys.toList(),
           ),
         );
       default:
@@ -244,17 +396,24 @@ List<_Field> _buildFields(String id, Map<String, dynamic> ru, Map<String, dynami
   }
 
   if (ru['collection'] == 'unit') {
-    final unitPrice = (ru['units'] as Map?)?['price'] as num?;
-    if (unitPrice == null) throw StateError('Unit product $id has no units.price');
-    final unitName = _unitLabelOverrides[id] ?? ((en['prices_unit'] as Map)['unit_name'] as String).trim();
+    final unitPrice = _asNum((ru['units'] as Map?)?['price']);
+    if (unitPrice == null || unitPrice <= 0) throw StateError('Unit product $id has no units.price');
+    final ruUnitName = ((ru['prices_unit'] as Map?)?['unit_name'] as String?)?.trim();
+    final enUnitName = ((en['prices_unit'] as Map?)?['unit_name'] as String?)?.trim();
+    final fieldName = (_unitLabelEnOverrides[id] ?? enUnitName ?? ruUnitName ?? '').trim();
+    final fieldNameRu = (ruUnitName ?? fieldName).trim();
+    if (fieldName.isEmpty) throw StateError('Unit product $id has no unit name');
     fields.add(
       _Field(
         order: order,
-        name: unitName,
+        fieldName: fieldName,
+        fieldNameRu: fieldNameRu,
         isPriceImage: true,
         handler: 'InputField',
-        priceImages: {unitName: unitPrice},
-        expectedData: [unitName],
+        descriptionRu: null,
+        descriptionEng: null,
+        inputList: [_FieldInputItem(value: fieldName, valueRu: fieldNameRu, order: 0)],
+        priceImages: [_PriceImageRow(nominal: fieldName, value: _formatNumber(unitPrice))],
       ),
     );
   }
@@ -262,15 +421,60 @@ List<_Field> _buildFields(String id, Map<String, dynamic> ru, Map<String, dynami
   return fields;
 }
 
+String _ruVariantText(Map<String, dynamic>? ruOption, Map<String, dynamic> enVariant) {
+  final target = enVariant['value'].toString();
+  for (final variant in ((ruOption?['variants'] as List?) ?? const [])) {
+    final v = variant as Map<String, dynamic>;
+    if (v['value'].toString() == target) return (v['text'] as String).trim();
+  }
+  return (enVariant['text'] as String).trim();
+}
+
+num? _asNum(dynamic value) => value is num ? value : (value is String ? num.tryParse(value) : null);
+
 num _roundPrice(num value) {
   final rounded = (value * 100).round() / 100;
   return rounded == rounded.truncate() ? rounded.truncate() : rounded;
 }
 
-String _cleanDescription(String info, String addInfo) {
+String _formatPrice(num value) {
+  final rounded = _roundPrice(value);
+  return rounded == rounded.truncate() ? rounded.truncate().toString() : rounded.toString();
+}
+
+String _formatNumber(num value) {
+  var text = ((value * 1000).round() / 1000).toStringAsFixed(3);
+  text = text.replaceFirst(RegExp(r'0+$'), '');
+  if (text.endsWith('.')) text = text.substring(0, text.length - 1);
+  return text;
+}
+
+String _shortDescription(String fullTitle, String name) {
+  final tokens = fullTitle.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+  final nameTokens = name.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+  var matched = 0;
+  while (matched < tokens.length &&
+      matched < nameTokens.length &&
+      _normalizeToken(tokens[matched]) == _normalizeToken(nameTokens[matched])) {
+    matched++;
+  }
+  if (matched == 0) return fullTitle.trim();
+  final rest = tokens.skip(matched).join(' ').replaceFirst(RegExp(r'^[|/\-*:,\s]+'), '');
+  return rest.trim();
+}
+
+String _normalizeToken(String token) => token.toLowerCase().replaceAll('ё', 'е').replaceAll(RegExp(r'[^a-zа-я0-9@]+'), '');
+
+String _cleanDescription(String info, String addInfo, String extraLabel) {
   final main = _stripHtml(info);
   final extra = _stripHtml(addInfo);
-  return extra.isEmpty ? main : '$main Дополнительная информация: $extra';
+  return extra.isEmpty ? main : '$main $extraLabel $extra';
+}
+
+String? _cleanNullable(String? html) {
+  if (html == null) return null;
+  final text = _stripHtml(html);
+  return text.isEmpty ? null : text;
 }
 
 String _stripHtml(String html) {
@@ -288,43 +492,56 @@ String _stripHtml(String html) {
 
 void _validate(List<_Product> products) {
   final errors = <String>[];
+  final priceNumber = RegExp(r'^\d+(\.\d+)?$');
   for (final p in products) {
     final tag = '${p.digisellerId} ${p.name}';
     if (p.name.isEmpty) errors.add('$tag: empty name');
-    if (p.description.isEmpty) errors.add('$tag: empty description');
+    if (p.descriptionRu.isEmpty) errors.add('$tag: empty description_ru');
+    if (p.descriptionEng.isEmpty) errors.add('$tag: empty description_eng');
+    if (p.shortDescriptionRu.isEmpty) errors.add('$tag: empty short_description_ru');
+    if (p.shortDescriptionEng.isEmpty) errors.add('$tag: empty short_description_eng');
+    if (!priceNumber.hasMatch(p.adPrice) || double.parse(p.adPrice) <= 0) errors.add('$tag: bad ad_price ${p.adPrice}');
     if (!_categories.contains(p.category)) errors.add('$tag: bad category ${p.category}');
-    if (RegExp(r'<[^>]+>').hasMatch(p.description)) errors.add('$tag: HTML left in description');
+    if (RegExp(r'<[^>]+>').hasMatch(p.descriptionRu) || RegExp(r'<[^>]+>').hasMatch(p.descriptionEng)) {
+      errors.add('$tag: HTML left in description');
+    }
     if (p.fields.isEmpty) errors.add('$tag: no fields');
     if (p.fields.where((f) => f.isPriceImage).length != 1) errors.add('$tag: needs exactly one price field');
 
     for (final f in p.fields) {
-      final ftag = '$tag / ${f.name}';
-      if (f.name.isEmpty) errors.add('$ftag: empty fieldName');
-      if (f.expectedData.isEmpty) errors.add('$ftag: empty expectedData');
+      final ftag = '$tag / ${f.fieldName}';
+      if (f.fieldName.isEmpty) errors.add('$ftag: empty field_name');
+      if (f.fieldNameRu.isEmpty) errors.add('$ftag: empty field_name_ru');
+      if (f.inputList.isEmpty) errors.add('$ftag: empty input list');
+      if (f.handler == 'DropdownList' && f.isPriceImage) errors.add('$ftag: dropdown must not be a price field');
+      if (!f.isPriceImage && f.priceImages.isNotEmpty) errors.add('$ftag: non-price field has price images');
+
       switch (f.handler) {
         case 'InputField':
-          if (f.expectedData.length != 1 || f.expectedData.first != f.name) {
-            errors.add('$ftag: expectedData must be [fieldName]');
+          if (f.inputList.length != 1 || f.inputList.first.value != f.fieldName) {
+            errors.add('$ftag: input field list must contain exactly the field name');
           }
           if (f.isPriceImage) {
-            final prices = f.priceImages;
-            if (prices == null || prices.length != 1 || prices[f.name] == null || prices[f.name]! <= 0) {
-              errors.add('$ftag: bad linear priceImages');
+            if (f.priceImages.length != 1 || f.priceImages.first.nominal != f.fieldName) {
+              errors.add('$ftag: price input field needs one price image named after the field');
+            } else if (!priceNumber.hasMatch(f.priceImages.first.value) || double.parse(f.priceImages.first.value) <= 0) {
+              errors.add('$ftag: bad linear price ${f.priceImages.first.value}');
             }
-          } else if (f.priceImages != null) {
-            errors.add('$ftag: priceImages must be null');
           }
         case 'DropdownList':
-          if (f.isPriceImage || f.priceImages != null) errors.add('$ftag: dropdown must not be a price field');
+          if (f.inputList.isEmpty) errors.add('$ftag: dropdown needs options');
         case 'RadioList':
-          final prices = f.priceImages;
-          if (!f.isPriceImage || prices == null) {
-            errors.add('$ftag: radio must be a price field');
+          if (!f.isPriceImage || f.priceImages.isEmpty) {
+            errors.add('$ftag: radio must be a price field with images');
           } else {
-            if (prices.length != f.expectedData.length || !f.expectedData.every(prices.containsKey)) {
-              errors.add('$ftag: expectedData and priceImages keys differ');
+            if (f.priceImages.length != f.inputList.length) errors.add('$ftag: price images and options differ');
+            final values = f.inputList.map((i) => i.value).toSet();
+            for (final image in f.priceImages) {
+              if (!values.contains(image.nominal)) errors.add('$ftag: price image "%${image.nominal}" missing from options');
+              if (!priceNumber.hasMatch(image.value) || double.parse(image.value) <= 0) {
+                errors.add('$ftag: bad price ${image.value}');
+              }
             }
-            if (prices.values.any((v) => v <= 0)) errors.add('$ftag: non-positive price');
           }
         default:
           errors.add('$ftag: unknown handler ${f.handler}');
@@ -342,12 +559,13 @@ void _validate(List<_Product> products) {
 
 String _q(String value) => "'${value.replaceAll("'", "''")}'";
 
-String _arr(List<String> values) => 'ARRAY[${values.map(_q).join(', ')}]::text[]';
+String _nq(String? value) => value == null ? 'NULL' : _q(value);
 
 String _buildSql(List<_Product> products, Map<String, String> productIds, Uuid uuid) {
   final b = StringBuffer()
     ..writeln('-- Generated by tool/scrape_digiseller.dart (seller_id=$_sellerId)')
-    ..writeln('-- Paste into Supabase Dashboard -> SQL Editor')
+    ..writeln('-- Paste into Supabase Dashboard -> SQL Editor, or run through the Supabase MCP.')
+    ..writeln('-- To replace existing catalog data, run this first: TRUNCATE public.product CASCADE;')
     ..writeln('BEGIN;')
     ..writeln();
 
@@ -355,22 +573,73 @@ String _buildSql(List<_Product> products, Map<String, String> productIds, Uuid u
     final pid = productIds[p.digisellerId]!;
     b
       ..writeln('-- Digiseller ID: ${p.digisellerId} | ${p.name}')
-      ..writeln('INSERT INTO public.product (id, name, description, "imageUrl", currencies, category)')
       ..writeln(
-        "VALUES (${_q(pid)}, ${_q(p.name)}, ${_q(p.description)}, ${_q(p.imageUrl)}, ${_q(_currencies)}, ${_q(p.category)});",
+        'INSERT INTO public.product '
+        '(id, name, description_ru, description_eng, short_description_ru, short_description_eng, image_url, category, ad_price)',
       )
-      ..writeln()
       ..writeln(
-        'INSERT INTO public."productField" (id, "productId", "order", "fieldName", "isPriceImage", handler, "priceImages", "expectedData")',
+        'VALUES (${_q(pid)}, ${_q(p.name)}, ${_q(p.descriptionRu)}, ${_q(p.descriptionEng)}, '
+        '${_q(p.shortDescriptionRu)}, ${_q(p.shortDescriptionEng)}, ${_q(p.imageUrl)}, ${_q(p.category)}, ${_q(p.adPrice)});',
+      )
+      ..writeln();
+
+    final fieldIds = <_Field, String>{};
+    for (final f in p.fields) {
+      fieldIds[f] = uuid.v4();
+    }
+
+    b
+      ..writeln(
+        'INSERT INTO public.product_field '
+        '(id, product_id, order_to_display, field_name, field_name_ru, is_price_image, handler, '
+        'field_description_ru, field_description_eng)',
       )
       ..writeln('VALUES');
-    final rows = p.fields.map((f) {
-      final prices = f.priceImages == null ? 'NULL' : '${_q(jsonEncode(f.priceImages))}::jsonb';
-      return '  (${_q(uuid.v4())}, ${_q(pid)}, ${f.order}, ${_q(f.name)}, ${f.isPriceImage}, ${_q(f.handler)}, $prices, ${_arr(f.expectedData)})';
+    final fieldRows = p.fields.map((f) {
+      return '  (${_q(fieldIds[f]!)}, ${_q(pid)}, ${f.order}, ${_q(f.fieldName)}, ${_q(f.fieldNameRu)}, '
+          '${f.isPriceImage}, ${_q(f.handler)}, ${_nq(f.descriptionRu)}, ${_nq(f.descriptionEng)})';
     });
     b
-      ..writeln('${rows.join(',\n')};')
+      ..writeln('${fieldRows.join(',\n')};')
       ..writeln();
+
+    final withInputs = p.fields.where((f) => f.inputList.isNotEmpty).toList();
+    if (withInputs.isNotEmpty) {
+      b
+        ..writeln(
+          'INSERT INTO public.field_input_list (id, product_field_id, value, value_ru, order_to_display)',
+        )
+        ..writeln('VALUES');
+      final inputRows = <String>[];
+      for (final f in withInputs) {
+        for (final item in f.inputList) {
+          inputRows.add(
+            '  (${_q(uuid.v4())}, ${_q(fieldIds[f]!)}, ${_q(item.value)}, ${_q(item.valueRu)}, ${item.order})',
+          );
+        }
+      }
+      b
+        ..writeln('${inputRows.join(',\n')};')
+        ..writeln();
+    }
+
+    final withPrices = p.fields.where((f) => f.priceImages.isNotEmpty).toList();
+    if (withPrices.isNotEmpty) {
+      b
+        ..writeln('INSERT INTO public.price_image (id, product_field_id, nominal, value)')
+        ..writeln('VALUES');
+      final priceRows = <String>[];
+      for (final f in withPrices) {
+        for (final image in f.priceImages) {
+          priceRows.add(
+            '  (${_q(uuid.v4())}, ${_q(fieldIds[f]!)}, ${_q(image.nominal)}, ${_q(image.value)})',
+          );
+        }
+      }
+      b
+        ..writeln('${priceRows.join(',\n')};')
+        ..writeln();
+    }
   }
 
   b.writeln('COMMIT;');
@@ -380,16 +649,22 @@ String _buildSql(List<_Product> products, Map<String, String> productIds, Uuid u
 String _tsv(String value) => value.replaceAll(RegExp(r'[\t\r\n]+'), ' ');
 
 String _buildProductsTsv(List<_Product> products, Map<String, String> productIds) {
-  final b = StringBuffer()..writeln('id\tname\tdescription\timageUrl\tcurrencies\tcategory');
+  final b = StringBuffer()
+    ..writeln(
+      'id\tname\tdescription_ru\tdescription_eng\tshort_description_ru\tshort_description_eng\timage_url\tcategory\tad_price',
+    );
   for (final p in products) {
     b.writeln(
       [
         productIds[p.digisellerId],
         p.name,
-        p.description,
+        p.descriptionRu,
+        p.descriptionEng,
+        p.shortDescriptionRu,
+        p.shortDescriptionEng,
         p.imageUrl,
-        _currencies,
         p.category,
+        p.adPrice,
       ].map((v) => _tsv('$v')).join('\t'),
     );
   }
@@ -397,20 +672,50 @@ String _buildProductsTsv(List<_Product> products, Map<String, String> productIds
 }
 
 String _buildFieldsTsv(List<_Product> products, Map<String, String> productIds) {
-  final b = StringBuffer()..writeln('productId\torder\tfieldName\tisPriceImage\thandler\tpriceImages\texpectedData');
+  final b = StringBuffer()
+    ..writeln(
+      'productId\torder_to_display\tfield_name\tfield_name_ru\tis_price_image\thandler\tfield_description_ru\tfield_description_eng',
+    );
   for (final p in products) {
     for (final f in p.fields) {
       b.writeln(
         [
           productIds[p.digisellerId],
           f.order,
-          f.name,
+          f.fieldName,
+          f.fieldNameRu,
           f.isPriceImage,
           f.handler,
-          f.priceImages == null ? '' : jsonEncode(f.priceImages),
-          jsonEncode(f.expectedData),
+          f.descriptionRu ?? '',
+          f.descriptionEng ?? '',
         ].map((v) => _tsv('$v')).join('\t'),
       );
+    }
+  }
+  return b.toString();
+}
+
+String _buildInputListTsv(List<_Product> products) {
+  final b = StringBuffer()..writeln('productId\tfieldName\tvalue\tvalue_ru\torder_to_display');
+  for (final p in products) {
+    for (final f in p.fields) {
+      for (final item in f.inputList) {
+        b.writeln(
+          [p.digisellerId, f.fieldName, item.value, item.valueRu, item.order].map((v) => _tsv('$v')).join('\t'),
+        );
+      }
+    }
+  }
+  return b.toString();
+}
+
+String _buildPriceImagesTsv(List<_Product> products) {
+  final b = StringBuffer()..writeln('productId\tfieldName\tnominal\tvalue');
+  for (final p in products) {
+    for (final f in p.fields) {
+      for (final image in f.priceImages) {
+        b.writeln([p.digisellerId, f.fieldName, image.nominal, image.value].map(_tsv).join('\t'));
+      }
     }
   }
   return b.toString();
