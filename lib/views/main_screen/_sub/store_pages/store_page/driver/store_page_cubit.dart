@@ -9,6 +9,38 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// Inclusive index range of the carousel cards that are *fully* inside the
+/// horizontal viewport. `end < start` means nothing is fully visible.
+typedef CarouselVisibleRange = ({int start, int end});
+
+/// Cards are laid out in fixed-width slots: `cardWidth + cardMargin * 2` each.
+/// A card only counts as visible when its whole card (not just its image) is
+/// inside `[scrollOffset, scrollOffset + viewportWidth]`.
+@visibleForTesting
+CarouselVisibleRange computeFullyVisibleCarouselRange({
+  required double scrollOffset,
+  required double viewportWidth,
+  required double cardWidth,
+  required double cardMargin,
+  required int itemCount,
+  double epsilon = 0.5,
+}) {
+  const CarouselVisibleRange empty = (start: 0, end: -1);
+  if (itemCount <= 0 || viewportWidth <= 0) return empty;
+  final double itemExtent = cardWidth + cardMargin * 2;
+  if (itemExtent <= 0 || cardWidth <= 0) return empty;
+
+  final int start = math.min(
+    itemCount,
+    math.max(0, ((scrollOffset - cardMargin - epsilon) / itemExtent).ceil()),
+  );
+  final int end = math.min(
+    itemCount - 1,
+    math.max(-1, ((scrollOffset + viewportWidth - cardWidth - cardMargin + epsilon) / itemExtent).floor()),
+  );
+  return (start: start, end: end);
+}
+
 /// Every layout value the store page needs, derived once per layout sync so the
 /// views can render them without any arithmetic.
 @immutable
@@ -51,6 +83,8 @@ class StorePageLayout extends Equatable {
   final EdgeInsets categoryCarouselPadding;
   final double categoryProductWidth;
   final double categoryProductMargin;
+  final double categoryCarouselItemExtent;
+  final double categoryCarouselViewportWidth;
   final EdgeInsets categoryMoreButtonOuterPadding;
   final EdgeInsets categoryMoreButtonPadding;
   final double categoryMoreButtonCornerRadius;
@@ -74,6 +108,8 @@ class StorePageLayout extends Equatable {
     required this.categoryCarouselPadding,
     required this.categoryProductWidth,
     required this.categoryProductMargin,
+    required this.categoryCarouselItemExtent,
+    required this.categoryCarouselViewportWidth,
     required this.categoryMoreButtonOuterPadding,
     required this.categoryMoreButtonPadding,
     required this.categoryMoreButtonCornerRadius,
@@ -88,6 +124,9 @@ class StorePageLayout extends Equatable {
     final double padding = math.max(0.0, layout.standardPadding);
     final double outerWidth = math.max(0.0, layout.width - screenEdgePadding * 2);
     final double outerCornerRadius = math.max(0.0, layout.cornerRadius);
+    final double categoryProductWidth = outerWidth / 8 * categoryCardScale;
+    final double categoryProductMargin = padding / 4;
+    final double categoryCarouselPadding = outerCornerRadius / 3;
 
     return StorePageLayout(
       topPadding: topPadding,
@@ -104,9 +143,11 @@ class StorePageLayout extends Equatable {
       categoryHeaderPadding: EdgeInsets.only(left: screenEdgePadding, right: screenEdgePadding, top: padding),
       categoryTitleFontSize: layout.bigFontSize,
       categoryCarouselHeight: outerWidth * 1.6 / 8 * categoryCardScale,
-      categoryCarouselPadding: EdgeInsets.all(outerCornerRadius / 3),
-      categoryProductWidth: outerWidth / 8 * categoryCardScale,
-      categoryProductMargin: padding / 4,
+      categoryCarouselPadding: EdgeInsets.all(categoryCarouselPadding),
+      categoryProductWidth: categoryProductWidth,
+      categoryProductMargin: categoryProductMargin,
+      categoryCarouselItemExtent: categoryProductWidth + categoryProductMargin * 2,
+      categoryCarouselViewportWidth: math.max(0.0, outerWidth - categoryCarouselPadding * 2),
       categoryMoreButtonOuterPadding: EdgeInsets.symmetric(horizontal: padding, vertical: padding / 4),
       categoryMoreButtonPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding),
       categoryMoreButtonCornerRadius: layout.cornerRadius,
@@ -133,6 +174,8 @@ class StorePageLayout extends Equatable {
     categoryCarouselPadding,
     categoryProductWidth,
     categoryProductMargin,
+    categoryCarouselItemExtent,
+    categoryCarouselViewportWidth,
     categoryMoreButtonOuterPadding,
     categoryMoreButtonPadding,
     categoryMoreButtonCornerRadius,
@@ -147,12 +190,14 @@ class StorePageState extends Equatable {
   final List<Product>? filterdProductList;
   final List<Product>? products;
   final List<Product>? productsToShow;
+  final Map<String, CarouselVisibleRange> visibleCarouselRanges;
   final StorePageLayout layout;
 
   const StorePageState({
     this.filterdProductList,
     this.products,
     this.productsToShow,
+    this.visibleCarouselRanges = const {},
     this.isHeroFlies = false,
     this.whoFlies,
     required this.layout,
@@ -167,6 +212,7 @@ class StorePageState extends Equatable {
     List<Product>? filterdProductList,
     List<Product>? products,
     List<Product>? productsToShow,
+    Map<String, CarouselVisibleRange>? visibleCarouselRanges,
     bool? isHeroFlies,
     String? whoFlies,
     StorePageLayout? layout,
@@ -175,6 +221,7 @@ class StorePageState extends Equatable {
       filterdProductList: filterdProductList ?? this.filterdProductList,
       products: products ?? this.products,
       productsToShow: productsToShow ?? this.productsToShow,
+      visibleCarouselRanges: visibleCarouselRanges ?? this.visibleCarouselRanges,
       isHeroFlies: isHeroFlies ?? this.isHeroFlies,
       whoFlies: whoFlies == null
           ? this.whoFlies
@@ -190,6 +237,7 @@ class StorePageState extends Equatable {
     filterdProductList,
     products,
     productsToShow,
+    visibleCarouselRanges,
     isHeroFlies,
     whoFlies,
     layout,
@@ -197,22 +245,37 @@ class StorePageState extends Equatable {
 }
 
 class StorePageCubit extends Cubit<StorePageState> {
+  /// Category tags rendered as carousels, in page order.
+  static const List<String> categoryTags = ['Mobile Game', 'Service'];
+
   final DatabaseBloc _dbBloc;
   final AppLayoutCubit _appLayoutCubit;
   late final StreamSubscription _dbSubscription;
   late final StreamSubscription _layoutSubscription;
+
+  /// Latest scroll metrics reported per category carousel.
+  final Map<String, ({double offset, double viewportWidth})> _carouselMetrics = {};
+
   StorePageCubit({required DatabaseBloc dbBLoc, required AppLayoutCubit layoutCubit})
     : _dbBloc = dbBLoc,
       _appLayoutCubit = layoutCubit,
       super(StorePageState.fromLayout(layoutCubit.state)) {
     final prdtcs = dbBLoc.state.products;
-    emit(state.copyWith(products: prdtcs, productsToShow: prdtcs));
+    final initial = state.copyWith(products: prdtcs, productsToShow: prdtcs);
+    emit(
+      initial.copyWith(
+        visibleCarouselRanges: _computeVisibleRanges(layout: initial.layout, products: prdtcs),
+      ),
+    );
     _dbSubscription = _dbBloc.stream.listen((dbState) {
       if (dbState.states == DatabaseStates.productsFetched) {
+        final next = state.copyWith(
+          products: dbState.products,
+          productsToShow: (state.filterdProductList?.isEmpty ?? true) ? dbState.products : state.filterdProductList,
+        );
         emit(
-          state.copyWith(
-            products: dbState.products,
-            productsToShow: (state.filterdProductList?.isEmpty ?? true) ? dbState.products : state.filterdProductList,
+          next.copyWith(
+            visibleCarouselRanges: _computeVisibleRanges(layout: next.layout, products: next.products),
           ),
         );
       }
@@ -222,9 +285,78 @@ class StorePageCubit extends Cubit<StorePageState> {
     );
   }
 
-  void _syncLayout(AppLayoutState layout) => emit(
-    state.copyWith(layout: StorePageLayout.fromAppLayout(layout)),
-  );
+  void _syncLayout(AppLayoutState layout) {
+    final nextLayout = StorePageLayout.fromAppLayout(layout);
+    // A resize changes the carousel viewport; refresh the cached width so the
+    // next range computation is not stuck on the previous size.
+    for (final entry in _carouselMetrics.entries.toList(growable: false)) {
+      _carouselMetrics[entry.key] = (
+        offset: entry.value.offset,
+        viewportWidth: nextLayout.categoryCarouselViewportWidth,
+      );
+    }
+    final next = state.copyWith(layout: nextLayout);
+    emit(
+      next.copyWith(
+        visibleCarouselRanges: _computeVisibleRanges(layout: nextLayout, products: next.products),
+      ),
+    );
+  }
+
+  /// Called by the view whenever a category carousel reports new scroll metrics.
+  ///
+  /// Only emits when the fully visible card range actually changes, so regular
+  /// scrolling does not rebuild the page.
+  void updateCategoryCarouselMetrics({
+    required String categoryTag,
+    required double scrollOffset,
+    required double viewportWidth,
+  }) {
+    _carouselMetrics[categoryTag] = (offset: scrollOffset, viewportWidth: viewportWidth);
+    final nextRange = _visibleRangeFor(
+      categoryTag: categoryTag,
+      layout: state.layout,
+      products: state.products,
+      metrics: _carouselMetrics[categoryTag],
+    );
+    if (state.visibleCarouselRanges[categoryTag] == nextRange) return;
+    emit(
+      state.copyWith(
+        visibleCarouselRanges: {...state.visibleCarouselRanges, categoryTag: nextRange},
+      ),
+    );
+  }
+
+  Map<String, CarouselVisibleRange> _computeVisibleRanges({
+    required StorePageLayout layout,
+    required List<Product>? products,
+  }) {
+    return {
+      for (final tag in categoryTags)
+        tag: _visibleRangeFor(
+          categoryTag: tag,
+          layout: layout,
+          products: products,
+          metrics: _carouselMetrics[tag],
+        ),
+    };
+  }
+
+  CarouselVisibleRange _visibleRangeFor({
+    required String categoryTag,
+    required StorePageLayout layout,
+    required List<Product>? products,
+    required ({double offset, double viewportWidth})? metrics,
+  }) {
+    final int itemCount = (products ?? const <Product>[]).where((product) => product.category == categoryTag).length;
+    return computeFullyVisibleCarouselRange(
+      scrollOffset: metrics?.offset ?? 0.0,
+      viewportWidth: metrics?.viewportWidth ?? layout.categoryCarouselViewportWidth,
+      cardWidth: layout.categoryProductWidth,
+      cardMargin: layout.categoryProductMargin,
+      itemCount: itemCount,
+    );
+  }
 
   void setFilteredList(List<Product> filteredList) {
     if (filteredList.isEmpty) {

@@ -8,6 +8,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/store_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/view/material/material_store_page.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,32 @@ class _StorePageDriverState extends State<StorePageDriver> with AutomaticKeepAli
     );
   }
 
+  /// Feeds carousel scroll metrics into the cubit so it can track which product
+  /// cards are fully visible (and therefore allowed to hero-fly on the way back).
+  void _onCategoryCarouselMetricsChanged(String categoryTag, ScrollMetrics metrics) {
+    final double scrollOffset = metrics.pixels;
+    final double viewportWidth = metrics.viewportDimension;
+    final SchedulerPhase phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks || phase == SchedulerPhase.midFrameMicrotasks) {
+      // Layout/scroll metrics land during the frame; emitting state synchronously
+      // here would rebuild widgets mid-build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _storePageCubit.updateCategoryCarouselMetrics(
+          categoryTag: categoryTag,
+          scrollOffset: scrollOffset,
+          viewportWidth: viewportWidth,
+        );
+      });
+      return;
+    }
+    _storePageCubit.updateCategoryCarouselMetrics(
+      categoryTag: categoryTag,
+      scrollOffset: scrollOffset,
+      viewportWidth: viewportWidth,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -81,6 +108,7 @@ class _StorePageDriverState extends State<StorePageDriver> with AutomaticKeepAli
               reFresher: () => _reFresher(context),
               onCategoryViewOpen: (tag) => _onCategoryViewOpen(context, tag),
               onSearchSubmitedCallBack: (p0) => _onSearchSubmitedCallBack(p0),
+              onCarouselMetricsChanged: _onCategoryCarouselMetricsChanged,
             );
           },
         ),

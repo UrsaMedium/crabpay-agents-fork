@@ -4,14 +4,24 @@
 ++ work on performance
 ++ everhaul the frost effect 
 
-++ rework images for products: 
+
     ++ decide the best image format
     ++adapt image sizes for different needs
 
+++ rework images for products: 
 ++ add ru and eng version to products and its fields in the database
+
+
+++  massive overhaul of the product view:
+        + improved description
+            + separation by pragraphs
+        + move some descriptions to the buy menu
+        +improve sheets sliding, their heights and scenarious on different height availability
 
 + add uniqque short description to every product
 + add actual minimal price for every product
++ enlarg store page cards by 50%
++ standart card may have 1 or 2 lanes of the short description
 
 
 
@@ -19,8 +29,6 @@
 - traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
 - the back button in the category view will slide in after the hero flight ended 
-- enlarg store page cards by 50%
-- standart card may have 1 or 2 lanes of the short description
 - order view first entry loading
 - improve color scheme use across the app
 - button to cancel unpaid order
@@ -33,9 +41,3 @@
     notify when an order is paid
     notify when an order fully delivered
     notify on canceling order
-
---  massive overhaul of the product view:
-        + improved description
-            + separation by pragraphs
-        + move some descriptions to the buy menu
-        improve sheets sliding, their heights and scenarious on different height availability

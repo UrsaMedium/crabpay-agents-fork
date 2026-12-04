@@ -13,11 +13,13 @@ class MaterialStorePage extends StatelessWidget {
   final Future<void> Function() reFresher;
   final Function(String) onCategoryViewOpen;
   final Function(List<Product>) onSearchSubmitedCallBack;
+  final void Function(String categoryTag, ScrollMetrics metrics) onCarouselMetricsChanged;
   const MaterialStorePage({
     super.key,
     required this.reFresher,
     required this.onCategoryViewOpen,
     required this.onSearchSubmitedCallBack,
+    required this.onCarouselMetricsChanged,
   });
 
   @override
@@ -48,6 +50,7 @@ class MaterialStorePage extends StatelessWidget {
                           index: index,
                           layout: layout,
                           onCategoryViewOpen: (tag) => onCategoryViewOpen(tag),
+                          onCarouselMetricsChanged: onCarouselMetricsChanged,
                         ),
                       ),
                       SliverToBoxAdapter(
@@ -76,18 +79,21 @@ class _CategoryCard extends StatelessWidget {
   final Function(String) onCategoryViewOpen;
   final int index;
   final StorePageLayout layout;
-  const _CategoryCard({required this.index, required this.layout, required this.onCategoryViewOpen});
+  final void Function(String categoryTag, ScrollMetrics metrics) onCarouselMetricsChanged;
+  const _CategoryCard({
+    required this.index,
+    required this.layout,
+    required this.onCategoryViewOpen,
+    required this.onCarouselMetricsChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final products = context.select<StorePageCubit, List<Product>>(
-      (cubit) => (cubit.state.products ?? [])
-          .where(
-            (element) => element.category == (index == 0 ? 'Mobile Game' : 'Service'),
-          )
-          .toList(),
-    );
     final subTag = index == 0 ? 'Mobile Game' : 'Service';
+    // Select the stable product list; selecting a freshly filtered list would
+    // rebuild this card (and its carousel) on every cubit emission.
+    final allProducts = context.select<StorePageCubit, List<Product>?>((cubit) => cubit.state.products);
+    final products = (allProducts ?? const <Product>[]).where((element) => element.category == subTag).toList(growable: false);
     return GestureDetector(
       onTap: () => onCategoryViewOpen(subTag),
       child: Card(
@@ -121,16 +127,42 @@ class _CategoryCard extends StatelessWidget {
                 child: Stack(
                   alignment: .bottomEnd,
                   children: [
-                    ListView.builder(
-                      itemCount: products.length,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) => ProductCardSmallDriver(
-                        product: products[index],
-                        tag: subTag,
-                        width: layout.categoryProductWidth,
-                        // cornerRadius: 4,
-                        padding: 0,
-                        margin: layout.categoryProductMargin,
+                    NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        if (notification.depth == 0) {
+                          onCarouselMetricsChanged(subTag, notification.metrics);
+                        }
+                        return false;
+                      },
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (notification) {
+                          if (notification.depth == 0) {
+                            onCarouselMetricsChanged(subTag, notification.metrics);
+                          }
+                          return false;
+                        },
+                        child: ListView.builder(
+                          itemCount: products.length,
+                          scrollDirection: Axis.horizontal,
+                          itemExtent: layout.categoryCarouselItemExtent,
+                          itemBuilder: (context, index) => BlocSelector<StorePageCubit, StorePageState, bool>(
+                            selector: (state) {
+                              final range = state.visibleCarouselRanges[subTag];
+                              return range != null && index >= range.start && index <= range.end;
+                            },
+                            builder: (context, isFullyVisible) => HeroMode(
+                              enabled: isFullyVisible,
+                              child: ProductCardSmallDriver(
+                                product: products[index],
+                                tag: subTag,
+                                width: layout.categoryProductWidth,
+                                // cornerRadius: 4,
+                                padding: 0,
+                                margin: layout.categoryProductMargin,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Padding(
