@@ -173,7 +173,7 @@ class _CategoryCard extends StatelessWidget {
                           Hero(
                             tag: '$subTag+dummy',
                             createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                            child: Spacer(),
+                            child: Text(''),
                           ),
                           Hero(
                             tag: subTag,
