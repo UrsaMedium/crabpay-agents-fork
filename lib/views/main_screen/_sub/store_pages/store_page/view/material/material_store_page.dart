@@ -171,14 +171,16 @@ class _CategoryCard extends StatelessWidget {
                         children: [
                           Spacer(),
                           Hero(
+                            tag: '$subTag+dummy',
+                            createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                            child: Spacer(),
+                          ),
+                          Hero(
                             tag: subTag,
                             createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
                             child: GestureDetector(
                               onTap: () => onCategoryViewOpen(subTag),
                               child: FrostedContainer(
-                                // Static mode: this pill lives in a scrolling
-                                // sliver, flies in a Hero and scrolls under the
-                                // shell chrome, so a live blur is not worth it.
                                 highGraphics: false,
                                 borderRadius: BorderRadius.circular(layout.categoryMoreButtonCornerRadius),
                                 padding: layout.categoryMoreButtonPadding,

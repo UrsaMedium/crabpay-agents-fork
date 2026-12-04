@@ -95,12 +95,24 @@ class MaterialStoreCategoryView extends StatelessWidget {
                 ),
                 if (!isKeyboardVisible)
                   Positioned(
-                    left: layout.backButtonPadding.left,
-                    bottom: layout.gridPadding.bottom,
-                    child: _StoreCategoryBackButton(
-                      size: layout.backButtonSize,
-                      iconSize: layout.backButtonIconSize,
-                      onPressed: popToStore,
+                    right: layout.backButtonPadding.right,
+                    bottom: layout.backButtonPadding.bottom,
+                    child: Hero(
+                      tag: '$tag+dummy',
+                      createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                      child: _StoreCategoryBackButton(
+                        size: layout.backButtonSize,
+                        iconSize: layout.backButtonIconSize,
+                        boxShadow: [
+                          BoxShadow(
+                            color: context.appColorScheme.surfaceContainerLowest,
+                            blurRadius: 16,
+                            spreadRadius: 2,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                        onPressed: popToStore,
+                      ),
                     ),
                   ),
               ],
@@ -116,10 +128,12 @@ class MaterialStoreCategoryView extends StatelessWidget {
 class _StoreCategoryBackButton extends StatelessWidget {
   final double size;
   final double iconSize;
+  final List<BoxShadow>? boxShadow;
   final VoidCallback onPressed;
   const _StoreCategoryBackButton({
     required this.size,
     required this.iconSize,
+    required this.boxShadow,
     required this.onPressed,
   });
 
@@ -130,6 +144,7 @@ class _StoreCategoryBackButton extends StatelessWidget {
       height: size,
       borderRadius: BorderRadius.circular(size / 2),
       color: context.appColorScheme.surfaceContainerHigh,
+      boxShadow: boxShadow,
       child: IconButton(
         iconSize: iconSize,
         onPressed: onPressed,

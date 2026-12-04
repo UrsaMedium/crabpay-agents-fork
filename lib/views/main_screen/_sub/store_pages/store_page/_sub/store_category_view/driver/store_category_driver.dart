@@ -17,10 +17,11 @@ class StoreCategoryViewDriver extends StatefulWidget {
   State<StoreCategoryViewDriver> createState() => _StoreCategoryViewDriverState();
 }
 
-class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
+class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with SingleTickerProviderStateMixin {
   late final List<Product> products;
   late final StoreCategoryCubit _categoryCubit;
   late final KeyboardDetectionController _keyboardDetectionController;
+  late final AnimationController _backButtonEntrance;
   List<Product> filteredProducts = [];
   bool _canPop = false;
   bool _isKeyboardVisible = false;
@@ -29,6 +30,10 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
   void initState() {
     products = (context.read<DatabaseBloc>().state.products ?? []).where((element) => element.category == widget.tag).toList();
     _categoryCubit = StoreCategoryCubit(layoutCubit: context.read<AppLayoutCubit>());
+    _backButtonEntrance = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 350),
+    );
     _keyboardDetectionController = KeyboardDetectionController(
       onChanged: (state) {
         final isVisible = state == KeyboardState.visible || state == KeyboardState.visibling;
@@ -39,8 +44,10 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
     super.initState();
   }
 
+
   @override
   void dispose() {
+    _backButtonEntrance.dispose();
     _categoryCubit.close();
     super.dispose();
   }
@@ -64,6 +71,7 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> {
       _canPop = canPop;
     });
   }
+
 
   @override
   Widget build(BuildContext context) {

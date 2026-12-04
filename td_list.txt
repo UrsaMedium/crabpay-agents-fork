@@ -22,13 +22,13 @@
 + add actual minimal price for every product
 + enlarg store page cards by 50%
 + standart card may have 1 or 2 lanes of the short description
++ traking product cards in the main store page for the hero flight
+- the back button and the search pill in a category view need a shade underneath
+- the back button in the category view will slide in after the hero flight ended 
 
 
 
 - favorite syncing in the home page
-- traking product cards in the main store page for the hero flight
-- the back button and the search pill in a category view need a shade underneath
-- the back button in the category view will slide in after the hero flight ended 
 - order view first entry loading
 - improve color scheme use across the app
 - button to cancel unpaid order

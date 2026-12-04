@@ -47,8 +47,13 @@ class StoreCategoryLayout extends Equatable {
   /// Icon size inside the floating back button.
   final double backButtonIconSize;
 
-  /// Placement of the floating back button, offset from the bottom-left corner.
+  /// Placement of the floating back button, offset from the bottom-right corner.
   final EdgeInsets backButtonPadding;
+
+  /// Vertical slide, in multiples of [backButtonSize], that parks the back
+  /// button (and its shadow) completely below the viewport and the in-app
+  /// navigation bar before its entrance animation.
+  final double backButtonHiddenSlideOffsetY;
 
   const StoreCategoryLayout({
     required this.topPadding,
@@ -65,6 +70,7 @@ class StoreCategoryLayout extends Equatable {
     required this.backButtonSize,
     required this.backButtonIconSize,
     required this.backButtonPadding,
+    required this.backButtonHiddenSlideOffsetY,
   });
 
   factory StoreCategoryLayout.fromAppLayout(AppLayoutState layout) {
@@ -75,6 +81,10 @@ class StoreCategoryLayout extends Equatable {
     final double padding = math.max(0.0, layout.standardPadding);
     final double outerWidth = math.max(0.0, layout.width - screenEdgePadding * 2);
     final double backButtonSize = math.max(48.0, appBarHeight);
+    final double backButtonBottom = bottomPadding + screenEdgePadding;
+    // Slide the hidden button far enough down that neither the circle nor its
+    // shadow grazes the bottom of the viewport before the hero flight ends.
+    final double backButtonHiddenSlideOffsetY = (backButtonBottom + backButtonSize + 24.0) / backButtonSize;
 
     return StoreCategoryLayout(
       topPadding: topPadding,
@@ -95,7 +105,8 @@ class StoreCategoryLayout extends Equatable {
       searchBarPadding: EdgeInsets.only(top: topPadding + screenEdgePadding, left: screenEdgePadding),
       backButtonSize: backButtonSize,
       backButtonIconSize: appBarHeight * 2 / 3,
-      backButtonPadding: EdgeInsets.only(left: screenEdgePadding, bottom: bottomPadding),
+      backButtonPadding: EdgeInsets.only(right: screenEdgePadding, bottom: backButtonBottom),
+      backButtonHiddenSlideOffsetY: backButtonHiddenSlideOffsetY,
     );
   }
 
@@ -115,6 +126,7 @@ class StoreCategoryLayout extends Equatable {
     backButtonSize,
     backButtonIconSize,
     backButtonPadding,
+    backButtonHiddenSlideOffsetY,
   ];
 }
 
