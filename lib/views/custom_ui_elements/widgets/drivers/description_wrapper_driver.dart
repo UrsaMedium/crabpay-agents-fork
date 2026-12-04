@@ -88,10 +88,7 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
       if (joined.isEmpty) continue;
       if (_latexPattern.hasMatch(joined)) {
         blocks.add(
-          DescriptionBlock(
-            spans: <DescriptionSpan>[DescriptionSpan(joined)],
-            fallbackMarkdown: joined,
-          ),
+          DescriptionBlock(spans: <DescriptionSpan>[DescriptionSpan(joined)]),
         );
         continue;
       }

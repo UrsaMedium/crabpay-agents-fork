@@ -1,10 +1,6 @@
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/markdown_style_sheet.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:flutter_markdown_latex/flutter_markdown_latex.dart';
-import 'package:markdown/markdown.dart' as md;
 
 /// Which text style a parsed description block uses.
 enum DescriptionBlockKind {
@@ -26,15 +22,10 @@ class DescriptionBlock {
   const DescriptionBlock({
     required this.spans,
     this.kind = DescriptionBlockKind.paragraph,
-    this.fallbackMarkdown,
   });
 
   final List<DescriptionSpan> spans;
   final DescriptionBlockKind kind;
-
-  /// Set when the block contains LaTeX math, which is rendered through the
-  /// markdown pipeline to keep the equation output identical.
-  final String? fallbackMarkdown;
 }
 
 /// A run of text, optionally an external link or inline code.
@@ -83,22 +74,9 @@ class MaterialDescriptionWrapper extends StatelessWidget {
     required this.onTapLink,
   });
 
-  static final md.ExtensionSet _latexExtensionSet = md.ExtensionSet(
-    [...md.ExtensionSet.gitHubFlavored.blockSyntaxes, LatexBlockSyntax()],
-    [...md.ExtensionSet.gitHubFlavored.inlineSyntaxes, LatexInlineSyntax()],
-  );
-
-  Map<String, MarkdownElementBuilder> _latexBuilders() => {
-    'latex': LatexElementBuilder(textStyle: TextStyle(fontSize: bodyFontSize)),
-  };
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool hasLatex = blocks.any((block) => block.fallbackMarkdown != null);
-    final MarkdownStyleSheet? latexStyleSheet = hasLatex
-        ? appMarkdownStyleSheet(bodyFontSize: bodyFontSize, headingFontSize: headingFontSize)
-        : null;
     return Column(
       spacing: paragraphSpacing,
       crossAxisAlignment: .start,
@@ -110,15 +88,7 @@ class MaterialDescriptionWrapper extends StatelessWidget {
               borderRadius: .circular(containerRadius),
             ),
             padding: containerPadding,
-            child: block.fallbackMarkdown != null
-                ? MarkdownBody(
-                    data: block.fallbackMarkdown!,
-                    styleSheet: latexStyleSheet,
-                    builders: _latexBuilders(),
-                    extensionSet: _latexExtensionSet,
-                    onTapLink: onTapLink,
-                  )
-                : _DescriptionBlockText(
+            child: _DescriptionBlockText(
                     block: block,
                     baseStyle: _styleFor(block.kind, textTheme),
                     onTapLink: onTapLink,
