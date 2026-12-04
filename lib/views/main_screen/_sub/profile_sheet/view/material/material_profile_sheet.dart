@@ -7,17 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 class MaterialProfileSheet extends StatelessWidget {
   final ProfileSheetLayout layout;
-  final bool isAdmin;
   final VoidCallback onSignOutPressed;
-  final VoidCallback onAdminPressed;
   final AppAuthUser user;
   const MaterialProfileSheet({
     super.key,
     required this.layout,
     required this.user,
     required this.onSignOutPressed,
-    required this.isAdmin,
-    required this.onAdminPressed,
   });
 
   @override
@@ -85,26 +81,6 @@ class MaterialProfileSheet extends StatelessWidget {
                 thickness: layout.dividerThickness,
                 color: context.appColorScheme.outline,
               ),
-              if (isAdmin)
-                Row(
-                  mainAxisAlignment: .spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.adminMenu,
-                        style: TextStyle(
-                          fontSize: layout.titleFontSize,
-                          fontWeight: FontWeight.bold,
-                          color: context.appColorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => onAdminPressed(),
-                      icon: Icon(Icons.settings),
-                    ),
-                  ],
-                ),
             ],
           ),
         ),

@@ -19,10 +19,7 @@ class MaterialProductView extends StatelessWidget {
   final Animation<double> sheetProgress;
   final ValueListenable<bool> isDraggingSheet;
   final VoidCallback onBackButtonPressed;
-  final VoidCallback onAdminProductPanelPressed;
   final VoidCallback onFavoritePressed;
-  final VoidCallback onResetImageFieldPressed;
-  final VoidCallback onAddFieldPressed;
   final VoidCallback onDeleteLastAddedItem;
   final VoidCallback onCartIconPressed;
   final VoidCallback onAddCartItemPressed;
@@ -52,7 +49,6 @@ class MaterialProductView extends StatelessWidget {
     required this.isDraggingSheet,
     required this.descriptionScrollController,
     required this.onBackButtonPressed,
-    required this.onAdminProductPanelPressed,
     required this.onFavoritePressed,
     required this.onSheetDragStart,
     required this.onSheetDragUpdate,
@@ -68,8 +64,6 @@ class MaterialProductView extends StatelessWidget {
     required this.onDescBodySizeChanged,
     required this.onBuyHeaderSizeChanged,
     required this.onBuyFieldsSizeChanged,
-    required this.onResetImageFieldPressed,
-    required this.onAddFieldPressed,
     required this.onDeleteLastAddedItem,
     required this.onCartIconPressed,
     required this.onAddCartItemPressed,
@@ -92,7 +86,6 @@ class MaterialProductView extends StatelessWidget {
             height: layout.appBarHeight + layout.padding,
             layout: layout,
             onBackButtonPressed: onBackButtonPressed,
-            onAdminProductPanelPressed: onAdminProductPanelPressed,
             onFavoritePressed: onFavoritePressed,
           ),
           body: LayoutBuilder(
@@ -225,8 +218,6 @@ class MaterialProductView extends StatelessWidget {
                   onScrollAction: onBuyScroll,
                   onHeaderSizeChanged: onBuyHeaderSizeChanged,
                   onFieldsSizeChanged: onBuyFieldsSizeChanged,
-                  onResetImageFieldPressed: onResetImageFieldPressed,
-                  onAddFieldPressed: onAddFieldPressed,
                   onDeleteLastAddedItem: onDeleteLastAddedItem,
                   onCartIconPressed: onCartIconPressed,
                   onAddCartItemPressed: onAddCartItemPressed,
@@ -242,8 +233,6 @@ class MaterialProductView extends StatelessWidget {
                     children: [
                       MaterialBuyLayerCostDisplay(
                         layout: layout,
-                        onAddFieldPressed: onAddFieldPressed,
-                        onResetImageFieldPressed: onResetImageFieldPressed,
                       ),
                       MaterialBuyLayerButtonRow(
                         layout: layout,

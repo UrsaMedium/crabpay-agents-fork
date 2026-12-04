@@ -1,8 +1,4 @@
 import 'package:crabpay/core/app_services/app_lifecycle.dart';
-import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_database_bloc/admin_database_bloc.dart';
-import 'package:crabpay/core/backend/admin/admin_chat_service/admin_chat_inner_circle/chat_bloc/admin_chat_bloc.dart';
-import 'package:crabpay/core/backend/admin/admin_chat_service/admin_chat_inner_circle/admin_inner_chat_handler.dart';
-import 'package:crabpay/core/backend/admin/admin_database/admin_db_inner_circle/admin_inner_database_handler.dart';
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/inner_connection_monitor.dart';
 import 'package:crabpay/core/backend/connection_monitoring/outer_monitor/connection_monitor_to_supabase_at_regred.dart';
@@ -39,14 +35,8 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider<InnerChatHandler>(
           create: (_) => getIt<InnerChatHandler>(),
         ),
-        RepositoryProvider<AdminInnerChatHandler>(
-          create: (_) => getIt<AdminInnerChatHandler>(),
-        ),
         RepositoryProvider<InnerDatabaseHandler>(
           create: (_) => getIt<InnerDatabaseHandler>(),
-        ),
-        RepositoryProvider<AdminInnerDatabaseHandler>(
-          create: (_) => getIt<AdminInnerDatabaseHandler>(),
         ),
         RepositoryProvider<InnerCartHandler>(
           create: (_) => getIt<InnerCartHandler>(),
@@ -72,21 +62,9 @@ class AppProviders extends StatelessWidget {
               authInterface: context.read<AuthInnerInterface>(),
             ),
           ),
-          BlocProvider<ChatBlocAdmin>(
-            create: (context) => ChatBlocAdmin(
-              chatHandlerAdmin: context.read<AdminInnerChatHandler>(),
-              authInterface: context.read<AuthInnerInterface>(),
-            ),
-          ),
           BlocProvider<DatabaseBloc>(
             create: (context) => DatabaseBloc(
               databaseHandler: context.read<InnerDatabaseHandler>(),
-              authInnerface: context.read<AuthInnerInterface>(),
-            ),
-          ),
-          BlocProvider<DatabaseBlocAdmin>(
-            create: (context) => DatabaseBlocAdmin(
-              databaseHandlerAdmin: context.read<AdminInnerDatabaseHandler>(),
               authInnerface: context.read<AuthInnerInterface>(),
             ),
           ),

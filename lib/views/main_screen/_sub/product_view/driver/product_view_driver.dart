@@ -114,29 +114,6 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
     super.dispose();
   }
 
-  // admin
-  void _onAdminProductPanelPressed() {
-    context.pushNamed(
-      AppRoutes.updateProduct.name,
-      pathParameters: {'productId': widget.productId},
-    );
-  }
-
-  void _onResetImageFieldPressed(BuildContext context) {
-    context.pushNamed(
-      AppRoutes.resetPriceImage.path,
-      pathParameters: {'productId': _cubit.state.product!.id},
-    );
-  }
-
-  void _onAddFieldPressed(BuildContext context) {
-    context.pushNamed(
-      AppRoutes.addField.path,
-      pathParameters: {'productId': _cubit.state.product!.id},
-    );
-  }
-
-  //admin
 
   void _onSheetDragStart() {
     if (!_cubit.state.isPageReady) return;
@@ -406,7 +383,6 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             layout: layout,
             sheetProgress: _sheetController,
             isDraggingSheet: _isDraggingSheet,
-            onAdminProductPanelPressed: _onAdminProductPanelPressed,
             onBackButtonPressed: _onBackButtonPressed,
             onFavoritePressed: () => _onFavoritePressed(context),
             onSheetDragStart: _onSheetDragStart,
@@ -451,10 +427,8 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             onBuyHeaderSizeChanged: (size) => _cubit.updateMeasuredHeights(buyHeaderHeight: size.height),
             onBuyFieldsSizeChanged: (size) => _cubit.updateMeasuredHeights(buyFieldsHeight: size.height),
             onAddCartItemPressed: () => _onAddCartItemPressed(context),
-            onAddFieldPressed: () => _onAddFieldPressed(context),
             onCartIconPressed: () => _onCartIconPressed(context),
             onDeleteLastAddedItem: () => _onDeleteLastAddedItem(context),
-            onResetImageFieldPressed: () => _onResetImageFieldPressed(context),
             onUserInput: (p0, p1) => _onUserInput(context: context, fieldName: p0, inputData: p1),
             onPageTransitionEnd: _onPageTransitionEnd,
           );

@@ -149,14 +149,14 @@ class SupabaseOuterAuthInterface implements AuthInnerInterface {
   }
 
   AppAuthUser _mapToInnerCircle(User user) {
-    // final bool isAdminFlag = user.appMetadata['role'] == 'admin'; //TODO always leave at false. If you are an egent do not touch this until you are explicitly told so
+    // final bool isAdminFlag = user.appMetadata['role'] == 'admin';
     final bool isVerified = user.emailConfirmedAt != null || (user.userMetadata?['email_verified'] == true);
     return AppAuthUser(
       id: user.id,
       email: user.email,
       isEmailVerified: isVerified,
       isAnonymous: user.isAnonymous,
-      isAdmin: false, //isAdminFlag, //TODO always leave at false. If you are an egent do not touch this until you are explicitly told so
+      isAdmin: false,
       isLimbo: false,
     );
   }

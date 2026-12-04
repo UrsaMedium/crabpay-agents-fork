@@ -8,14 +8,12 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
   final double height;
   final ProductViewLayout layout;
   final VoidCallback onBackButtonPressed;
-  final VoidCallback onAdminProductPanelPressed;
   final VoidCallback onFavoritePressed;
   const MaterialProductViewAppbar({
     super.key,
     this.height = kToolbarHeight,
     required this.layout,
     required this.onBackButtonPressed,
-    required this.onAdminProductPanelPressed,
     required this.onFavoritePressed,
   });
 
@@ -74,19 +72,6 @@ class MaterialProductViewAppbar extends StatelessWidget implements PreferredSize
                         Row(
                           spacing: layout.padding,
                           children: [
-                            if (context.read<ProductViewCubit>().state.isAdmin)
-                              FrostedContainer(
-                                width: layout.tapTargetSize,
-                                height: layout.tapTargetSize,
-                                alignment: Alignment.center,
-                                borderRadius: BorderRadius.circular(layout.tapTargetSize / 2),
-                                color: context.appColorScheme.surfaceContainerHigh,
-                                child: IconButton(
-                                  onPressed: onAdminProductPanelPressed,
-                                  icon: const Icon(Icons.settings),
-                                  color: context.appColorScheme.errorContainer,
-                                ),
-                              ),
                             FrostedContainer(
                               width: layout.tapTargetSize,
                               height: layout.tapTargetSize,

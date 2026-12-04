@@ -8,13 +8,10 @@ import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/widget_factory.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class MaterialProductBuyLayer extends StatelessWidget {
   final ProductViewLayout layout;
   final ProductLayerGeometry geometry;
-  final VoidCallback onResetImageFieldPressed;
-  final VoidCallback onAddFieldPressed;
   final VoidCallback onDeleteLastAddedItem;
   final VoidCallback onCartIconPressed;
   final VoidCallback onAddCartItemPressed;
@@ -30,8 +27,6 @@ class MaterialProductBuyLayer extends StatelessWidget {
     super.key,
     required this.layout,
     required this.geometry,
-    required this.onResetImageFieldPressed,
-    required this.onAddFieldPressed,
     required this.onDeleteLastAddedItem,
     required this.onCartIconPressed,
     required this.onAddCartItemPressed,
@@ -202,9 +197,6 @@ class MaterialBuyLayerFields extends StatelessWidget {
     final fields = context.select<ProductViewCubit, List<BuyLayerFieldData>>(
       (cubit) => cubit.state.buyLayerFields,
     );
-    final isAdmin = context.select<ProductViewCubit, bool>(
-      (cubit) => cubit.state.isAdmin,
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,7 +204,6 @@ class MaterialBuyLayerFields extends StatelessWidget {
         for (final field in fields)
           _BuyLayerFieldTile(
             field: field,
-            isAdmin: isAdmin,
             onUserInput: onUserInput,
           ),
         if (fields.isEmpty)
@@ -231,16 +222,13 @@ class MaterialBuyLayerFields extends StatelessWidget {
   }
 }
 
-/// Renders one display-ready buy-layer field and, for admins, its overlay
 /// controls. The bridge forwards the canonical EN field name so the cubit can
 /// map the picked label (RU or EN) back to the EN key used by `priceImages`.
 class _BuyLayerFieldTile extends StatelessWidget {
   final BuyLayerFieldData field;
-  final bool isAdmin;
   final Function(String, String) onUserInput;
   const _BuyLayerFieldTile({
     required this.field,
-    required this.isAdmin,
     required this.onUserInput,
   });
 
@@ -259,53 +247,7 @@ class _BuyLayerFieldTile extends StatelessWidget {
       fieldDescription: field.displayDescription(isEn),
       isCupertino: false,
     );
-    if (!isAdmin) return fieldWidget;
-
-    return Stack(
-      children: [
-        fieldWidget,
-        Positioned(
-          right: 3,
-          child: Row(
-            children: [
-              if (field.isPriceImage)
-                IconButton(
-                  onPressed: () {
-                    context.pushNamed(
-                      'update_price_images_field_admin_panel_view',
-                      pathParameters: {
-                        'fieldId': field.id,
-                        'productId': context.read<ProductViewCubit>().state.product!.id,
-                      },
-                    );
-                  },
-                  icon: Icon(Icons.price_change_rounded),
-                  color: context.appColorScheme.errorContainer,
-                ),
-              Text(
-                'Field\'s order - ${field.orderToDisplay}',
-                style: TextStyle(
-                  color: context.appColorScheme.errorContainer,
-                ),
-              ),
-              IconButton(
-                onPressed: () {
-                  context.pushNamed(
-                    'update_field_admin_panel_view',
-                    pathParameters: {
-                      'fieldId': field.id,
-                      'productId': context.read<ProductViewCubit>().state.product!.id,
-                    },
-                  );
-                },
-                icon: Icon(Icons.settings),
-                color: context.appColorScheme.errorContainer,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    return fieldWidget;
   }
 }
 
@@ -459,13 +401,9 @@ class MaterialBuyLayerButtonRow extends StatelessWidget {
 
 class MaterialBuyLayerCostDisplay extends StatelessWidget {
   final ProductViewLayout layout;
-  final VoidCallback onResetImageFieldPressed;
-  final VoidCallback onAddFieldPressed;
   const MaterialBuyLayerCostDisplay({
     super.key,
     required this.layout,
-    required this.onResetImageFieldPressed,
-    required this.onAddFieldPressed,
   });
 
   @override
@@ -475,25 +413,6 @@ class MaterialBuyLayerCostDisplay extends StatelessWidget {
       child: Row(
         children: [
           Spacer(),
-          if (context.read<ProductViewCubit>().state.isAdmin)
-            Row(
-              children: [
-                IconButton(
-                  onPressed: onResetImageFieldPressed,
-                  icon: Icon(
-                    Icons.price_check_rounded,
-                    color: context.appColorScheme.errorContainer,
-                  ),
-                ),
-                IconButton(
-                  onPressed: onAddFieldPressed,
-                  icon: Icon(
-                    Icons.add,
-                    color: context.appColorScheme.errorContainer,
-                  ),
-                ),
-              ],
-            ),
           Builder(
             builder: (context) {
               final precalculatedPrice = context.select<ProductViewCubit, double>(

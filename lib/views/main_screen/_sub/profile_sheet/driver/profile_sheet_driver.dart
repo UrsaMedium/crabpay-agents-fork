@@ -1,4 +1,3 @@
-import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
@@ -40,10 +39,6 @@ class _ProfileSheetDriverState extends State<ProfileSheetDriver> {
     }
   }
 
-  void _onAdminPressed(BuildContext context) {
-    context.push(AppRoutes.adminTools.path);
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -60,8 +55,6 @@ class _ProfileSheetDriverState extends State<ProfileSheetDriver> {
             layout: layout,
             user: user,
             onSignOutPressed: () => _onSignOutPressed(context),
-            onAdminPressed: () => _onAdminPressed(context),
-            isAdmin: user.isAdmin,
           );
         },
       ),
