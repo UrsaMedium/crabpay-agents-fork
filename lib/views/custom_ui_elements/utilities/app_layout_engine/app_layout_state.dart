@@ -138,8 +138,8 @@ class AppLayoutState extends Equatable {
 
   /// Corner radius for a child nested inside a rounded container with [inset]
   /// of padding, so both corners stay concentric.
-  double innerCornerRadius([double? inset]) {
-    final double safeRadius = (cornerRadius - (inset ?? standardPadding)).clamp(0.0, cornerRadius).toDouble();
+  double innerCornerRadius([double? inset, double? outer]) {
+    final double safeRadius = ((outer ?? cornerRadius) - (inset ?? standardPadding)).clamp(0.0, cornerRadius).toDouble();
     return safeRadius;
   }
 

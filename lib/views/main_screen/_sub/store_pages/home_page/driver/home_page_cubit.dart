@@ -94,7 +94,7 @@ class HomePageLayout extends Equatable {
       padding: padding,
       gap: padding,
       innerWidth: innerWidth,
-      innerCornerRadius: layout.innerCornerRadius(padding),
+      innerCornerRadius: layout.innerCornerRadius(padding, math.max(0.0, layout.cornerRadius)),
       colWidth: colWidth,
       topRowHeight: topRowHeight,
       smallCardHeight: smallCardHeight,

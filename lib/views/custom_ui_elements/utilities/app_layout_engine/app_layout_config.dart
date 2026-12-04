@@ -47,7 +47,7 @@ class AppLayoutConfig {
     this.fallbackWidth = 390.0,
     this.standardPaddingCoeff = 0.02,
     this.screenEdgePaddingCoeff = 0.042,
-    this.cornerRadiusCoeff = 0.05,
+    this.cornerRadiusCoeff = 0.055,
     this.tinyFontCoeff = 0.026,
     this.smallFontCoeff = 0.031,
     this.mediumFontCoeff = 0.036,
