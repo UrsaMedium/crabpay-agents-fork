@@ -3,7 +3,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/dat
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/cart_item_widget.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_cart_item_widget.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

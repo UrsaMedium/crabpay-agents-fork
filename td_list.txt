@@ -25,6 +25,7 @@
 + traking product cards in the main store page for the hero flight
 - the back button and the search pill in a category view need a shade underneath
 - the back button in the category view will slide in after the hero flight ended 
++ homepage corner radiuses are a bit sharp
 
 
 
@@ -32,7 +33,6 @@
 - order view first entry loading
 - improve color scheme use across the app
 - button to cancel unpaid order
-- homepage corner radiuses are a bit sharp
 
 -- threads in the chat page
 - swap support and cart pages

@@ -2,7 +2,7 @@ import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/l10n/app_localizations.dart';
 import 'package:crabpay/views/app/view/material/material_app_theme.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/global_loading_screen.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_global_loading_screen.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

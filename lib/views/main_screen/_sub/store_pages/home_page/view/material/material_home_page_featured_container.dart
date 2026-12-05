@@ -2,8 +2,8 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_mo
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/product_card_horizontal.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/product_card_small.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_product_card_horizontal.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_product_card_small.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/home_page/driver/home_page_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

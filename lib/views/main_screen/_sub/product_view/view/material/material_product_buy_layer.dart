@@ -5,7 +5,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_size_reporter.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/widget_factory.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_widget_factory.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
