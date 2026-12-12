@@ -127,13 +127,13 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
               case 1:
                 break;
               case 2:
-                break;
-              case 3:
                 context.read<CartBloc>().add(
                   CartEventFetchCartItems(
                     userId: context.read<AuthBloc>().state.currentUser.id,
                   ),
                 );
+                break;
+              case 3:
                 break;
               default:
             }

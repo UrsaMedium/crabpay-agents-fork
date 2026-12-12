@@ -85,13 +85,6 @@ class MaterialAppNavBar extends StatelessWidget {
                         width: layout.navBarItemWidth,
                         iconSize: layout.navBarItemIconSize,
                       ),
-                      MaterialAppNavBarItem(
-                        icon: Icons.support_agent_outlined,
-                        isSelected: currentIndex == 2,
-                        onTap: () => onTap(2),
-                        width: layout.navBarItemWidth,
-                        iconSize: layout.navBarItemIconSize,
-                      ),
                       Builder(
                         builder: (context) {
                           final itemsCount = context.select<MainScreenCubit, int>(
@@ -120,14 +113,21 @@ class MaterialAppNavBar extends StatelessWidget {
                               isLabelVisible: itemsCount > 0,
                               child: MaterialAppNavBarItem(
                                 icon: Icons.shopping_cart_checkout_rounded,
-                                isSelected: currentIndex == 3,
-                                onTap: () => onTap(3),
+                                isSelected: currentIndex == 2,
+                                onTap: () => onTap(2),
                                 width: layout.navBarItemWidth,
                                 iconSize: layout.navBarItemIconSize,
                               ),
                             ),
                           );
                         },
+                      ),
+                      MaterialAppNavBarItem(
+                        icon: Icons.support_agent_outlined,
+                        isSelected: currentIndex == 3,
+                        onTap: () => onTap(3),
+                        width: layout.navBarItemWidth,
+                        iconSize: layout.navBarItemIconSize,
                       ),
                     ],
                   ),

@@ -29,11 +29,6 @@
 + favorite syncing in the home page
 + order view first entry loading
 
-
-
-- improve color scheme use across the app
-- handle unpaid cart items
-
 -- threads in the chat page
 - swap support and cart pages
 - support chat for anon users

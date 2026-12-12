@@ -73,18 +73,18 @@ final List<RouteBase> mainScreenShellRoutes = [
       StatefulShellBranch(
         routes: [
           GoRoute(
-            path: AppRoutes.support.path,
-            name: AppRoutes.support.name,
-            builder: (context, state) => const SupportPageDriver(),
+            path: AppRoutes.cart.path,
+            name: AppRoutes.cart.name,
+            builder: (context, state) => const CartPageDriver(),
           ),
         ],
       ),
       StatefulShellBranch(
         routes: [
           GoRoute(
-            path: AppRoutes.cart.path,
-            name: AppRoutes.cart.name,
-            builder: (context, state) => const CartPageDriver(),
+            path: AppRoutes.support.path,
+            name: AppRoutes.support.name,
+            builder: (context, state) => const SupportPageDriver(),
           ),
         ],
       ),
