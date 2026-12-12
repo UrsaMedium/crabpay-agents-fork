@@ -72,7 +72,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
         emit(
           state.copyWith(
             // productFields: null,
-            userPreferences: null,
+            userPreferences: [],
             // currencies: null,
             // featuredProducts: null,
             // products: null,
@@ -192,7 +192,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       try {
         emit(
           state.copyWith(
-            userPreferences: null,
+            userPreferences: [],
             states: DatabaseStates.dbLoading,
           ),
         );
@@ -228,7 +228,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
           userId: event.userId,
           productId: event.product.id,
         );
-        List<Product> newPreference = state.userPreferences ?? [];
+        List<Product> newPreference = List<Product>.of(state.userPreferences ?? []);
         newPreference.add(event.product);
         emit(
           state.copyWith(
@@ -242,6 +242,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       }
     });
 
+    //delete user preference
     on<DatabaseEventDeleteUserPreference>((event, emit) async {
       developer.log('---');
       developer.log('--- DatabaseEventDeleteUserPreference fired');
@@ -252,7 +253,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
           userId: event.userId,
           productId: event.product.id,
         );
-        List<Product> deletedPreference = state.userPreferences ?? [];
+        List<Product> deletedPreference = List<Product>.of(state.userPreferences ?? []);
         deletedPreference.removeWhere(
           (product) => product.id == event.product.id,
         );
