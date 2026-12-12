@@ -737,4 +737,31 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       rethrow;
     }
   }
+
+  @override
+  Future<void> deleteOrder(String userId, PendingOrder order) async {
+    if (userId.trim().isEmpty || order.paymentId.trim().isEmpty) return;
+
+    try {
+      final MutationOptions options = MutationOptions(
+        document: gql(r'''
+          mutation($userId: String!, $paymentId: String!) {
+            deleteFromcart_itemCollection(
+              filter: {
+                user_id: { eq: $userId },
+                payment_id: { eq: $paymentId }
+              },
+              atMost: 1000
+            ) {
+              affectedCount
+            }
+          }
+        '''),
+        variables: {'userId': userId, 'paymentId': order.paymentId},
+      );
+      await _mutateAndCheck(options);
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

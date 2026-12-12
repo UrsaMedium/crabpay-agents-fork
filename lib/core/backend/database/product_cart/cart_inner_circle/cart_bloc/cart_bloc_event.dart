@@ -25,6 +25,12 @@ class CartEventDeleteCartItem extends CartEvent {
   const CartEventDeleteCartItem({required this.cartItem, required this.userId});
 }
 
+class CartEventDeleteOrder extends CartEvent {
+  final String userId;
+  final PendingOrder order;
+  const CartEventDeleteOrder({required this.userId, required this.order});
+}
+
 // flush data
 class CartEventFlushData extends CartEvent {}
 

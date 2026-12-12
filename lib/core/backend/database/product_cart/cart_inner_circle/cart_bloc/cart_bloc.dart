@@ -227,6 +227,19 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       }
     });
 
+    on<CartEventDeleteOrder>(
+      (event, emit) async {
+        emit(state.copyWith(states: CartStates.loading));
+        await cartHandler.deleteOrder(event.userId, event.order);
+        final reducedListOfPendingOrders = state.pendingOrders
+            ?.where(
+              (element) => element.paymentId != event.order.paymentId,
+            )
+            .toList();
+        emit(state.copyWith(states: CartStates.deleted, pendingOrders: reducedListOfPendingOrders));
+      },
+    );
+
     on<CartEventFetchNotDeliveredOrders>((event, emit) async {
       developer.log('----');
       developer.log('CartEventFetchNotDeliveredOrders fired');

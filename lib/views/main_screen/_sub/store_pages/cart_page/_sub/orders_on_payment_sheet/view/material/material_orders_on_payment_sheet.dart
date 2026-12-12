@@ -27,6 +27,7 @@ class MaterialOrdersOnPaymentSheet extends StatelessWidget {
   final Function(String) onPaymentLinkPressed;
   final List<PendingOrder> orders;
   final Function(PendingOrder) onOrderDetailsPressed;
+  final Function(PendingOrder) onOrderDeletePressed;
   final OrdersOnPaymentSheetLayout layout;
   const MaterialOrdersOnPaymentSheet({
     super.key,
@@ -34,6 +35,7 @@ class MaterialOrdersOnPaymentSheet extends StatelessWidget {
     required this.orders,
     required this.onOrderDetailsPressed,
     required this.layout,
+    required this.onOrderDeletePressed,
   });
 
   @override
@@ -86,6 +88,7 @@ class MaterialOrdersOnPaymentSheet extends StatelessWidget {
                     layout: layout,
                     onPaymentLinkPressed: onPaymentLinkPressed,
                     onDetailsPressed: (order) => onOrderDetailsPressed(order),
+                    onOrderDeletePresed: (order) => onOrderDeletePressed(order),
                   ),
                 ),
               ),
@@ -101,6 +104,7 @@ class OrderContainerForOrdersOnPaymentSheet extends StatelessWidget {
   final PendingOrder order;
   final Function(String) onPaymentLinkPressed;
   final Function(PendingOrder) onDetailsPressed;
+  final Function(PendingOrder) onOrderDeletePresed;
   final OrdersOnPaymentSheetLayout layout;
   const OrderContainerForOrdersOnPaymentSheet({
     super.key,
@@ -108,6 +112,7 @@ class OrderContainerForOrdersOnPaymentSheet extends StatelessWidget {
     required this.onPaymentLinkPressed,
     required this.onDetailsPressed,
     required this.layout,
+    required this.onOrderDeletePresed,
   });
 
   @override
@@ -152,6 +157,14 @@ class OrderContainerForOrdersOnPaymentSheet extends StatelessWidget {
             Row(
               spacing: layout.orderActionGap,
               children: [
+                ElevatedButton(
+                  onPressed: () => onOrderDeletePresed(order),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: Size(layout.actionButtonFontSize, layout.actionButtonFontSize),
+                    padding: .zero,
+                  ),
+                  child: Icon(Icons.delete_forever_rounded),
+                ),
                 ElevatedButton(
                   onPressed: () => onDetailsPressed(order),
                   style: ElevatedButton.styleFrom(
@@ -305,7 +318,9 @@ class _OrderDetails extends StatelessWidget {
                                   clipBehavior: .antiAlias,
                                   child: CachedNetworkImage(
                                     imageUrl: ImageUrl.productTiny(
-                                      (products.firstWhere((element) => element.id == order.cartItems[index].productId)).imageUrl,
+                                      (products.firstWhere(
+                                        (element) => element.id == order.cartItems[index].productId,
+                                      )).imageUrl,
                                     ),
                                     fit: .cover,
                                     errorWidget: (context, error, stackTrace) => Container(

@@ -23,9 +23,10 @@ abstract class InnerCartHandler {
     String? orderId,
   });
   Future<List<CartItem>> fetchItemsOfOrder(String userId, String orderId);
+  Future<void> deleteCartItem(String cartItemId);
+  Future<void> deleteOrder(String userId, PendingOrder order);
   Stream<int> streamUserCartItemAmount(String userId);
   Future<void> addCartItem(CartItem cartItem);
-  Future<void> deleteCartItem(String cartItemId);
   Future<void> updateCartItem(List<CartItem> cartItems, AppAuthUser? user);
   Future<int> getProductCartItemAmount(String userId, String productId);
   Future<bool> deleteLastAddedProductCartItem(String userId, String productId);
