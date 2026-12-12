@@ -664,7 +664,7 @@ class OrdersViewCubit extends Cubit<OrdersViewState> {
 
   void _syncDataForNotDeliveredOrders(CartState cartState) {
     _setHasMoreNotDeliveredOrders(
-      cartState.notDeliveredOrders?.hasMore ?? true,
+      cartState.notDeliveredOrders?.hasMore ?? false,
     );
     _setNotDeliveredOrderGroups(
       crabNotDeliveredOrders: cartState.itemsOfNotDeliveredOrders ?? {},
@@ -689,7 +689,7 @@ class OrdersViewCubit extends Cubit<OrdersViewState> {
   }
 
   void _syncDataForDeliveredOrders(CartState cartState) {
-    _setHasMoreDeliveredOrders(cartState.deliveredOrders?.hasMore ?? true);
+    _setHasMoreDeliveredOrders(cartState.deliveredOrders?.hasMore ?? false);
     _setDeliveredOrderGroups(
       crabDeliveredOrders: cartState.itemsOfDeliveredOrders ?? {},
     );

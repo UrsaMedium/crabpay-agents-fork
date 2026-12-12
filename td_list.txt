@@ -26,13 +26,13 @@
 + the back button and the search pill in a category view need a shade underneath
 + the back button in the category view will slide in after the hero flight ended 
 + homepage corner radiuses are a bit sharp
++ favorite syncing in the home page
++ order view first entry loading
 
 
 
-- favorite syncing in the home page
-- order view first entry loading
 - improve color scheme use across the app
-- button to cancel unpaid order
+- handle unpaid cart items
 
 -- threads in the chat page
 - swap support and cart pages
