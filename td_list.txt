@@ -29,10 +29,10 @@
 + favorite syncing in the home page
 + order view first entry loading
 
--- threads in the chat page
-- swap support and cart pages
+-- threads in the chat page: crab (system notifitcations), 
++ swap support and cart pages
 - support chat for anon users
-- notifier chat:
+- notifier chat (crab thread):
     notify when an order is paid
     notify when an order fully delivered
     notify on canceling order
