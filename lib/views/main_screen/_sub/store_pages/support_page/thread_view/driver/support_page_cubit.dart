@@ -45,11 +45,14 @@ class SupportPageLayout extends Equatable {
   final double downArrowCornerRadius;
   final double downArrowBadgeSize;
 
-  /// Floating circular back button paired with the thread list icon via Hero.
-  final double backButtonSize;
-  final double backButtonIconSize;
-  final double backButtonBottomOffset;
-  final double backButtonRightInset;
+  /// Pinned pill header bar Hero-linked from the threads banner.
+  final double headerBarTopOffset;
+  final double headerBarHorizontalInset;
+  final double headerBarHeight;
+  final double headerBarCornerRadius;
+  final double headerBarBackIconSize;
+  final double headerBarTitleFontSize;
+  final double headerBarTitleRightPadding;
 
   /// Size of the standalone action icons (scroll-down arrow, send button).
   final double actionIconSize;
@@ -83,10 +86,13 @@ class SupportPageLayout extends Equatable {
     required this.downArrowRightInset,
     required this.downArrowCornerRadius,
     required this.downArrowBadgeSize,
-    required this.backButtonSize,
-    required this.backButtonIconSize,
-    required this.backButtonBottomOffset,
-    required this.backButtonRightInset,
+    required this.headerBarTopOffset,
+    required this.headerBarHorizontalInset,
+    required this.headerBarHeight,
+    required this.headerBarCornerRadius,
+    required this.headerBarBackIconSize,
+    required this.headerBarTitleFontSize,
+    required this.headerBarTitleRightPadding,
     required this.actionIconSize,
     required this.messagesListPadding,
     required this.bubbleCornerRadius,
@@ -107,8 +113,8 @@ class SupportPageLayout extends Equatable {
 
     final double inputBarBottomOffset = bottomPadding + padding;
     final double inputBarMinHeight = layout.appBarHeight;
-    final double backButtonSize = math.max(48.0, layout.appBarHeight);
-    final double backButtonBottomOffset = inputBarBottomOffset + inputBarMinHeight + padding * 1.5;
+    final double headerBarTopOffset = topPadding + padding;
+    final double headerBarHeight = math.max(48.0, layout.appBarHeight);
 
     return SupportPageLayout(
       topPadding: topPadding,
@@ -124,17 +130,20 @@ class SupportPageLayout extends Equatable {
       inputBarMinHeight: inputBarMinHeight,
       inputBarCornerRadius: inputBarMinHeight / 2,
       inputFontSize: layout.mediumFontSize,
-      downArrowBottomOffset: backButtonBottomOffset + backButtonSize + padding,
+      downArrowBottomOffset: inputBarBottomOffset + inputBarMinHeight + padding * 1.5,
       downArrowRightInset: screenEdgePadding,
       downArrowCornerRadius: outerCornerRadius,
       downArrowBadgeSize: padding * 1.2,
-      backButtonSize: backButtonSize,
-      backButtonIconSize: layout.appBarHeight * 2 / 3,
-      backButtonBottomOffset: backButtonBottomOffset,
-      backButtonRightInset: screenEdgePadding,
+      headerBarTopOffset: headerBarTopOffset,
+      headerBarHorizontalInset: padding / 2,
+      headerBarHeight: headerBarHeight,
+      headerBarCornerRadius: headerBarHeight / 2,
+      headerBarBackIconSize: (headerBarHeight * 0.5).clamp(20.0, 28.0),
+      headerBarTitleFontSize: layout.mediumFontSize,
+      headerBarTitleRightPadding: screenEdgePadding,
       actionIconSize: layout.bigFontSize * 1.25,
       messagesListPadding: EdgeInsets.only(
-        top: topPadding + padding,
+        top: headerBarTopOffset + headerBarHeight + padding,
         bottom: inputBarBottomOffset + inputBarMinHeight + padding,
       ),
       bubbleCornerRadius: outerCornerRadius,
@@ -166,10 +175,13 @@ class SupportPageLayout extends Equatable {
     downArrowRightInset,
     downArrowCornerRadius,
     downArrowBadgeSize,
-    backButtonSize,
-    backButtonIconSize,
-    backButtonBottomOffset,
-    backButtonRightInset,
+    headerBarTopOffset,
+    headerBarHorizontalInset,
+    headerBarHeight,
+    headerBarCornerRadius,
+    headerBarBackIconSize,
+    headerBarTitleFontSize,
+    headerBarTitleRightPadding,
     actionIconSize,
     messagesListPadding,
     bubbleCornerRadius,

@@ -12,18 +12,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Stable Hero tag for the single default Support thread.
-///
-/// Kept constant even after the real thread id is assigned, so the Hero
-/// flight back to the thread list always resolves.
-const String kDefaultSupportThreadHeroTag = 'support_thread_default';
-
 @immutable
 class SupportThreadItem extends Equatable {
   final String id;
-
-  /// Stable Hero tag shared with the chat page back button.
-  final String heroTag;
+  final String? title;
   final String? lastMessagePreview;
   final DateTime? lastMessageAt;
   final int unreadCount;
@@ -31,7 +23,7 @@ class SupportThreadItem extends Equatable {
 
   const SupportThreadItem({
     required this.id,
-    required this.heroTag,
+    this.title,
     this.lastMessagePreview,
     this.lastMessageAt,
     this.unreadCount = 0,
@@ -39,7 +31,7 @@ class SupportThreadItem extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, heroTag, lastMessagePreview, lastMessageAt, unreadCount, isSubscribed];
+  List<Object?> get props => [id, title, lastMessagePreview, lastMessageAt, unreadCount, isSubscribed];
 }
 
 /// Every layout value the support threads page needs, derived once per layout
@@ -119,7 +111,8 @@ class SupportThreadsLayout extends Equatable {
     final double screenEdgePadding = math.max(0.0, layout.screenEdgePadding);
     final double padding = math.max(0.0, layout.standardPadding);
     final double appBarHeight = math.max(0.0, layout.appBarHeight);
-    final double iconContainerSize = math.max(48.0, appBarHeight);
+    final double headerBarHeight = math.max(48.0, appBarHeight);
+    final double iconContainerSize = headerBarHeight;
     final double cornerRadius = math.max(0.0, layout.cornerRadius);
     final double bannerTopOffset = topPadding + padding;
     final double bannerMinHeight = layout.width * 0.24;
@@ -132,9 +125,9 @@ class SupportThreadsLayout extends Equatable {
       padding: padding,
       cornerRadius: cornerRadius,
       bannerTopOffset: bannerTopOffset,
-      bannerHorizontalInset: screenEdgePadding * 1.5,
+      bannerHorizontalInset: padding,
       bannerMinHeight: bannerMinHeight,
-      bannerCornerRadius: cornerRadius,
+      bannerCornerRadius: headerBarHeight / 2,
       bannerContentPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding),
       bannerIconSize: layout.bigFontSize * 1.25,
       bannerFontSize: layout.mediumFontSize,
@@ -228,7 +221,6 @@ class SupportThreadsState extends Equatable {
       threads: [
         SupportThreadItem(
           id: chatState.activeThread?.id ?? 'support',
-          heroTag: kDefaultSupportThreadHeroTag,
           lastMessagePreview: preview != null && preview.trim().isNotEmpty ? preview.trim() : null,
           lastMessageAt: lastAt,
           unreadCount: unread,

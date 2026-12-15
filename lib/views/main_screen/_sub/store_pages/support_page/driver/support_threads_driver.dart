@@ -57,7 +57,7 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
   void _onThreadPressed(BuildContext context, SupportThreadItem thread) {
     if (_authBloc.state is AuthStateLoggedOut) return;
     _initializeThread();
-    context.goNamed(AppRoutes.supportThread.name, extra: thread.heroTag);
+    context.goNamed(AppRoutes.supportThread.name, extra: thread.title);
   }
 
   void _onRetry() {

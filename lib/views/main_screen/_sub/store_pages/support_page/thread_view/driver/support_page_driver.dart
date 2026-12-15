@@ -6,7 +6,6 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/ch
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
-import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/material_support_page_view.dart';
 import 'package:flutter/widgets.dart';
@@ -16,8 +15,8 @@ import 'package:go_router/go_router.dart';
 
 class SupportPageDriver extends StatefulWidget {
   static final routeName = AppRoutes.supportThread.name;
-  final String heroTag;
-  const SupportPageDriver({super.key, this.heroTag = kDefaultSupportThreadHeroTag});
+  final String? threadTitle;
+  const SupportPageDriver({super.key, this.threadTitle});
 
   @override
   State<SupportPageDriver> createState() => _SupportPageDriverState();
@@ -123,7 +122,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
         child: Builder(
           builder: (context) {
             return MaterialSupportPageView(
-              heroTag: widget.heroTag,
+              threadTitle: widget.threadTitle,
               isAuth: context.read<AuthBloc>().state is! AuthStateLoggedOut,
               onBackPressed: _popToThreads,
               onDonwArrowPressed: () => _onDownArrowPressed(context),

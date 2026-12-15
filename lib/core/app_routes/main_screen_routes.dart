@@ -7,7 +7,6 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/home_page/driver/home_page_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/store_page_driver.dart';
-import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_sheet_page.dart';
@@ -92,7 +91,7 @@ final List<RouteBase> mainScreenShellRoutes = [
                 path: AppRoutes.supportThread.path,
                 name: AppRoutes.supportThread.name,
                 builder: (context, state) => SupportPageDriver(
-                  heroTag: state.extra as String? ?? kDefaultSupportThreadHeroTag,
+                  threadTitle: state.extra as String?,
                 ),
               ),
             ],

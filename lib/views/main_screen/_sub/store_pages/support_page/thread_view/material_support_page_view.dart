@@ -6,19 +6,20 @@ import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effe
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_chat_bubble.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_cubit.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/view/material/support_banner_hero.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialSupportPageView extends StatelessWidget {
   final bool isAuth;
-  final String heroTag;
+  final String? threadTitle;
   final VoidCallback onBackPressed;
   final VoidCallback onSendPressed;
   final VoidCallback onDonwArrowPressed;
   final VoidCallback onStartChatPressed;
   const MaterialSupportPageView({
     super.key,
-    required this.heroTag,
+    this.threadTitle,
     required this.onBackPressed,
     required this.onSendPressed,
     required this.onDonwArrowPressed,
@@ -43,10 +44,7 @@ class MaterialSupportPageView extends StatelessWidget {
     final isGettingThread = context.select<SupportPageCubit, bool>(
       (cubit) => cubit.state.isGettingThread,
     );
-    final keyboardVisible = context.select<SupportPageCubit, double>(
-      (cubit) => cubit.state.keyboardInset,
-    );
-    final keyboardOpen = keyboardVisible > layout.bottomPadding;
+    final resolvedTitle = threadTitle?.trim().isNotEmpty == true ? threadTitle!.trim() : context.l10n.supportThreadTitle;
     return Center(
       child: SizedBox(
         width: layout.pageWidth,
@@ -91,28 +89,24 @@ class MaterialSupportPageView extends StatelessWidget {
                       ),
                     ),
                   if (isGettingThread) Center(child: CircularProgressIndicator()),
-                  if (!keyboardOpen)
-                    Positioned(
-                      right: layout.backButtonRightInset,
-                      bottom: layout.backButtonBottomOffset,
-                      child: Hero(
-                        tag: heroTag,
-                        createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                        child: _SupportThreadBackButton(
-                          size: layout.backButtonSize,
-                          iconSize: layout.backButtonIconSize,
-                          boxShadow: [
-                            BoxShadow(
-                              color: context.appColorScheme.surfaceContainerLowest,
-                              blurRadius: 16,
-                              spreadRadius: 2,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                          onPressed: onBackPressed,
-                        ),
+                  Positioned(
+                    top: layout.headerBarTopOffset,
+                    left: layout.headerBarHorizontalInset,
+                    right: layout.headerBarHorizontalInset,
+                    child: Hero(
+                      tag: kSupportBannerHeroTag,
+                      flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) =>
+                          buildSupportBannerHeroShuttle(
+                            flightContext: flightContext,
+                            cornerRadius: layout.headerBarCornerRadius,
+                          ),
+                      child: _SupportThreadHeaderBar(
+                        title: resolvedTitle,
+                        layout: layout,
+                        onBackPressed: onBackPressed,
                       ),
                     ),
+                  ),
                   if (showDownArrow)
                     Positioned(
                       bottom: layout.downArrowBottomOffset,
@@ -214,37 +208,58 @@ class MaterialSupportPageView extends StatelessWidget {
   }
 }
 
-/// Circular, transparent back button matching the app glass style.
-class _SupportThreadBackButton extends StatelessWidget {
-  final double size;
-  final double iconSize;
-  final List<BoxShadow>? boxShadow;
-  final VoidCallback onPressed;
-  const _SupportThreadBackButton({
-    required this.size,
-    required this.iconSize,
-    required this.boxShadow,
-    required this.onPressed,
+class _SupportThreadHeaderBar extends StatelessWidget {
+  final String title;
+  final SupportPageLayout layout;
+  final VoidCallback onBackPressed;
+
+  const _SupportThreadHeaderBar({
+    required this.title,
+    required this.layout,
+    required this.onBackPressed,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.appColorScheme;
     return FrostedContainer(
-      width: size,
-      height: size,
-      borderRadius: BorderRadius.circular(size / 2),
-      color: context.appColorScheme.primaryContainer,
-      boxShadow: boxShadow,
-      child: Material(
-        type: MaterialType.transparency,
-        child: IconButton(
-          iconSize: iconSize,
-          onPressed: onPressed,
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: context.appColorScheme.onPrimaryContainer,
+      height: layout.headerBarHeight,
+      borderRadius: BorderRadius.circular(layout.headerBarCornerRadius),
+      color: colorScheme.surfaceContainer,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          IconButton(
+            onPressed: onBackPressed,
+            iconSize: layout.headerBarBackIconSize,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            constraints: BoxConstraints.tightFor(
+              width: layout.headerBarHeight,
+              height: layout.headerBarHeight,
+            ),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: colorScheme.onSurface,
+            ),
           ),
-        ),
+          SizedBox(width: layout.padding),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: layout.headerBarTitleRightPadding),
+              child: Text(
+                title,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: layout.headerBarTitleFontSize,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

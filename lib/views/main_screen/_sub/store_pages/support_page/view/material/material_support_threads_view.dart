@@ -2,6 +2,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/view/material/support_banner_hero.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,29 +60,37 @@ class MaterialSupportThreadsView extends StatelessWidget {
                   top: layout.bannerTopOffset,
                   right: layout.bannerHorizontalInset,
                   left: layout.bannerHorizontalInset,
-                  child: IgnorePointer(
-                    child: FrostedContainer(
-                      constraints: BoxConstraints(minHeight: layout.bannerMinHeight),
-                      padding: layout.bannerContentPadding,
-                      alignment: Alignment.center,
-                      borderRadius: BorderRadius.circular(layout.bannerCornerRadius),
-                      color: context.appColorScheme.surfaceContainer,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.support_agent_rounded,
-                            size: layout.bannerIconSize,
-                          ),
-                          Text(
-                            context.l10n.contctOurSupportTeamFoAssistance,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: layout.bannerFontSize,
-                              fontWeight: FontWeight.w500,
+                  child: Hero(
+                    tag: kSupportBannerHeroTag,
+                    flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) =>
+                        buildSupportBannerHeroShuttle(
+                          flightContext: flightContext,
+                          cornerRadius: layout.bannerCornerRadius,
+                        ),
+                    child: IgnorePointer(
+                      child: FrostedContainer(
+                        constraints: BoxConstraints(minHeight: layout.bannerMinHeight),
+                        padding: layout.bannerContentPadding,
+                        alignment: Alignment.center,
+                        borderRadius: BorderRadius.circular(layout.bannerCornerRadius),
+                        color: context.appColorScheme.surfaceContainer,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.support_agent_rounded,
+                              size: layout.bannerIconSize,
                             ),
-                          ),
-                        ],
+                            Text(
+                              context.l10n.contctOurSupportTeamFoAssistance,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: layout.bannerFontSize,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -238,20 +247,16 @@ class _SupportThreadTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Hero(
-                  tag: thread.heroTag,
-                  createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                  child: FrostedContainer(
-                    width: layout.iconContainerSize,
-                    height: layout.iconContainerSize,
-                    borderRadius: BorderRadius.circular(layout.iconContainerSize / 2),
-                    color: colorScheme.primaryContainer,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.chat_bubble_rounded,
-                      size: layout.iconSize,
-                      color: colorScheme.onPrimaryContainer,
-                    ),
+                FrostedContainer(
+                  width: layout.iconContainerSize,
+                  height: layout.iconContainerSize,
+                  borderRadius: BorderRadius.circular(layout.iconContainerSize / 2),
+                  color: colorScheme.primaryContainer,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.chat_bubble_rounded,
+                    size: layout.iconSize,
+                    color: colorScheme.onPrimaryContainer,
                   ),
                 ),
                 SizedBox(width: layout.iconGap),
@@ -261,7 +266,7 @@ class _SupportThreadTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.supportThreadTitle,
+                        thread.title?.trim().isNotEmpty == true ? thread.title!.trim() : context.l10n.supportThreadTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
