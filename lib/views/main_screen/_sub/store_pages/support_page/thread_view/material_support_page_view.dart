@@ -93,14 +93,16 @@ class MaterialSupportPageView extends StatelessWidget {
                     top: layout.headerBarTopOffset,
                     left: layout.headerBarHorizontalInset,
                     right: layout.headerBarHorizontalInset,
-                    child: Hero(
-                      tag: kSupportBannerHeroTag,
-                      flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) =>
-                          buildSupportBannerHeroShuttle(
-                            flightContext: flightContext,
-                            cornerRadius: layout.headerBarCornerRadius,
-                          ),
-                      child: _SupportThreadHeaderBar(
+                    child: SupportBannerHero(
+                      cornerRadius: layout.headerBarCornerRadius,
+                      revealOnInitialMount: true,
+                      containerBuilder: (context, content) => FrostedContainer(
+                        height: layout.headerBarHeight,
+                        borderRadius: BorderRadius.circular(layout.headerBarCornerRadius),
+                        color: context.appColorScheme.surfaceContainer,
+                        child: content,
+                      ),
+                      content: _SupportThreadHeaderBarContent(
                         title: resolvedTitle,
                         layout: layout,
                         onBackPressed: onBackPressed,
@@ -208,12 +210,12 @@ class MaterialSupportPageView extends StatelessWidget {
   }
 }
 
-class _SupportThreadHeaderBar extends StatelessWidget {
+class _SupportThreadHeaderBarContent extends StatelessWidget {
   final String title;
   final SupportPageLayout layout;
   final VoidCallback onBackPressed;
 
-  const _SupportThreadHeaderBar({
+  const _SupportThreadHeaderBarContent({
     required this.title,
     required this.layout,
     required this.onBackPressed,
@@ -222,45 +224,40 @@ class _SupportThreadHeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.appColorScheme;
-    return FrostedContainer(
-      height: layout.headerBarHeight,
-      borderRadius: BorderRadius.circular(layout.headerBarCornerRadius),
-      color: colorScheme.surfaceContainer,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          IconButton(
-            onPressed: onBackPressed,
-            iconSize: layout.headerBarBackIconSize,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            constraints: BoxConstraints.tightFor(
-              width: layout.headerBarHeight,
-              height: layout.headerBarHeight,
-            ),
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: colorScheme.onSurface,
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        IconButton(
+          onPressed: onBackPressed,
+          iconSize: layout.headerBarBackIconSize,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          constraints: BoxConstraints.tightFor(
+            width: layout.headerBarHeight,
+            height: layout.headerBarHeight,
           ),
-          SizedBox(width: layout.padding),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(right: layout.headerBarTitleRightPadding),
-              child: Text(
-                title,
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: layout.headerBarTitleFontSize,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        SizedBox(width: layout.padding),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(right: layout.headerBarTitleRightPadding),
+            child: Text(
+              title,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: layout.headerBarTitleFontSize,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

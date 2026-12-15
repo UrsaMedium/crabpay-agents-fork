@@ -60,38 +60,36 @@ class MaterialSupportThreadsView extends StatelessWidget {
                   top: layout.bannerTopOffset,
                   right: layout.bannerHorizontalInset,
                   left: layout.bannerHorizontalInset,
-                  child: Hero(
-                    tag: kSupportBannerHeroTag,
-                    flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) =>
-                        buildSupportBannerHeroShuttle(
-                          flightContext: flightContext,
-                          cornerRadius: layout.bannerCornerRadius,
-                        ),
-                    child: IgnorePointer(
+                  child: SupportBannerHero(
+                    cornerRadius: layout.bannerCornerRadius,
+                    revealOnInitialMount: false,
+                    slideBegin: const Offset(0, -0.16),
+                    containerBuilder: (context, content) => IgnorePointer(
                       child: FrostedContainer(
                         constraints: BoxConstraints(minHeight: layout.bannerMinHeight),
                         padding: layout.bannerContentPadding,
                         alignment: Alignment.center,
                         borderRadius: BorderRadius.circular(layout.bannerCornerRadius),
                         color: context.appColorScheme.surfaceContainer,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.support_agent_rounded,
-                              size: layout.bannerIconSize,
-                            ),
-                            Text(
-                              context.l10n.contctOurSupportTeamFoAssistance,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: layout.bannerFontSize,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: content,
                       ),
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.support_agent_rounded,
+                          size: layout.bannerIconSize,
+                        ),
+                        Text(
+                          context.l10n.contctOurSupportTeamFoAssistance,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: layout.bannerFontSize,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
