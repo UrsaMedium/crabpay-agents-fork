@@ -53,8 +53,13 @@ class SupportThreadsLayout extends Equatable {
   final double padding;
   final double cornerRadius;
 
-  final EdgeInsets headerPadding;
-  final double headerFontSize;
+  final double bannerTopOffset;
+  final double bannerHorizontalInset;
+  final double bannerMinHeight;
+  final double bannerCornerRadius;
+  final EdgeInsets bannerContentPadding;
+  final double bannerIconSize;
+  final double bannerFontSize;
 
   final EdgeInsets listPadding;
   final double tileMinHeight;
@@ -84,8 +89,13 @@ class SupportThreadsLayout extends Equatable {
     required this.screenEdgePadding,
     required this.padding,
     required this.cornerRadius,
-    required this.headerPadding,
-    required this.headerFontSize,
+    required this.bannerTopOffset,
+    required this.bannerHorizontalInset,
+    required this.bannerMinHeight,
+    required this.bannerCornerRadius,
+    required this.bannerContentPadding,
+    required this.bannerIconSize,
+    required this.bannerFontSize,
     required this.listPadding,
     required this.tileMinHeight,
     required this.tileContentPadding,
@@ -110,6 +120,9 @@ class SupportThreadsLayout extends Equatable {
     final double padding = math.max(0.0, layout.standardPadding);
     final double appBarHeight = math.max(0.0, layout.appBarHeight);
     final double iconContainerSize = math.max(48.0, appBarHeight);
+    final double cornerRadius = math.max(0.0, layout.cornerRadius);
+    final double bannerTopOffset = topPadding + padding;
+    final double bannerMinHeight = layout.width * 0.24;
 
     return SupportThreadsLayout(
       pageWidth: math.max(0.0, layout.width),
@@ -117,17 +130,17 @@ class SupportThreadsLayout extends Equatable {
       bottomPadding: bottomPadding,
       screenEdgePadding: screenEdgePadding,
       padding: padding,
-      cornerRadius: math.max(0.0, layout.cornerRadius),
-      headerPadding: EdgeInsets.fromLTRB(
-        screenEdgePadding,
-        topPadding + padding,
-        screenEdgePadding,
-        padding,
-      ),
-      headerFontSize: layout.largeFontSize,
+      cornerRadius: cornerRadius,
+      bannerTopOffset: bannerTopOffset,
+      bannerHorizontalInset: screenEdgePadding * 1.5,
+      bannerMinHeight: bannerMinHeight,
+      bannerCornerRadius: cornerRadius,
+      bannerContentPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding),
+      bannerIconSize: layout.bigFontSize * 1.25,
+      bannerFontSize: layout.mediumFontSize,
       listPadding: EdgeInsets.fromLTRB(
         screenEdgePadding,
-        padding,
+        bannerTopOffset + bannerMinHeight + padding,
         screenEdgePadding,
         bottomPadding + padding,
       ),
@@ -159,8 +172,13 @@ class SupportThreadsLayout extends Equatable {
     screenEdgePadding,
     padding,
     cornerRadius,
-    headerPadding,
-    headerFontSize,
+    bannerTopOffset,
+    bannerHorizontalInset,
+    bannerMinHeight,
+    bannerCornerRadius,
+    bannerContentPadding,
+    bannerIconSize,
+    bannerFontSize,
     listPadding,
     tileMinHeight,
     tileContentPadding,

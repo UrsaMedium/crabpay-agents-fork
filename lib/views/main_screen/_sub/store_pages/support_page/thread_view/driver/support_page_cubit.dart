@@ -32,13 +32,7 @@ class SupportPageLayout extends Equatable {
   /// Horizontal padding around the whole page.
   final EdgeInsets pageHorizontalPadding;
 
-  final double bannerTopOffset;
-  final double bannerHorizontalInset;
-  final double bannerMinHeight;
-  final double bannerCornerRadius;
-  final EdgeInsets bannerContentPadding;
-  final double bannerIconSize;
-  final double bannerFontSize;
+  final double promptFontSize;
 
   final double inputBarBottomOffset;
   final double inputBarHorizontalInset;
@@ -60,7 +54,7 @@ class SupportPageLayout extends Equatable {
   /// Size of the standalone action icons (scroll-down arrow, send button).
   final double actionIconSize;
 
-  /// Padding that keeps messages clear of the floating banner and input bar.
+  /// Padding that keeps messages clear of the top bar and input bar.
   final EdgeInsets messagesListPadding;
 
   final double bubbleCornerRadius;
@@ -79,13 +73,7 @@ class SupportPageLayout extends Equatable {
     required this.padding,
     required this.outerCornerRadius,
     required this.pageHorizontalPadding,
-    required this.bannerTopOffset,
-    required this.bannerHorizontalInset,
-    required this.bannerMinHeight,
-    required this.bannerCornerRadius,
-    required this.bannerContentPadding,
-    required this.bannerIconSize,
-    required this.bannerFontSize,
+    required this.promptFontSize,
     required this.inputBarBottomOffset,
     required this.inputBarHorizontalInset,
     required this.inputBarMinHeight,
@@ -117,8 +105,6 @@ class SupportPageLayout extends Equatable {
     final double padding = math.max(0.0, layout.standardPadding);
     final double outerCornerRadius = math.max(0.0, layout.cornerRadius);
 
-    final double bannerTopOffset = topPadding + padding;
-    final double bannerMinHeight = layout.width * 0.24;
     final double inputBarBottomOffset = bottomPadding + padding;
     final double inputBarMinHeight = layout.appBarHeight;
     final double backButtonSize = math.max(48.0, layout.appBarHeight);
@@ -132,13 +118,7 @@ class SupportPageLayout extends Equatable {
       padding: padding,
       outerCornerRadius: outerCornerRadius,
       pageHorizontalPadding: EdgeInsets.symmetric(horizontal: padding / 2),
-      bannerTopOffset: bannerTopOffset,
-      bannerHorizontalInset: screenEdgePadding * 1.5,
-      bannerMinHeight: bannerMinHeight,
-      bannerCornerRadius: outerCornerRadius,
-      bannerContentPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding),
-      bannerIconSize: layout.bigFontSize * 1.25,
-      bannerFontSize: layout.mediumFontSize,
+      promptFontSize: layout.mediumFontSize,
       inputBarBottomOffset: inputBarBottomOffset,
       inputBarHorizontalInset: padding / 2,
       inputBarMinHeight: inputBarMinHeight,
@@ -154,7 +134,7 @@ class SupportPageLayout extends Equatable {
       backButtonRightInset: screenEdgePadding,
       actionIconSize: layout.bigFontSize * 1.25,
       messagesListPadding: EdgeInsets.only(
-        top: bannerTopOffset + bannerMinHeight + padding,
+        top: topPadding + padding,
         bottom: inputBarBottomOffset + inputBarMinHeight + padding,
       ),
       bubbleCornerRadius: outerCornerRadius,
@@ -176,13 +156,7 @@ class SupportPageLayout extends Equatable {
     padding,
     outerCornerRadius,
     pageHorizontalPadding,
-    bannerTopOffset,
-    bannerHorizontalInset,
-    bannerMinHeight,
-    bannerCornerRadius,
-    bannerContentPadding,
-    bannerIconSize,
-    bannerFontSize,
+    promptFontSize,
     inputBarBottomOffset,
     inputBarHorizontalInset,
     inputBarMinHeight,

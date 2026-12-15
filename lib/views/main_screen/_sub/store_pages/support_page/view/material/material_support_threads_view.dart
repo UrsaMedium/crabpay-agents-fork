@@ -38,34 +38,52 @@ class MaterialSupportThreadsView extends StatelessWidget {
         width: layout.pageWidth,
         child: Scaffold(
           body: FrostedBackdropGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Padding(
-                  padding: layout.headerPadding,
-                  child: Text(
-                    context.l10n.supportMessagesTitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: context.appColorScheme.onSurface,
-                      fontSize: layout.headerFontSize,
-                      fontWeight: FontWeight.w600,
-                    ),
+                _buildBody(
+                  context: context,
+                  layout: layout,
+                  threads: threads,
+                  isAuthenticated: isAuthenticated,
+                  errorMessage: errorMessage,
+                ),
+                if (isLoading)
+                  Positioned(
+                    top: layout.topPadding,
+                    left: 0,
+                    right: 0,
+                    child: const LinearProgressIndicator(minHeight: 2),
                   ),
-                ),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: context.appColorScheme.outlineVariant.withValues(alpha: 0.35),
-                ),
-                if (isLoading) LinearProgressIndicator(minHeight: 2),
-                Expanded(
-                  child: _buildBody(
-                    context: context,
-                    layout: layout,
-                    threads: threads,
-                    isAuthenticated: isAuthenticated,
-                    errorMessage: errorMessage,
+                Positioned(
+                  top: layout.bannerTopOffset,
+                  right: layout.bannerHorizontalInset,
+                  left: layout.bannerHorizontalInset,
+                  child: IgnorePointer(
+                    child: FrostedContainer(
+                      constraints: BoxConstraints(minHeight: layout.bannerMinHeight),
+                      padding: layout.bannerContentPadding,
+                      alignment: Alignment.center,
+                      borderRadius: BorderRadius.circular(layout.bannerCornerRadius),
+                      color: context.appColorScheme.surfaceContainer,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.support_agent_rounded,
+                            size: layout.bannerIconSize,
+                          ),
+                          Text(
+                            context.l10n.contctOurSupportTeamFoAssistance,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: layout.bannerFontSize,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -132,54 +150,41 @@ class MaterialSupportThreadsView extends StatelessWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (errorMessage != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              layout.screenEdgePadding,
-              layout.padding,
-              layout.screenEdgePadding,
-              0,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.failedToGetOrCreate,
-                    style: TextStyle(
-                      fontSize: layout.previewFontSize,
-                      color: context.appColorScheme.error,
-                    ),
+    final hasError = errorMessage != null;
+    return ListView.separated(
+      padding: layout.listPadding,
+      itemCount: threads.length + (hasError ? 1 : 0),
+      separatorBuilder: (context, index) => SizedBox(height: layout.tileSpacing),
+      itemBuilder: (context, index) {
+        if (hasError && index == 0) {
+          return Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.failedToGetOrCreate,
+                  style: TextStyle(
+                    fontSize: layout.previewFontSize,
+                    color: context.appColorScheme.error,
                   ),
                 ),
-                TextButton(
-                  onPressed: onRetry,
-                  child: Text(
-                    context.l10n.retry,
-                    style: TextStyle(fontSize: layout.previewFontSize),
-                  ),
+              ),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  context.l10n.retry,
+                  style: TextStyle(fontSize: layout.previewFontSize),
                 ),
-              ],
-            ),
-          ),
-        Expanded(
-          child: ListView.separated(
-            padding: layout.listPadding,
-            itemCount: threads.length,
-            separatorBuilder: (context, index) => SizedBox(height: layout.tileSpacing),
-            itemBuilder: (context, index) {
-              final thread = threads[index];
-              return _SupportThreadTile(
-                thread: thread,
-                layout: layout,
-                onPressed: () => onThreadPressed(thread),
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ],
+          );
+        }
+        final thread = threads[hasError ? index - 1 : index];
+        return _SupportThreadTile(
+          thread: thread,
+          layout: layout,
+          onPressed: () => onThreadPressed(thread),
+        );
+      },
     );
   }
 }

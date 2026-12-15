@@ -76,7 +76,7 @@ class MaterialSupportPageView extends StatelessWidget {
                         onPressed: null,
                         child: Text(
                           'Login first (placeholder)',
-                          style: TextStyle(fontSize: layout.bannerFontSize),
+                          style: TextStyle(fontSize: layout.promptFontSize),
                         ),
                       ),
                     ),
@@ -86,40 +86,11 @@ class MaterialSupportPageView extends StatelessWidget {
                         onPressed: () => onStartChatPressed(),
                         child: Text(
                           context.l10n.startTheChat,
-                          style: TextStyle(fontSize: layout.bannerFontSize),
+                          style: TextStyle(fontSize: layout.promptFontSize),
                         ),
                       ),
                     ),
                   if (isGettingThread) Center(child: CircularProgressIndicator()),
-                  Positioned(
-                    top: layout.bannerTopOffset,
-                    right: layout.bannerHorizontalInset,
-                    left: layout.bannerHorizontalInset,
-                    child: FrostedContainer(
-                      constraints: BoxConstraints(minHeight: layout.bannerMinHeight),
-                      padding: layout.bannerContentPadding,
-                      alignment: Alignment.center,
-                      borderRadius: BorderRadius.circular(layout.bannerCornerRadius),
-                      color: context.appColorScheme.surfaceContainer,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.support_agent_rounded,
-                            size: layout.bannerIconSize,
-                          ),
-                          Text(
-                            context.l10n.contctOurSupportTeamFoAssistance,
-                            textAlign: .center,
-                            style: TextStyle(
-                              fontSize: layout.bannerFontSize,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                   if (!keyboardOpen)
                     Positioned(
                       right: layout.backButtonRightInset,
