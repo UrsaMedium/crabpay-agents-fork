@@ -1343,6 +1343,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the email we have sent you to change the password'**
   String get checkEmailSent;
+
+  /// No description provided for @supportMessagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get supportMessagesTitle;
+
+  /// No description provided for @supportThreadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportThreadTitle;
+
+  /// No description provided for @supportThreadEmptyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start a conversation'**
+  String get supportThreadEmptyPreview;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

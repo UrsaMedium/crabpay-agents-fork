@@ -587,5 +587,9 @@
   "deleteConfirmation": "Confirmation",
   "deleteItemWarning": "Are you sure you want to delete the item?",
   "inputDialog": "Input",
-  "checkEmailSent": "Check the email we have sent you to change the password"
+  "checkEmailSent": "Check the email we have sent you to change the password",
+  "supportMessagesTitle": "Messages",
+  "supportThreadTitle": "Support",
+  "supportThreadEmptyPreview": "Tap to start a conversation",
+  "retry": "Retry"
 }

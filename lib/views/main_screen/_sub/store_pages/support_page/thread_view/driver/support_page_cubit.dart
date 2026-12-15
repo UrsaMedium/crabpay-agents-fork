@@ -51,6 +51,12 @@ class SupportPageLayout extends Equatable {
   final double downArrowCornerRadius;
   final double downArrowBadgeSize;
 
+  /// Floating circular back button paired with the thread list icon via Hero.
+  final double backButtonSize;
+  final double backButtonIconSize;
+  final double backButtonBottomOffset;
+  final double backButtonRightInset;
+
   /// Size of the standalone action icons (scroll-down arrow, send button).
   final double actionIconSize;
 
@@ -89,6 +95,10 @@ class SupportPageLayout extends Equatable {
     required this.downArrowRightInset,
     required this.downArrowCornerRadius,
     required this.downArrowBadgeSize,
+    required this.backButtonSize,
+    required this.backButtonIconSize,
+    required this.backButtonBottomOffset,
+    required this.backButtonRightInset,
     required this.actionIconSize,
     required this.messagesListPadding,
     required this.bubbleCornerRadius,
@@ -111,6 +121,8 @@ class SupportPageLayout extends Equatable {
     final double bannerMinHeight = layout.width * 0.24;
     final double inputBarBottomOffset = bottomPadding + padding;
     final double inputBarMinHeight = layout.appBarHeight;
+    final double backButtonSize = math.max(48.0, layout.appBarHeight);
+    final double backButtonBottomOffset = inputBarBottomOffset + inputBarMinHeight + padding * 1.5;
 
     return SupportPageLayout(
       topPadding: topPadding,
@@ -132,10 +144,14 @@ class SupportPageLayout extends Equatable {
       inputBarMinHeight: inputBarMinHeight,
       inputBarCornerRadius: inputBarMinHeight / 2,
       inputFontSize: layout.mediumFontSize,
-      downArrowBottomOffset: inputBarBottomOffset + inputBarMinHeight + padding * 2,
+      downArrowBottomOffset: backButtonBottomOffset + backButtonSize + padding,
       downArrowRightInset: screenEdgePadding,
       downArrowCornerRadius: outerCornerRadius,
       downArrowBadgeSize: padding * 1.2,
+      backButtonSize: backButtonSize,
+      backButtonIconSize: layout.appBarHeight * 2 / 3,
+      backButtonBottomOffset: backButtonBottomOffset,
+      backButtonRightInset: screenEdgePadding,
       actionIconSize: layout.bigFontSize * 1.25,
       messagesListPadding: EdgeInsets.only(
         top: bannerTopOffset + bannerMinHeight + padding,
@@ -176,6 +192,10 @@ class SupportPageLayout extends Equatable {
     downArrowRightInset,
     downArrowCornerRadius,
     downArrowBadgeSize,
+    backButtonSize,
+    backButtonIconSize,
+    backButtonBottomOffset,
+    backButtonRightInset,
     actionIconSize,
     messagesListPadding,
     bubbleCornerRadius,
@@ -299,7 +319,13 @@ class SupportPageCubit extends Cubit<SupportPageState> {
          ),
        ) {
     final msgs = chatBloc.state.messages;
-    emit(state.copyWith(messages: msgs));
+    emit(
+      state.copyWith(
+        messages: msgs,
+        isSubscribed: chatBloc.state.isSubscribed,
+        isGettingThread: !chatBloc.state.isSubscribed && chatBloc.state.status != ChatStates.error,
+      ),
+    );
     _chatSubscription = _chatBloc.stream.listen((chatState) {
       _syncChatBloc(chatState);
     });
@@ -326,6 +352,14 @@ class SupportPageCubit extends Cubit<SupportPageState> {
       _onNewMessage(chatState.messages ?? []);
     }
     _whatchSubStatus(chatState);
+    if (chatState.status == ChatStates.loading && !chatState.isSubscribed) {
+      emit(state.copyWith(isGettingThread: true));
+    } else if (chatState.status == ChatStates.threadInitialized ||
+        chatState.status == ChatStates.subscribed ||
+        chatState.status == ChatStates.messagesUpdated ||
+        chatState.status == ChatStates.error) {
+      emit(state.copyWith(isGettingThread: false));
+    }
     if (chatState.status == ChatStates.messageSent || chatState.status == ChatStates.shadowMessageSent) {
       final msgs = state.messages == null ? <ChatMessage>[] : [...state.messages!];
       if (state.sentMessage != null) {

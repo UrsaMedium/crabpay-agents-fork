@@ -695,4 +695,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkEmailSent => 'Check the email we have sent you to change the password';
+
+  @override
+  String get supportMessagesTitle => 'Messages';
+
+  @override
+  String get supportThreadTitle => 'Support';
+
+  @override
+  String get supportThreadEmptyPreview => 'Tap to start a conversation';
+
+  @override
+  String get retry => 'Retry';
 }

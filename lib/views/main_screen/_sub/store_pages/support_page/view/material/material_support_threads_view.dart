@@ -1,0 +1,326 @@
+import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MaterialSupportThreadsView extends StatelessWidget {
+  final void Function(SupportThreadItem thread) onThreadPressed;
+  final VoidCallback onRetry;
+
+  const MaterialSupportThreadsView({
+    super.key,
+    required this.onThreadPressed,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = context.select<SupportThreadsCubit, SupportThreadsLayout>(
+      (cubit) => cubit.state.layout,
+    );
+    final threads = context.select<SupportThreadsCubit, List<SupportThreadItem>>(
+      (cubit) => cubit.state.threads,
+    );
+    final isAuthenticated = context.select<SupportThreadsCubit, bool>(
+      (cubit) => cubit.state.isAuthenticated,
+    );
+    final isLoading = context.select<SupportThreadsCubit, bool>(
+      (cubit) => cubit.state.isLoading,
+    );
+    final errorMessage = context.select<SupportThreadsCubit, String?>(
+      (cubit) => cubit.state.errorMessage,
+    );
+
+    return Center(
+      child: SizedBox(
+        width: layout.pageWidth,
+        child: Scaffold(
+          body: FrostedBackdropGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: layout.headerPadding,
+                  child: Text(
+                    context.l10n.supportMessagesTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.appColorScheme.onSurface,
+                      fontSize: layout.headerFontSize,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: context.appColorScheme.outlineVariant.withValues(alpha: 0.35),
+                ),
+                if (isLoading) LinearProgressIndicator(minHeight: 2),
+                Expanded(
+                  child: _buildBody(
+                    context: context,
+                    layout: layout,
+                    threads: threads,
+                    isAuthenticated: isAuthenticated,
+                    errorMessage: errorMessage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody({
+    required BuildContext context,
+    required SupportThreadsLayout layout,
+    required List<SupportThreadItem> threads,
+    required bool isAuthenticated,
+    required String? errorMessage,
+  }) {
+    if (!isAuthenticated) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: layout.screenEdgePadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.support_agent_rounded,
+                size: layout.iconSize * 1.5,
+                color: context.appColorScheme.onSurfaceVariant,
+              ),
+              SizedBox(height: layout.padding),
+              Text(
+                context.l10n.pleaseSignIn,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: layout.titleFontSize,
+                  fontWeight: FontWeight.w600,
+                  color: context.appColorScheme.onSurface,
+                ),
+              ),
+              SizedBox(height: layout.textGap),
+              Text(
+                context.l10n.createAnAccountToShop,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: layout.previewFontSize,
+                  color: context.appColorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (threads.isEmpty) {
+      return Center(
+        child: Text(
+          context.l10n.supportThreadEmptyPreview,
+          style: TextStyle(
+            fontSize: layout.previewFontSize,
+            color: context.appColorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (errorMessage != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              layout.screenEdgePadding,
+              layout.padding,
+              layout.screenEdgePadding,
+              0,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.failedToGetOrCreate,
+                    style: TextStyle(
+                      fontSize: layout.previewFontSize,
+                      color: context.appColorScheme.error,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onRetry,
+                  child: Text(
+                    context.l10n.retry,
+                    style: TextStyle(fontSize: layout.previewFontSize),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: ListView.separated(
+            padding: layout.listPadding,
+            itemCount: threads.length,
+            separatorBuilder: (context, index) => SizedBox(height: layout.tileSpacing),
+            itemBuilder: (context, index) {
+              final thread = threads[index];
+              return _SupportThreadTile(
+                thread: thread,
+                layout: layout,
+                onPressed: () => onThreadPressed(thread),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SupportThreadTile extends StatelessWidget {
+  final SupportThreadItem thread;
+  final SupportThreadsLayout layout;
+  final VoidCallback onPressed;
+
+  const _SupportThreadTile({
+    required this.thread,
+    required this.layout,
+    required this.onPressed,
+  });
+
+  String? _formatTimestamp(DateTime? date) {
+    if (date == null) return null;
+    final local = date.toLocal();
+    final now = DateTime.now();
+    final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;
+    if (sameDay) {
+      final hour = local.hour.toString().padLeft(2, '0');
+      final minute = local.minute.toString().padLeft(2, '0');
+      return '$hour:$minute';
+    }
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    return '$day.$month';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.appColorScheme;
+    final timestamp = _formatTimestamp(thread.lastMessageAt);
+    final preview = thread.lastMessagePreview ?? context.l10n.supportThreadEmptyPreview;
+    final unreadLabel = thread.unreadCount > 99 ? '99+' : '${thread.unreadCount}';
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: layout.tileMinHeight),
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        color: colorScheme.surfaceContainerHigh,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(layout.tileCornerRadius)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(layout.tileCornerRadius),
+          onTap: onPressed,
+          child: Padding(
+            padding: layout.tileContentPadding,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Hero(
+                  tag: thread.heroTag,
+                  createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                  child: FrostedContainer(
+                    width: layout.iconContainerSize,
+                    height: layout.iconContainerSize,
+                    borderRadius: BorderRadius.circular(layout.iconContainerSize / 2),
+                    color: colorScheme.primaryContainer,
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.chat_bubble_rounded,
+                      size: layout.iconSize,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                SizedBox(width: layout.iconGap),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.supportThreadTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontSize: layout.titleFontSize,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: layout.textGap),
+                      Text(
+                        preview,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: layout.previewFontSize,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: layout.trailingGap),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (timestamp != null)
+                      Text(
+                        timestamp,
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: layout.timestampFontSize,
+                        ),
+                      ),
+                    if (thread.unreadCount > 0) ...[
+                      SizedBox(height: layout.textGap),
+                      Container(
+                        constraints: BoxConstraints(
+                          minWidth: layout.badgeMinSize,
+                          minHeight: layout.badgeMinSize,
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: layout.badgeMinSize * 0.3),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          borderRadius: BorderRadius.circular(layout.badgeMinSize),
+                        ),
+                        child: Text(
+                          unreadLabel,
+                          style: TextStyle(
+                            color: colorScheme.onPrimary,
+                            fontSize: layout.badgeFontSize,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

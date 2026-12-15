@@ -9,6 +9,7 @@ enum AppRoutes {
   storeCategoryView('category/:tag', 'category'),
   cart('/cart', 'cart'),
   support('/support', 'support'),
+  supportThread('thread', 'supportThread'),
   profileSheet('/profile_sheet', 'profileSheet'),
   settingsSheet('/settings_sheet', 'settingsSheet'),
   itemsOnPaymentSheet('/items_on_payment_sheet', 'itemsOnPaymentSheet'),

@@ -420,5 +420,9 @@
   "deleteConfirmation": "Подтверждение",
   "deleteItemWarning": "Действительно удалить этот элемент?",
   "inputDialog": "Ввод",
-  "checkEmailSent": "Проверьте email для смены пароля"
+  "checkEmailSent": "Проверьте email для смены пароля",
+  "supportMessagesTitle": "Сообщения",
+  "supportThreadTitle": "Поддержка",
+  "supportThreadEmptyPreview": "Нажмите, чтобы начать диалог",
+  "retry": "Повторить"
 }

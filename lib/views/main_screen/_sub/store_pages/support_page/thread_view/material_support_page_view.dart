@@ -11,11 +11,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialSupportPageView extends StatelessWidget {
   final bool isAuth;
+  final String heroTag;
+  final VoidCallback onBackPressed;
   final VoidCallback onSendPressed;
   final VoidCallback onDonwArrowPressed;
   final VoidCallback onStartChatPressed;
   const MaterialSupportPageView({
     super.key,
+    required this.heroTag,
+    required this.onBackPressed,
     required this.onSendPressed,
     required this.onDonwArrowPressed,
     required this.onStartChatPressed,
@@ -39,6 +43,10 @@ class MaterialSupportPageView extends StatelessWidget {
     final isGettingThread = context.select<SupportPageCubit, bool>(
       (cubit) => cubit.state.isGettingThread,
     );
+    final keyboardVisible = context.select<SupportPageCubit, double>(
+      (cubit) => cubit.state.keyboardInset,
+    );
+    final keyboardOpen = keyboardVisible > layout.bottomPadding;
     return Center(
       child: SizedBox(
         width: layout.pageWidth,
@@ -112,6 +120,28 @@ class MaterialSupportPageView extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (!keyboardOpen)
+                    Positioned(
+                      right: layout.backButtonRightInset,
+                      bottom: layout.backButtonBottomOffset,
+                      child: Hero(
+                        tag: heroTag,
+                        createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                        child: _SupportThreadBackButton(
+                          size: layout.backButtonSize,
+                          iconSize: layout.backButtonIconSize,
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.appColorScheme.surfaceContainerLowest,
+                              blurRadius: 16,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                          onPressed: onBackPressed,
+                        ),
+                      ),
+                    ),
                   if (showDownArrow)
                     Positioned(
                       bottom: layout.downArrowBottomOffset,
@@ -206,6 +236,42 @@ class MaterialSupportPageView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular, transparent back button matching the app glass style.
+class _SupportThreadBackButton extends StatelessWidget {
+  final double size;
+  final double iconSize;
+  final List<BoxShadow>? boxShadow;
+  final VoidCallback onPressed;
+  const _SupportThreadBackButton({
+    required this.size,
+    required this.iconSize,
+    required this.boxShadow,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FrostedContainer(
+      width: size,
+      height: size,
+      borderRadius: BorderRadius.circular(size / 2),
+      color: context.appColorScheme.primaryContainer,
+      boxShadow: boxShadow,
+      child: Material(
+        type: MaterialType.transparency,
+        child: IconButton(
+          iconSize: iconSize,
+          onPressed: onPressed,
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            color: context.appColorScheme.onPrimaryContainer,
           ),
         ),
       ),

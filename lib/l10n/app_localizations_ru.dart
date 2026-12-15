@@ -695,4 +695,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkEmailSent => 'Проверьте email для смены пароля';
+
+  @override
+  String get supportMessagesTitle => 'Сообщения';
+
+  @override
+  String get supportThreadTitle => 'Поддержка';
+
+  @override
+  String get supportThreadEmptyPreview => 'Нажмите, чтобы начать диалог';
+
+  @override
+  String get retry => 'Повторить';
 }
