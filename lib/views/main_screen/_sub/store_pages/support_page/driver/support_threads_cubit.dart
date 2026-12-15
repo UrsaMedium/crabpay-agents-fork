@@ -74,6 +74,11 @@ class SupportThreadsLayout extends Equatable {
   final double textGap;
   final double trailingGap;
 
+  final double startButtonMinHeight;
+  final EdgeInsets startButtonPadding;
+  final double startButtonCornerRadius;
+  final double startButtonIconSize;
+
   const SupportThreadsLayout({
     required this.pageWidth,
     required this.topPadding,
@@ -103,6 +108,10 @@ class SupportThreadsLayout extends Equatable {
     required this.badgeMinSize,
     required this.textGap,
     required this.trailingGap,
+    required this.startButtonMinHeight,
+    required this.startButtonPadding,
+    required this.startButtonCornerRadius,
+    required this.startButtonIconSize,
   });
 
   factory SupportThreadsLayout.fromAppLayout(AppLayoutState layout) {
@@ -154,6 +163,10 @@ class SupportThreadsLayout extends Equatable {
       badgeMinSize: math.max(20.0, layout.width * 0.056),
       textGap: padding * 0.4,
       trailingGap: padding,
+      startButtonMinHeight: math.max(48.0, appBarHeight),
+      startButtonPadding: EdgeInsets.symmetric(horizontal: padding * 2, vertical: padding),
+      startButtonCornerRadius: cornerRadius,
+      startButtonIconSize: layout.mediumFontSize * 1.25,
     );
   }
 
@@ -187,20 +200,24 @@ class SupportThreadsLayout extends Equatable {
     badgeMinSize,
     textGap,
     trailingGap,
+    startButtonMinHeight,
+    startButtonPadding,
+    startButtonCornerRadius,
+    startButtonIconSize,
   ];
 }
 
 @immutable
 class SupportThreadsState extends Equatable {
   final List<SupportThreadItem> threads;
-  final bool isAuthenticated;
+  final bool hasSession;
   final bool isLoading;
   final String? errorMessage;
   final SupportThreadsLayout layout;
 
   const SupportThreadsState({
     this.threads = const [],
-    this.isAuthenticated = false,
+    this.hasSession = false,
     this.isLoading = false,
     this.errorMessage,
     required this.layout,
@@ -216,19 +233,22 @@ class SupportThreadsState extends Equatable {
     final String? preview = rawMessages.isEmpty ? null : rawMessages.last.content;
     final DateTime? lastAt = rawMessages.isEmpty ? null : rawMessages.last.createdAt;
     final int unread = rawMessages.where((m) => !m.isRead && m.senderId != currentUser.id).length;
+    final bool hideEmptyAnonThread = currentUser.isAnonymous && chatState.activeThread == null;
 
     return SupportThreadsState(
-      threads: [
-        SupportThreadItem(
-          id: chatState.activeThread?.id ?? 'support',
-          lastMessagePreview: preview != null && preview.trim().isNotEmpty ? preview.trim() : null,
-          lastMessageAt: lastAt,
-          unreadCount: unread,
-          isSubscribed: chatState.isSubscribed,
-        ),
-      ],
-      isAuthenticated: authState is! AuthStateLoggedOut,
-      isLoading: chatState.status == ChatStates.loading && !chatState.isSubscribed,
+      threads: hideEmptyAnonThread
+          ? const []
+          : [
+              SupportThreadItem(
+                id: chatState.activeThread?.id ?? 'support',
+                lastMessagePreview: preview != null && preview.trim().isNotEmpty ? preview.trim() : null,
+                lastMessageAt: lastAt,
+                unreadCount: unread,
+                isSubscribed: chatState.isSubscribed,
+              ),
+            ],
+      hasSession: currentUser.hasActiveSession,
+      isLoading: authState is AuthStateLoading || (chatState.status == ChatStates.loading && !chatState.isSubscribed),
       errorMessage: chatState.status == ChatStates.error ? chatState.errorMessage : null,
       layout: SupportThreadsLayout.fromAppLayout(layoutState),
     );
@@ -236,14 +256,14 @@ class SupportThreadsState extends Equatable {
 
   SupportThreadsState copyWith({
     List<SupportThreadItem>? threads,
-    bool? isAuthenticated,
+    bool? hasSession,
     bool? isLoading,
     String? errorMessage,
     SupportThreadsLayout? layout,
   }) {
     return SupportThreadsState(
       threads: threads ?? this.threads,
-      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+      hasSession: hasSession ?? this.hasSession,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage ?? this.errorMessage,
       layout: layout ?? this.layout,
@@ -251,7 +271,7 @@ class SupportThreadsState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [threads, isAuthenticated, isLoading, errorMessage, layout];
+  List<Object?> get props => [threads, hasSession, isLoading, errorMessage, layout];
 }
 
 class SupportThreadsCubit extends Cubit<SupportThreadsState> {

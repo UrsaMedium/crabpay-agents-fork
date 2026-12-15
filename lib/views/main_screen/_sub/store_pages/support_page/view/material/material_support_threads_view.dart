@@ -8,11 +8,13 @@ import 'package:material_ui/material_ui.dart';
 
 class MaterialSupportThreadsView extends StatelessWidget {
   final void Function(SupportThreadItem thread) onThreadPressed;
+  final VoidCallback onStartChatPressed;
   final VoidCallback onRetry;
 
   const MaterialSupportThreadsView({
     super.key,
     required this.onThreadPressed,
+    required this.onStartChatPressed,
     required this.onRetry,
   });
 
@@ -24,8 +26,8 @@ class MaterialSupportThreadsView extends StatelessWidget {
     final threads = context.select<SupportThreadsCubit, List<SupportThreadItem>>(
       (cubit) => cubit.state.threads,
     );
-    final isAuthenticated = context.select<SupportThreadsCubit, bool>(
-      (cubit) => cubit.state.isAuthenticated,
+    final hasSession = context.select<SupportThreadsCubit, bool>(
+      (cubit) => cubit.state.hasSession,
     );
     final isLoading = context.select<SupportThreadsCubit, bool>(
       (cubit) => cubit.state.isLoading,
@@ -46,7 +48,8 @@ class MaterialSupportThreadsView extends StatelessWidget {
                   context: context,
                   layout: layout,
                   threads: threads,
-                  isAuthenticated: isAuthenticated,
+                  hasSession: hasSession,
+                  isLoading: isLoading,
                   errorMessage: errorMessage,
                 ),
                 if (isLoading)
@@ -105,10 +108,14 @@ class MaterialSupportThreadsView extends StatelessWidget {
     required BuildContext context,
     required SupportThreadsLayout layout,
     required List<SupportThreadItem> threads,
-    required bool isAuthenticated,
+    required bool hasSession,
+    required bool isLoading,
     required String? errorMessage,
   }) {
-    if (!isAuthenticated) {
+    if (!hasSession) {
+      if (isLoading) {
+        return const SizedBox.shrink();
+      }
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: layout.screenEdgePadding),
@@ -122,21 +129,19 @@ class MaterialSupportThreadsView extends StatelessWidget {
               ),
               SizedBox(height: layout.padding),
               Text(
-                context.l10n.pleaseSignIn,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: layout.titleFontSize,
-                  fontWeight: FontWeight.w600,
-                  color: context.appColorScheme.onSurface,
-                ),
-              ),
-              SizedBox(height: layout.textGap),
-              Text(
-                context.l10n.createAnAccountToShop,
+                context.l10n.failedToGetOrCreate,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: layout.previewFontSize,
-                  color: context.appColorScheme.onSurfaceVariant,
+                  color: context.appColorScheme.error,
+                ),
+              ),
+              SizedBox(height: layout.textGap),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  context.l10n.retry,
+                  style: TextStyle(fontSize: layout.previewFontSize),
                 ),
               ),
             ],
@@ -146,12 +151,45 @@ class MaterialSupportThreadsView extends StatelessWidget {
     }
 
     if (threads.isEmpty) {
+      final colorScheme = context.appColorScheme;
       return Center(
-        child: Text(
-          context.l10n.supportThreadEmptyPreview,
-          style: TextStyle(
-            fontSize: layout.previewFontSize,
-            color: context.appColorScheme.onSurfaceVariant,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: layout.screenEdgePadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (errorMessage != null) ...[
+                Text(
+                  context.l10n.failedToGetOrCreate,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: layout.previewFontSize,
+                    color: colorScheme.error,
+                  ),
+                ),
+                SizedBox(height: layout.padding),
+              ],
+              ElevatedButton.icon(
+                onPressed: isLoading ? null : onStartChatPressed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  minimumSize: Size(0, layout.startButtonMinHeight),
+                  padding: layout.startButtonPadding,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(layout.startButtonCornerRadius),
+                  ),
+                ),
+                icon: Icon(Icons.chat_bubble_rounded, size: layout.startButtonIconSize),
+                label: Text(
+                  context.l10n.startTheChat,
+                  style: TextStyle(
+                    fontSize: layout.titleFontSize,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

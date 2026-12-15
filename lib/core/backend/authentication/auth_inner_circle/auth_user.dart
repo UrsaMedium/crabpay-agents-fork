@@ -28,6 +28,7 @@ class AppAuthUser {
 
   bool get isEmpty => this == AppAuthUser.empty;
   bool get isNotEmpty => this != AppAuthUser.empty;
+  bool get hasActiveSession => isNotEmpty && !isLimbo && id.isNotEmpty;
 
   @override
   bool operator ==(Object other) {

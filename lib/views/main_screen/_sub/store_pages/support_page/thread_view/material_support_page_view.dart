@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MaterialSupportPageView extends StatelessWidget {
-  final bool isAuth;
   final String? threadTitle;
   final VoidCallback onBackPressed;
   final VoidCallback onSendPressed;
@@ -24,7 +23,6 @@ class MaterialSupportPageView extends StatelessWidget {
     required this.onSendPressed,
     required this.onDonwArrowPressed,
     required this.onStartChatPressed,
-    required this.isAuth,
   });
 
   @override
@@ -43,6 +41,9 @@ class MaterialSupportPageView extends StatelessWidget {
     );
     final isGettingThread = context.select<SupportPageCubit, bool>(
       (cubit) => cubit.state.isGettingThread,
+    );
+    final hasSession = context.select<SupportPageCubit, bool>(
+      (cubit) => cubit.state.currentUser.hasActiveSession,
     );
     final resolvedTitle = threadTitle?.trim().isNotEmpty == true ? threadTitle!.trim() : context.l10n.supportThreadTitle;
     return Center(
@@ -68,17 +69,18 @@ class MaterialSupportPageView extends StatelessWidget {
                       );
                     },
                   ),
-                  if (!isAuth)
+                  if (!hasSession && !isGettingThread)
                     Center(
-                      child: TextButton(
-                        onPressed: null,
-                        child: Text(
-                          'Login first (placeholder)',
-                          style: TextStyle(fontSize: layout.promptFontSize),
+                      child: Text(
+                        context.l10n.failedToGetOrCreate,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: layout.promptFontSize,
+                          color: context.appColorScheme.error,
                         ),
                       ),
                     ),
-                  if (!isChatStarted && !isGettingThread && isAuth)
+                  if (!isChatStarted && !isGettingThread && hasSession)
                     Center(
                       child: TextButton(
                         onPressed: () => onStartChatPressed(),

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_bloc.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_state.dart';
@@ -281,19 +283,23 @@ class SupportPageState extends Equatable {
 
 class SupportPageCubit extends Cubit<SupportPageState> {
   final ChatBloc _chatBloc;
+  final AuthBloc _authBloc;
   final AppLayoutCubit _appLayoutCubit;
   final BottomInsetWatcherCubit _bottomInsetWatcher;
   late final StreamSubscription _chatSubscription;
+  late final StreamSubscription<AuthState> _authSubscription;
   late final StreamSubscription _layoutSubscription;
   late final StreamSubscription<double> _insetSubscription;
   SupportPageCubit({
     required ChatBloc chatBloc,
+    required AuthBloc authBloc,
     required ScrollController scrollController,
     required TextEditingController textEdditingController,
     required AppAuthUser user,
     required AppLayoutCubit layoutCubit,
     required BottomInsetWatcherCubit bottomInsetWatcher,
   }) : _chatBloc = chatBloc,
+       _authBloc = authBloc,
        _appLayoutCubit = layoutCubit,
        _bottomInsetWatcher = bottomInsetWatcher,
        super(
@@ -314,6 +320,12 @@ class SupportPageCubit extends Cubit<SupportPageState> {
     );
     _chatSubscription = _chatBloc.stream.listen((chatState) {
       _syncChatBloc(chatState);
+    });
+    _authSubscription = _authBloc.stream.listen((authState) {
+      if (isClosed) return;
+      if (authState.currentUser != state.currentUser) {
+        emit(state.copyWith(currentUser: authState.currentUser));
+      }
     });
     _layoutSubscription = _appLayoutCubit.stream.listen(
       (layoutState) => _syncLayout(layoutState),
@@ -407,7 +419,9 @@ class SupportPageCubit extends Cubit<SupportPageState> {
   }
 
   void setSendingMessageState(bool isSenndingMessage, String message) {
-    final thread = state.messages?.last.threadId ?? '';
+    final thread = (state.messages != null && state.messages!.isNotEmpty)
+        ? state.messages!.last.threadId
+        : (_chatBloc.state.activeThread?.id ?? '');
     emit(
       state.copyWith(
         isSendingMessage: isSenndingMessage,
@@ -427,6 +441,7 @@ class SupportPageCubit extends Cubit<SupportPageState> {
   @override
   Future<void> close() {
     _chatSubscription.cancel();
+    _authSubscription.cancel();
     _layoutSubscription.cancel();
     _insetSubscription.cancel();
     return super.close();

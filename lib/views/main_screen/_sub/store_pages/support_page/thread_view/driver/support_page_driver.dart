@@ -1,4 +1,3 @@
-import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_bloc.dart';
@@ -35,8 +34,10 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
     _chatBloc = context.read<ChatBloc>();
     _scrollController = ScrollController();
     _messageInputController = TextEditingController();
+    final authBloc = context.read<AuthBloc>();
     _supportPageCubit = SupportPageCubit(
-      user: context.read<AuthBloc>().state.currentUser,
+      user: authBloc.state.currentUser,
+      authBloc: authBloc,
       chatBloc: _chatBloc,
       scrollController: _scrollController,
       textEdditingController: _messageInputController,
@@ -78,24 +79,25 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
   }
 
   void _onSendPressed(BuildContext context) {
-    if (_supportPageCubit.state.messageInputController.text.trim().isNotEmpty) {
-      _supportPageCubit.setSendingMessageState(
-        true,
-        _supportPageCubit.state.messageInputController.text.trim(),
-      );
-      if (context.read<ChatBloc>().state.activeThread != null) {
-        context.read<ChatBloc>().add(
-          ChatEventSendMessage(
-            threadId: context.read<ChatBloc>().state.activeThread!.id,
-            content: _supportPageCubit.state.messageInputController.text.trim(),
-            senderId: _supportPageCubit.state.currentUser.id,
-          ),
-        );
-        _supportPageCubit.state.messageInputController.clear();
-      } else {
-        Fluttertoast.showToast(msg: context.l10n.oopsNoChatThread);
-      }
+    final trimmed = _supportPageCubit.state.messageInputController.text.trim();
+    if (trimmed.isEmpty) return;
+
+    final currentUser = _supportPageCubit.state.currentUser;
+    final activeThread = context.read<ChatBloc>().state.activeThread;
+    if (!currentUser.hasActiveSession || activeThread == null) {
+      Fluttertoast.showToast(msg: context.l10n.oopsNoChatThread);
+      return;
     }
+
+    _supportPageCubit.setSendingMessageState(true, trimmed);
+    context.read<ChatBloc>().add(
+      ChatEventSendMessage(
+        threadId: activeThread.id,
+        content: trimmed,
+        senderId: currentUser.id,
+      ),
+    );
+    _supportPageCubit.state.messageInputController.clear();
   }
 
   void _onDownArrowPressed(BuildContext context) {
@@ -103,9 +105,11 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
   }
 
   void _onStartChatPressed(BuildContext context) {
+    final currentUser = _supportPageCubit.state.currentUser;
+    if (!currentUser.hasActiveSession || _supportPageCubit.state.isGettingThread) return;
     _supportPageCubit.setGettingThreadState(true);
     context.read<ChatBloc>().add(
-      ChatEventInitializeThread(userId: _supportPageCubit.state.currentUser.id),
+      ChatEventInitializeThread(userId: currentUser.id),
     );
   }
 
@@ -123,7 +127,6 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
           builder: (context) {
             return MaterialSupportPageView(
               threadTitle: widget.threadTitle,
-              isAuth: context.read<AuthBloc>().state is! AuthStateLoggedOut,
               onBackPressed: _popToThreads,
               onDonwArrowPressed: () => _onDownArrowPressed(context),
               onSendPressed: () => _onSendPressed(context),

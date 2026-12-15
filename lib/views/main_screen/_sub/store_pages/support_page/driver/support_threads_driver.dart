@@ -1,6 +1,6 @@
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
-import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_bloc.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_event.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_state.dart';
@@ -47,7 +47,7 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
   }
 
   void _initializeThread() {
-    if (_authBloc.state is AuthStateLoggedOut) return;
+    if (!_authBloc.state.currentUser.hasActiveSession) return;
     if (_chatBloc.state.status == ChatStates.loading) return;
     _chatBloc.add(
       ChatEventInitializeThread(userId: _authBloc.state.currentUser.id),
@@ -55,18 +55,29 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
   }
 
   void _onThreadPressed(BuildContext context, SupportThreadItem thread) {
-    if (_authBloc.state is AuthStateLoggedOut) return;
+    if (!_authBloc.state.currentUser.hasActiveSession) return;
     _initializeThread();
     context.goNamed(AppRoutes.supportThread.name, extra: thread.title);
   }
 
+  void _onStartChatPressed(BuildContext context) {
+    if (!_authBloc.state.currentUser.hasActiveSession) return;
+    _initializeThread();
+    context.goNamed(AppRoutes.supportThread.name);
+  }
+
   void _onRetry() {
+    if (!_authBloc.state.currentUser.hasActiveSession) {
+      _authBloc.add(const AuthEventInitialize());
+      return;
+    }
     _initializeThread();
   }
 
   Widget _buildMaterialView(BuildContext context) {
     return MaterialSupportThreadsView(
       onThreadPressed: (thread) => _onThreadPressed(context, thread),
+      onStartChatPressed: () => _onStartChatPressed(context),
       onRetry: _onRetry,
     );
   }
