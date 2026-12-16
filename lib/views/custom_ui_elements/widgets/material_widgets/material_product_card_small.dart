@@ -12,7 +12,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:crabpay/core/utilities.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 class ProductCardSmallDriver extends StatefulWidget {
@@ -71,7 +70,7 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
             );
           }
           final finalTag = '${widget.product.id}-${widget.tag}';
-          final materialAndroidView = _MaterialProductCardSmall(
+          return _MaterialProductCardSmall(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
@@ -84,17 +83,6 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
             padding: widget.padding,
             layout: layout,
           );
-
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
-          if (defaultTargetPlatform == TargetPlatform.iOS) {
-            // TODO(platform-ui): iOS (Cupertino) UI
-            return materialAndroidView;
-          }
-          // Material Android UI
-          return materialAndroidView;
         },
       ),
     );
