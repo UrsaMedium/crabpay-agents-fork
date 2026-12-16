@@ -11,6 +11,7 @@ import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -113,7 +114,6 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
     _productViewCubit?.close();
     super.dispose();
   }
-
 
   void _onSheetDragStart() {
     if (!_cubit.state.isPageReady) return;
@@ -378,7 +378,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
           final layout = context.select<ProductViewCubit, ProductViewLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialProductView(
+          final materialAndroidView = MaterialProductView(
             tag: heroTag,
             layout: layout,
             sheetProgress: _sheetController,
@@ -432,6 +432,17 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             onUserInput: (p0, p1) => _onUserInput(context: context, fieldName: p0, inputData: p1),
             onPageTransitionEnd: _onPageTransitionEnd,
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

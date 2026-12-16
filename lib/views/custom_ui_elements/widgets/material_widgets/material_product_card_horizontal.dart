@@ -12,6 +12,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -71,7 +72,7 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
               DatabaseEventGetProductCardTintColor(product: widget.product),
             );
           }
-          return _MaterialProductCardHorizontal(
+          final materialAndroidView = _MaterialProductCardHorizontal(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
@@ -84,6 +85,17 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
             cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
             layout: layout,
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

@@ -3,6 +3,7 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/chat_bubble_cubit.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,13 +46,24 @@ class _ChatBubbleDriverState extends State<ChatBubbleDriver> {
           final layout = context.select<ChatBubbleCubit, ChatBubbleLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialChatBubble(
+          final materialAndroidView = MaterialChatBubble(
             content: widget.message.content,
             isMe: widget.message.senderId == widget.author.id,
             createdAt: widget.message.createdAt,
             sending: widget.message.sending ?? false,
             layout: layout,
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

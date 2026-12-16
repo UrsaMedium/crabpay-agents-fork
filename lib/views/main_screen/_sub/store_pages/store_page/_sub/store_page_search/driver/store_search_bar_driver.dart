@@ -100,11 +100,7 @@ class _MaterialStoreSearchBarDriverState extends State<MaterialStoreSearchBarDri
 
   @override
   Widget build(BuildContext context) {
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      //  Return CupertinoStoreSearchBarView(...)
-    }
-
-    return BlocProvider.value(
+    final materialAndroidView = BlocProvider.value(
       value: _searchBarCubit,
       child: Builder(
         builder: (context) {
@@ -127,5 +123,16 @@ class _MaterialStoreSearchBarDriverState extends State<MaterialStoreSearchBarDri
         },
       ),
     );
+
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return materialAndroidView;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return materialAndroidView;
+    }
+    // Material Android UI
+    return materialAndroidView;
   }
 }

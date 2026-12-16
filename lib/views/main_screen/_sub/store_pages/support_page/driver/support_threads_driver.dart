@@ -83,10 +83,16 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
   }
 
   Widget _buildPlatformView(BuildContext context) {
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => _buildMaterialView(context),
-      _ => _buildMaterialView(context),
-    };
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return _buildMaterialView(context);
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return _buildMaterialView(context);
+    }
+    // Material Android UI
+    return _buildMaterialView(context);
   }
 
   @override

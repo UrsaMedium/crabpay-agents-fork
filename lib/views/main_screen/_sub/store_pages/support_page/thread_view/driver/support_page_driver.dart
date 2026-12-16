@@ -7,6 +7,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/material_support_page_view.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -125,13 +126,24 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
         value: _supportPageCubit,
         child: Builder(
           builder: (context) {
-            return MaterialSupportPageView(
+            final materialAndroidView = MaterialSupportPageView(
               threadTitle: widget.threadTitle,
               onBackPressed: _popToThreads,
               onDonwArrowPressed: () => _onDownArrowPressed(context),
               onSendPressed: () => _onSendPressed(context),
               onStartChatPressed: () => _onStartChatPressed(context),
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

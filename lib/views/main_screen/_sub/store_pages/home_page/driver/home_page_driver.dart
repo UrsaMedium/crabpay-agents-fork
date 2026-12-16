@@ -68,11 +68,18 @@ class _HomePageDriverState extends State<HomePageDriver> with AutomaticKeepAlive
             context.select<HomePageCubit, HomePageLayout>(
               (cubit) => cubit.state.layout,
             );
-            if (defaultTargetPlatform == TargetPlatform.iOS) {
-              // cupertino
-            }
+            final materialAndroidView = MaterialHomePageView(reFresher: () => _reFresher(context));
 
-            return MaterialHomePageView(reFresher: () => _reFresher(context));
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

@@ -9,6 +9,7 @@ import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_event
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +76,7 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
           final layout = context.select<OrdersOnPaymentSheetCubit, OrdersOnPaymentSheetLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialOrdersOnPaymentSheet(
+          final materialAndroidView = MaterialOrdersOnPaymentSheet(
             layout: layout,
             orders: pendingOrders,
             onPaymentLinkPressed: (paymentLink) => _onPaymentLinkPressed(context, paymentLink),
@@ -87,6 +88,17 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
             ),
             onOrderDeletePressed: (order) => _onOrderDelete(context, order),
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

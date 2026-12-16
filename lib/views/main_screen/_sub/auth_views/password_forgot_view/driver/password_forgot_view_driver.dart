@@ -5,6 +5,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/material_password_forgot_view.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +77,7 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
               context.read<PasswordForgotViewCubit>().clearErrors();
             }
 
-            return MaterialPasswordForgotView(
+            final materialAndroidView = MaterialPasswordForgotView(
               layout: layout,
               emailControler: _emailControler,
               isSubmitting: isSubmitting,
@@ -85,6 +86,17 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
               onCorrectingCredentials: onCorrectingCredentials,
               onSendResetLinkPressed: onSendResetLinkPressed,
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

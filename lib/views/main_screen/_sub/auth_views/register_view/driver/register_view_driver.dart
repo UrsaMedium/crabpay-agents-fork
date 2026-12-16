@@ -5,6 +5,7 @@ import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/driver/register_view_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/material_register_view.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -95,7 +96,7 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
               context.read<RegisterViewCubit>().clearErrors();
             }
 
-            return MaterialRegisterView(
+            final materialAndroidView = MaterialRegisterView(
               layout: layout,
               emailController: _emailController,
               passwordController: _passwordController,
@@ -106,6 +107,17 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
               onCorrectingCredentials: onCorrectingCredentials,
               onRegistering: onRegistering,
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

@@ -8,6 +8,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/store_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/view/material/material_store_page.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -104,12 +105,23 @@ class _StorePageDriverState extends State<StorePageDriver> with AutomaticKeepAli
             context.select<StorePageCubit, StorePageLayout>(
               (cubit) => cubit.state.layout,
             );
-            return MaterialStorePage(
+            final materialAndroidView = MaterialStorePage(
               reFresher: () => _reFresher(context),
               onCategoryViewOpen: (tag) => _onCategoryViewOpen(context, tag),
               onSearchSubmitedCallBack: (p0) => _onSearchSubmitedCallBack(p0),
               onCarouselMetricsChanged: _onCategoryCarouselMetricsChanged,
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

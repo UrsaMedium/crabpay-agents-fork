@@ -9,6 +9,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_product_card.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -160,7 +161,7 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
               DatabaseEventGetProductCardTintColor(product: widget.product),
             );
           }
-          return MaterialProductCard(
+          final materialAndroidView = MaterialProductCard(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
@@ -172,6 +173,17 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
             cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
             layout: layout,
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

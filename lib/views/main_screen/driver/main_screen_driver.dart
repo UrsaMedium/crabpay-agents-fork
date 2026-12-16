@@ -141,10 +141,7 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
         },
         child: Builder(
           builder: (context) {
-            if (defaultTargetPlatform == TargetPlatform.iOS) {
-              // cupertino
-            }
-            return MaterialMainScreenView(
+            final materialAndroidView = MaterialMainScreenView(
               navigationShell: widget.navigationShell,
               onPageSelected: (index) => _onPageSelected(index),
               onPageSwiped: (index) => _onPageSwiped(index),
@@ -154,6 +151,17 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
               onOrdersPressed: () => _onOrdersPressed(context),
               onSettingsPressed: () => _onSettingsPressed(context),
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

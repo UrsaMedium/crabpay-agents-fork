@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_description_wrapper.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -228,7 +229,7 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialDescriptionWrapper(
+    final materialAndroidView = MaterialDescriptionWrapper(
       blocks: _blocks,
       bodyFontSize: widget.bodyFontSize,
       headingFontSize: widget.headingFontSize,
@@ -237,6 +238,17 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
       paragraphSpacing: widget.paragraphSpacing,
       onTapLink: _onTapLink,
     );
+
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return materialAndroidView;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return materialAndroidView;
+    }
+    // Material Android UI
+    return materialAndroidView;
   }
 }
 

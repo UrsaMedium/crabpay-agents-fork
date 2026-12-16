@@ -120,11 +120,7 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                 context.pushNamed(AppRoutes.resetPassword.name);
               }
 
-              if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
-                // cupertino view
-              }
-
-              return MaterialLoginView(
+              final materialAndroidView = MaterialLoginView(
                 layout: layout,
                 emailController: _emailController,
                 passwordController: _passwordController,
@@ -137,6 +133,17 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                 onBackButtonPressed: onBackButtonPressed,
                 onCorrectingCredentials: onCorrectingCredentials,
               );
+
+              if (kIsWeb) {
+                // TODO(platform-ui): Material Web UI
+                return materialAndroidView;
+              }
+              if (defaultTargetPlatform == TargetPlatform.iOS) {
+                // TODO(platform-ui): iOS (Cupertino) UI
+                return materialAndroidView;
+              }
+              // Material Android UI
+              return materialAndroidView;
             },
           ),
         ),

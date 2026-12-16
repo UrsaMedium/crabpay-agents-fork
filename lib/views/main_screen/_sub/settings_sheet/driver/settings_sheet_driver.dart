@@ -3,6 +3,7 @@ import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/driver/settings_sheet_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/view/material/material_settings_sheet.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -51,11 +52,22 @@ class _SettingsSheetDriverState extends State<SettingsSheetDriver> {
           final layout = context.select<SettingsSheetCubit, SettingsSheetLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialSettingsSheet(
+          final materialAndroidView = MaterialSettingsSheet(
             layout: layout,
             onGraphicsToggled: (toggle) => _onGraphicsToggled(context, toggle),
             onLangChange: (isEn) => _onLangChange(context, isEn),
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

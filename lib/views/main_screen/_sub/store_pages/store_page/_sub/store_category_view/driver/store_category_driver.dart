@@ -3,6 +3,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/view/material_store_category_view.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_cubit.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +45,6 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
     super.initState();
   }
 
-
   @override
   void dispose() {
     _backButtonEntrance.dispose();
@@ -72,7 +72,6 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -90,7 +89,7 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
               final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
                 (cubit) => cubit.state.layout,
               );
-              return MaterialStoreCategoryView(
+              final materialAndroidView = MaterialStoreCategoryView(
                 isKeyboardVisible: _isKeyboardVisible,
                 popToStore: _popToStore,
                 setCanPopState: (p0) => _setCanPopState(p0),
@@ -99,6 +98,17 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
                 products: filteredProducts.isEmpty ? products : filteredProducts,
                 onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
               );
+
+              if (kIsWeb) {
+                // TODO(platform-ui): Material Web UI
+                return materialAndroidView;
+              }
+              if (defaultTargetPlatform == TargetPlatform.iOS) {
+                // TODO(platform-ui): iOS (Cupertino) UI
+                return materialAndroidView;
+              }
+              // Material Android UI
+              return materialAndroidView;
             },
           ),
         ),

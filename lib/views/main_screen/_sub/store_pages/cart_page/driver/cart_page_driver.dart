@@ -15,6 +15,7 @@ import 'package:crabpay/views/custom_ui_elements/dialogs/on_unauth_buy_to_regist
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/material_cart_page_view.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -134,12 +135,23 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
         value: _cartPageCubit,
         child: Builder(
           builder: (context) {
-            return MaterialCartPageView(
+            final materialAndroidView = MaterialCartPageView(
               onACartItemDelete: (toDelete) => _onACartItemDelete(cartItem: toDelete, context: context),
               onBuyPressed: () => _onBuyPressed(context),
               onShowBottonSheet: () => _onShowBottonSheet(context),
               reFresher: () => _reFresher(context),
             );
+
+            if (kIsWeb) {
+              // TODO(platform-ui): Material Web UI
+              return materialAndroidView;
+            }
+            if (defaultTargetPlatform == TargetPlatform.iOS) {
+              // TODO(platform-ui): iOS (Cupertino) UI
+              return materialAndroidView;
+            }
+            // Material Android UI
+            return materialAndroidView;
           },
         ),
       ),

@@ -10,6 +10,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/cart_item_widget_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -76,7 +77,7 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
           final isBeingDeleted = context.select<CartPageCubit, bool>(
             (cubit) => cubit.state.itemToDelete?.id == widget.cartItem.id,
           );
-          return MaterialCartItemWidget(
+          final materialAndroidView = MaterialCartItemWidget(
             cartItem: widget.cartItem,
             isBeingDeleted: isBeingDeleted,
             onACartItemDelete: widget.onACartItemDelete,
@@ -87,6 +88,17 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
             surfaceTintColor: surfaceTintColor,
             layout: layout,
           );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );
