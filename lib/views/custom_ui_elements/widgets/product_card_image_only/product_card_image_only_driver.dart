@@ -1,5 +1,6 @@
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card_image_only/material_product_card_image_only.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
 class ProductCardImageOnlyDriver extends StatefulWidget {
@@ -26,7 +27,7 @@ class ProductCardImageOnlyDriver extends StatefulWidget {
 class _ProductCardImageOnlyDriverState extends State<ProductCardImageOnlyDriver> {
   @override
   Widget build(BuildContext context) {
-    return MaterialProductCardImageOnly(
+    final materialAndroidView = MaterialProductCardImageOnly(
       product: widget.product,
       tag: widget.tag,
       width: widget.width,
@@ -34,5 +35,14 @@ class _ProductCardImageOnlyDriverState extends State<ProductCardImageOnlyDriver>
       cornerRadius: widget.cornerRadius,
       margin: widget.margin,
     );
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return materialAndroidView;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return materialAndroidView;
+    }
+    return materialAndroidView;
   }
 }

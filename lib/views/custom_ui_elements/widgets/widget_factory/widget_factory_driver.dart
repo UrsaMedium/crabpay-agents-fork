@@ -5,6 +5,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/widget_factory/material_widget_factory.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -195,7 +196,7 @@ class _RadioConstructorState extends State<RadioConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialRadioField(
+          final materialAndroidView = MaterialRadioField(
             layout: layout,
             fieldName: widget.feildName,
             expectedData: widget.expectedData,
@@ -204,6 +205,15 @@ class _RadioConstructorState extends State<RadioConstructor> {
             groupValue: _groupValue,
             onChanged: radioReacts,
           );
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          return materialAndroidView;
         },
       ),
     );
@@ -267,7 +277,7 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialDropdownField(
+          final materialAndroidView = MaterialDropdownField(
             layout: layout,
             fieldName: widget.fieldName,
             expectedData: widget.expectedData,
@@ -275,6 +285,15 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
             controller: _selectedItem,
             onSelected: _onSelected,
           );
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          return materialAndroidView;
         },
       ),
     );
@@ -338,13 +357,22 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
-          return MaterialInputField(
+          final materialAndroidView = MaterialInputField(
             layout: layout,
             fieldName: widget.fieldName,
             fieldDescription: widget.fieldDescription,
             controller: _textFieldController,
             onChanged: _onChanged,
           );
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          return materialAndroidView;
         },
       ),
     );

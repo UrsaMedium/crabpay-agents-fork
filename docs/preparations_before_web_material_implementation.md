@@ -241,7 +241,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug
+### [x] Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug
 **Objective:** Ensure every shared widget driver created/migrated in Step 5 has a clean `if (kIsWeb)` platform-selection branch so parent Mobile Web views automatically get web child widgets when those branches are flipped.
 
 **Expected files to touch:**
@@ -259,17 +259,17 @@ Every step in this document follows the exact loop below:
 - Verify `product_card/product_card_driver.dart` and `description_wrapper/description_wrapper_driver.dart`
 
 **Checklist:**
-- [ ] Ensure every shared widget `<widget>_driver.dart` implements the standard `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` + iOS TODO + Android Material return structure.
-- [ ] Fix the existing bug in `ProductCardSmallDriver` (previously `material_product_card_small.dart:77`) where `descriptionRu` was always passed regardless of selected language (`isEn`).
-- [ ] Verify all parent views call the `<Widget>Driver` (not `Material*` directly) wherever platform-specific rendering is expected.
+- [x] Ensure every shared widget `<widget>_driver.dart` implements the standard `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` + iOS TODO + Android Material return structure.
+- [x] Fix the existing bug in `ProductCardSmallDriver` (previously `material_product_card_small.dart:77`) where `descriptionRu` was always passed regardless of selected language (`isEn`).
+- [x] Verify all parent views call the `<Widget>Driver` (not `Material*` directly) wherever platform-specific rendering is expected.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Added the standard `if (kIsWeb)` + `if (defaultTargetPlatform == TargetPlatform.iOS)` + Android `materialAndroidView` return structure (importing `TargetPlatform`, `defaultTargetPlatform`, `kIsWeb` from `package:flutter/foundation.dart`) to all 11 remaining shared widget drivers (`product_card_small`, `product_card_horizontal`, `product_card_image_only`, `cart_item_widget`, `chat_bubble`, `global_loading_screen` `GlobalLoaderStack` overlay, `widget_factory` `RadioConstructor`/`DropdownMenuConstructor`/`InputFieldConstructor`, `language_switch`, `static_place_holder`, `shimering_place_holder`, `pulsing_place_holder`); verified `product_card_driver.dart`, `description_wrapper_driver.dart`, and `app_sheet_page.dart` already conform; fixed `ProductCardSmallDriver` to select `isEn` from `GlobalLanguageCubit` and pass `isEn ? widget.product.descriptionEng : widget.product.descriptionRu`; swapped all 12 remaining direct `MaterialShimeringPlaceHolder` call sites (7 screen views + 5 `material_*` widget files) to `ShimeringPlaceHolderDriver` so zero external files import shared `material_*.dart` widget views directly. Android visuals and behavior are preserved.
+- Files touched: `lib/views/custom_ui_elements/widgets/cart_item_widget/cart_item_widget_driver.dart`, `lib/views/custom_ui_elements/widgets/cart_item_widget/material_cart_item_widget.dart`, `lib/views/custom_ui_elements/widgets/chat_bubble/chat_bubble_driver.dart`, `lib/views/custom_ui_elements/widgets/global_loading_screen/global_loading_screen_driver.dart`, `lib/views/custom_ui_elements/widgets/language_switch/language_switch_driver.dart`, `lib/views/custom_ui_elements/widgets/product_card/material_product_card.dart`, `lib/views/custom_ui_elements/widgets/product_card_horizontal/material_product_card_horizontal.dart`, `lib/views/custom_ui_elements/widgets/product_card_horizontal/product_card_horizontal_driver.dart`, `lib/views/custom_ui_elements/widgets/product_card_image_only/material_product_card_image_only.dart`, `lib/views/custom_ui_elements/widgets/product_card_image_only/product_card_image_only_driver.dart`, `lib/views/custom_ui_elements/widgets/product_card_small/material_product_card_small.dart`, `lib/views/custom_ui_elements/widgets/product_card_small/product_card_small_driver.dart`, `lib/views/custom_ui_elements/widgets/pulsing_place_holder/pulsing_place_holder_driver.dart`, `lib/views/custom_ui_elements/widgets/shimering_place_holder/shimering_place_holder_driver.dart`, `lib/views/custom_ui_elements/widgets/static_place_holder/static_place_holder_driver.dart`, `lib/views/custom_ui_elements/widgets/widget_factory/widget_factory_driver.dart`, `lib/views/main_screen/_sub/orders_view/view/material/order_card/material_order_card.dart`, `lib/views/main_screen/_sub/orders_view/view/material/order_card/material_order_details.dart`, `lib/views/main_screen/_sub/product_view/view/material/material_product_buy_layer.dart`, `lib/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart`, `lib/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_favorite_container.dart`, `lib/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_featured_container.dart`.
+- Verification: `dart format` (23 files, 0 changed), `flutter analyze` (No issues found), `flutter build web` (Built `build/web`, Wasm dry run succeeded); repo-wide grep confirmed only the 13 widget drivers + `app_sheet_page.dart` import `custom_ui_elements/widgets/*/material_*.dart`.
 
 ---
 
@@ -360,8 +360,8 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders.
-- **Next step to run:** Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug.
+- **Last completed step:** Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug.
+- **Next step to run:** Step 7 — Platform-Agnostic Dialog Dispatchers.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -383,6 +383,11 @@ Every step in this document follows the exact loop below:
   - New drivers already call their Material view for Android: `ProductCardImageOnlyDriver`, `LanguageSwitchDriver`, `StaticPlaceHolderDriver`, `ShimeringPlaceHolderDriver`, `PulsingPlaceHolderDriver`, `ProductCardSmallDriver`, `ProductCardHorizontalDriver`, `CartItemWidgetDriver`, `ChatBubbleDriver`, `GlobalLoaderStack`, `RadioConstructor`/`DropdownMenuConstructor`/`InputFieldConstructor`.
   - `ProductCardSmallDriver` still passes `widget.product.descriptionRu` — bug fix remains for Step 6 as specified.
   - `material_settings_sheet.dart` already uses `LanguageSwitchDriver`; 7 Android screen views and 5 `material_*` widget files still reference `MaterialShimeringPlaceHolder` directly (to be audited in Step 6).
+- **Decisions locked in Step 6:**
+  - All 13 shared widget drivers (plus `app_sheet_page.dart` for `bottom_sheet_page`) now implement the uniform `if (kIsWeb)` / `if (defaultTargetPlatform == TargetPlatform.iOS)` / `return materialAndroidView;` switch.
+  - `widget_factory_driver.dart` switches inside `RadioConstructor`, `DropdownMenuConstructor`, and `InputFieldConstructor`; `theAppWidgetBuilder` and existing `isCupertino` constructor params remain unchanged for Android compatibility.
+  - `ProductCardSmallDriver` selects `isEn` from `GlobalLanguageCubit` and passes `isEn ? widget.product.descriptionEng : widget.product.descriptionRu`.
+  - All 12 remaining `MaterialShimeringPlaceHolder` call sites now go through `ShimeringPlaceHolderDriver`; zero external files import shared `material_*.dart` widget views directly.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

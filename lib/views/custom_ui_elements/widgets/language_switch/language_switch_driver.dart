@@ -1,4 +1,5 @@
 import 'package:crabpay/views/custom_ui_elements/widgets/language_switch/material_language_switch.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
 class LanguageSwitchDriver extends StatefulWidget {
@@ -23,12 +24,21 @@ class LanguageSwitchDriver extends StatefulWidget {
 class _LanguageSwitchDriverState extends State<LanguageSwitchDriver> {
   @override
   Widget build(BuildContext context) {
-    return MaterialLanguageSwitch(
+    final materialAndroidView = MaterialLanguageSwitch(
       value: widget.value,
       onChanged: widget.onChanged,
       semanticLabel: widget.semanticLabel,
       width: widget.width,
       height: widget.height,
     );
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return materialAndroidView;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return materialAndroidView;
+    }
+    return materialAndroidView;
   }
 }

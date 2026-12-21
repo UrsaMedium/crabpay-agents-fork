@@ -1,4 +1,5 @@
 import 'package:crabpay/views/custom_ui_elements/widgets/pulsing_place_holder/material_pulsing_place_holder.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
 class PulsingPlaceHolderDriver extends StatefulWidget {
@@ -23,12 +24,21 @@ class PulsingPlaceHolderDriver extends StatefulWidget {
 class _PulsingPlaceHolderDriverState extends State<PulsingPlaceHolderDriver> {
   @override
   Widget build(BuildContext context) {
-    return MaterialPulsingPlaceHolder(
+    final materialAndroidView = MaterialPulsingPlaceHolder(
       width: widget.width,
       height: widget.height,
       cornerRadius: widget.cornerRadius,
       color: widget.color,
       cycleLongevity: widget.cycleLongevity,
     );
+    if (kIsWeb) {
+      // TODO(platform-ui): Material Web UI
+      return materialAndroidView;
+    }
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // TODO(platform-ui): iOS (Cupertino) UI
+      return materialAndroidView;
+    }
+    return materialAndroidView;
   }
 }

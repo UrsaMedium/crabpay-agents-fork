@@ -1,9 +1,11 @@
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card_small/material_product_card_small.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,17 +59,20 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
           final cardTintColor = context.select<DatabaseBloc, int?>(
             (cubit) => cubit.state.cachedProductImageDominantColor?[widget.product.id],
           );
+          final isEn = context.select<GlobalLanguageCubit, bool>(
+            (cubit) => cubit.state.isEn,
+          );
           if (cardTintColor == null) {
             context.read<DatabaseBloc>().add(
               DatabaseEventGetProductCardTintColor(product: widget.product),
             );
           }
           final finalTag = '${widget.product.id}-${widget.tag}';
-          return MaterialProductCardSmall(
+          final materialAndroidView = MaterialProductCardSmall(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: widget.product.descriptionRu,
+            description: isEn ? widget.product.descriptionEng : widget.product.descriptionRu,
             tag: finalTag,
             width: widget.width,
             margin: widget.margin,
@@ -76,6 +81,15 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
             padding: widget.padding,
             layout: layout,
           );
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          return materialAndroidView;
         },
       ),
     );

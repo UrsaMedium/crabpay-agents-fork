@@ -6,7 +6,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/dat
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/cart_item_widget/cart_item_widget_driver.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/material_shimering_place_holder.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/shimering_place_holder_driver.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MaterialCartItemWidget extends StatelessWidget {
@@ -75,7 +75,7 @@ class MaterialCartItemWidget extends StatelessWidget {
                             alignment: Alignment.center,
                             child: Text(context.l10n.emptyKey),
                           ),
-                          placeholder: (context, url) => MaterialShimeringPlaceHolder(
+                          placeholder: (context, url) => ShimeringPlaceHolderDriver(
                             width: layout.imageSize,
                             height: layout.imageSize,
                             cornerRadius: layout.imageCornerRadius,

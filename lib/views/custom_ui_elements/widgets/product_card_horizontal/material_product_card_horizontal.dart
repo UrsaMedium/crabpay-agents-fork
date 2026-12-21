@@ -6,7 +6,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card/product_card_driver.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/material_shimering_place_holder.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/shimering_place_holder_driver.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MaterialProductCardHorizontal extends StatelessWidget {
@@ -80,7 +80,7 @@ class MaterialProductCardHorizontal extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(context.l10n.emptyKey),
                         ),
-                        placeholder: (context, url) => MaterialShimeringPlaceHolder(
+                        placeholder: (context, url) => ShimeringPlaceHolderDriver(
                           width: imageSize,
                           height: imageSize,
                           cornerRadius: imageCornerRadius,
