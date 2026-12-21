@@ -1,4 +1,6 @@
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/driver/settings_sheet_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_driver.dart';
@@ -10,22 +12,47 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/sto
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_sheet_page.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+bool _hasPriorRoute(BuildContext context) {
+  return GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isNotEmpty ?? false;
+}
 
 final List<RouteBase> mainScreenShellRoutes = [
   GoRoute(
     path: AppRoutes.profileSheet.path,
     name: AppRoutes.profileSheet.name,
+    redirect: (context, state) {
+      if (kIsWeb && !_hasPriorRoute(context)) {
+        return AppRoutes.home.path;
+      }
+      return null;
+    },
     pageBuilder: (context, state) => buildAppSheetPage(key: state.pageKey, child: const ProfileSheetDriver()),
   ),
   GoRoute(
     path: AppRoutes.settingsSheet.path,
     name: AppRoutes.settingsSheet.name,
+    redirect: (context, state) {
+      if (kIsWeb && !_hasPriorRoute(context)) {
+        return AppRoutes.home.path;
+      }
+      return null;
+    },
     pageBuilder: (context, state) => buildAppSheetPage(key: state.pageKey, child: const SettingsSheetDriver()),
   ),
   GoRoute(
     path: AppRoutes.itemsOnPaymentSheet.path,
     name: AppRoutes.itemsOnPaymentSheet.name,
+    redirect: (context, state) {
+      if (kIsWeb && !_hasPriorRoute(context)) {
+        return AppRoutes.cart.path;
+      }
+      return null;
+    },
     pageBuilder: (context, state) => buildAppSheetPage(
       key: state.pageKey,
       child: const OrdersOnPaymentSheetDriver(),
@@ -61,6 +88,14 @@ final List<RouteBase> mainScreenShellRoutes = [
               GoRoute(
                 path: AppRoutes.storeCategoryView.path,
                 name: AppRoutes.storeCategoryView.name,
+                redirect: (context, state) {
+                  final tag = state.pathParameters['tag']?.trim() ?? '';
+                  final products = context.read<DatabaseBloc>().state.products;
+                  if (tag.isEmpty || (kIsWeb && products == null)) {
+                    return AppRoutes.store.path;
+                  }
+                  return null;
+                },
                 builder: (context, state) {
                   return StoreCategoryViewDriver(
                     tag: state.pathParameters['tag'] ?? '',
@@ -90,6 +125,14 @@ final List<RouteBase> mainScreenShellRoutes = [
               GoRoute(
                 path: AppRoutes.supportThread.path,
                 name: AppRoutes.supportThread.name,
+                redirect: (context, state) {
+                  if (!kIsWeb) return null;
+                  final hasSession = context.read<AuthBloc>().state.currentUser.hasActiveSession;
+                  if (!hasSession || !_hasPriorRoute(context)) {
+                    return AppRoutes.support.path;
+                  }
+                  return null;
+                },
                 builder: (context, state) => SupportPageDriver(
                   threadTitle: state.extra as String?,
                 ),

@@ -140,7 +140,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction
+### [x] Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction
 **Objective:** Make GoRouter safe for mobile browser URLs/refreshes/back button and give sheet routes a single `kIsWeb` switch so route files won't be touched during Mobile Web UI work.
 
 **Expected files to touch:**
@@ -152,17 +152,17 @@ Every step in this document follows the exact loop below:
 - `lib/core/app_routes/auth_routes.dart` (only if deep-link path/fallback needed)
 
 **Checklist:**
-- [ ] In `app_expanding_circle_transition.dart` (`line 55`): add `kIsWeb` to the platform guard (`if (kIsWeb || (defaultTargetPlatform != ...))`) so mobile browsers (where `defaultTargetPlatform` is Android/iOS) use the web-safe transition fallback cleanly.
-- [ ] In `app_sheet_page.dart` (`buildAppSheetPage`, lines 8–22): add an `if (kIsWeb)` branch (currently returning `BottomSheetPage` as placeholder with `// TODO(platform-ui): Material Web UI`) so Mobile Web can later plug in a web sheet page without editing `main_screen_routes.dart`.
-- [ ] In `app_router.dart` (and route definitions if needed): add safe handling for unknown URLs (`errorBuilder` or redirect to `/home`) and safe fallback when deep-linked/refreshed pages (`/product`, `/support/thread`, etc.) lack in-memory state — without altering Android route transitions or navigation flows.
+- [x] In `app_expanding_circle_transition.dart` (`line 55`): add `kIsWeb` to the platform guard (`if (kIsWeb || (defaultTargetPlatform != ...))`) so mobile browsers (where `defaultTargetPlatform` is Android/iOS) use the web-safe transition fallback cleanly.
+- [x] In `app_sheet_page.dart` (`buildAppSheetPage`, lines 8–22): add an `if (kIsWeb)` branch (currently returning `BottomSheetPage` as placeholder with `// TODO(platform-ui): Material Web UI`) so Mobile Web can later plug in a web sheet page without editing `main_screen_routes.dart`.
+- [x] In `app_router.dart` (and route definitions if needed): add safe handling for unknown URLs (`errorBuilder` or redirect to `/home`) and safe fallback when deep-linked/refreshed pages (`/product`, `/support/thread`, etc.) lack in-memory state — without altering Android route transitions or navigation flows.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Added `kIsWeb` to `AppExpandingCircleTransitionRoute.circularReveal` so mobile browsers use `NoTransitionPage` while Android keeps the circular reveal; added standard `if (kIsWeb)` + iOS `// TODO(platform-ui)` branches in `buildAppSheetPage`; added `/` → `/home` root redirect, top-level `state.error != null` → `/home` redirect, and `onException` fallback in `app_router.dart`; added route-level cold-refresh/missing-state redirects in `main_screen_routes.dart` (`/profile_sheet`, `/settings_sheet` → `/home`; `/items_on_payment_sheet` → `/cart`; `category/:tag` → `/store`; `support/thread` → `/support`) and `other_routes.dart` (`/orders_view`, `/card_view/:productId/:tag` → `/home`) without altering Android flows. `auth_routes.dart` required no edits.
+- Files touched: `lib/views/custom_ui_elements/utilities/app_expanding_circle_transition.dart`, `lib/views/custom_ui_elements/utilities/app_sheet_page.dart`, `lib/core/app_routes/app_router.dart`, `lib/core/app_routes/main_screen_routes.dart`, `lib/core/app_routes/other_routes.dart`.
+- Verification: `dart format` (5 files, 0 changed), `flutter analyze` (No issues found), `flutter build web` (Built `build/web`, Wasm dry run succeeded).
 
 ---
 
@@ -360,14 +360,18 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit).
-- **Next step to run:** Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction.
+- **Last completed step:** Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction.
+- **Next step to run:** Step 4 — Mobile-Web Verification & Hardening of AppLayoutEngine.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
 - **Decisions locked in Step 2:**
   - All toast feedback goes through `AppToast.show` (`AppToastDuration.short`/`long`); mobile preserves `Fluttertoast.showToast`, web uses `fluttertoast` with 2s/4s durations and falls back to `SnackBar` via `AppToast.scaffoldMessengerKey`.
   - Web `AppLifecycleState.inactive`/`hidden` map to `AppState.paused` (consecutive web states deduplicated); `resumed` maps to `AppState.active`.
+- **Decisions locked in Step 3:**
+  - Unknown URLs and `/` redirect cleanly to `/home` (top-level `redirect` on `state.error != null`, `/` route, and `onException` fallback).
+  - Web cold-loads/refreshes on routes requiring in-memory state or an underlying shell (`/profile_sheet`, `/settings_sheet`, `/items_on_payment_sheet`, `/store/category/:tag`, `/support/thread`, `/orders_view`, `/card_view/:productId/:tag`) redirect to their safe parent route using `GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isNotEmpty` + `AuthBloc`/`DatabaseBloc` state; Android flows remain unchanged.
+  - Audit notes carried forward to Step 8 (drivers): `MainScreenCubit.page` is not synced to `navigationShell.currentIndex` on direct non-home tab URLs; `login_view_driver.dart` (`onSignInPressed`) and `orders_on_payment_sheet_driver.dart` have unguarded `context.pop()` calls.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

@@ -52,7 +52,7 @@ class AppExpandingCircleTransitionRoute {
     required GoRouterState state,
     required Widget child,
   }) {
-    if (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS) {
+    if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) {
       return NoTransitionPage<void>(key: state.pageKey, child: child);
     }
 
