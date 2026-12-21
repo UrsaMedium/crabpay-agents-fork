@@ -273,7 +273,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 7 — Platform-Agnostic Dialog Dispatchers
+### [x] Step 7 — Platform-Agnostic Dialog Dispatchers
 **Objective:** Decouple drivers from Android-only `showMaterial*Dialog` / `AlertDialog` calls by placing `if (kIsWeb)` seams inside dialog entrypoints.
 
 **Expected files to touch:**
@@ -286,18 +286,18 @@ Every step in this document follows the exact loop below:
 - `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart`
 
 **Checklist:**
-- [ ] Add `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` branches inside `showAppGenericDialog`, `showAppGenericDialogInputText`, and `showOnUnauthBuyToRegister` (currently falling back to the Material dialog on web).
-- [ ] Replace direct Material dialog calls in `orders_driver.dart` (`openDateRangePicker` L189, `showMaterialOrderDetailsDialog` L231) with platform-neutral dispatcher functions containing `if (kIsWeb)` branches.
-- [ ] Replace direct `showMaterialPendingOrderDetailsDialog` call in `orders_on_payment_sheet_driver.dart` (`line 54`) with a platform-neutral dispatcher containing an `if (kIsWeb)` branch.
-- [ ] Keep every Android dialog's visuals, return types, and `pop` behavior identical.
+- [x] Add `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` branches inside `showAppGenericDialog`, `showAppGenericDialogInputText`, and `showOnUnauthBuyToRegister` (currently falling back to the Material dialog on web).
+- [x] Replace direct Material dialog calls in `orders_driver.dart` (`openDateRangePicker` L189, `showMaterialOrderDetailsDialog` L231) with platform-neutral dispatcher functions containing `if (kIsWeb)` branches.
+- [x] Replace direct `showMaterialPendingOrderDetailsDialog` call in `orders_on_payment_sheet_driver.dart` (`line 54`) with a platform-neutral dispatcher containing an `if (kIsWeb)` branch.
+- [x] Keep every Android dialog's visuals, return types, and `pop` behavior identical.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Added the standard `if (kIsWeb)` / `if (defaultTargetPlatform == TargetPlatform.iOS)` / Android fallback dispatch inside `showAppGenericDialog`, `showAppGenericDialogInputText`, and `showOnUnauthBuyToRegister` (moving existing Material dialog bodies into private `_showMaterial*` helpers so `showDialog` is only invoked inside the matched branch); created `orders_dialogs.dart` (`showOrdersDateRangePickerDialog`, `showOrdersOrderDetailsDialog`) and updated `orders_driver.dart` to call them and drop its direct Material dialog view imports; created `orders_on_payment_sheet_dialogs.dart` (`showPendingOrderDetailsDialog`) and updated `orders_on_payment_sheet_driver.dart` to call it; verified `on_password_forgot.dart` (and the other 3 generic dialog wrappers) and `cart_page_driver.dart` already route through platform-neutral entrypoints and needed no edits. All Android dialog visuals, return types, and `pop` behaviors remain identical.
+- Files touched: `lib/views/custom_ui_elements/dialogs/generic_dialog.dart`, `lib/views/custom_ui_elements/dialogs/generic_dialog_text_input.dart`, `lib/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart`, `lib/views/main_screen/_sub/orders_view/driver/orders_dialogs.dart` (new), `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart` (new), `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_driver.dart`.
+- Verification: `dart format` (7 files, 0 changed), `flutter analyze` (No issues found), `flutter build web` (Built `build/web`, Wasm dry run succeeded); repo-wide grep confirmed Material dialog functions are only called from the new dispatcher files.
 
 ---
 
@@ -360,8 +360,8 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug.
-- **Next step to run:** Step 7 — Platform-Agnostic Dialog Dispatchers.
+- **Last completed step:** Step 7 — Platform-Agnostic Dialog Dispatchers.
+- **Next step to run:** Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -388,6 +388,11 @@ Every step in this document follows the exact loop below:
   - `widget_factory_driver.dart` switches inside `RadioConstructor`, `DropdownMenuConstructor`, and `InputFieldConstructor`; `theAppWidgetBuilder` and existing `isCupertino` constructor params remain unchanged for Android compatibility.
   - `ProductCardSmallDriver` selects `isEn` from `GlobalLanguageCubit` and passes `isEn ? widget.product.descriptionEng : widget.product.descriptionRu`.
   - All 12 remaining `MaterialShimeringPlaceHolder` call sites now go through `ShimeringPlaceHolderDriver`; zero external files import shared `material_*.dart` widget views directly.
+- **Decisions locked in Step 7:**
+  - All shared dialog entrypoints (`showAppGenericDialog`, `showAppGenericDialogInputText`, `showOnUnauthBuyToRegister`) now hold the standard `if (kIsWeb)` / iOS / Android switch and delegate to private `_showMaterial*` helpers (never calling `showDialog` before platform dispatch).
+  - Feature dialog dispatchers live beside their drivers: `orders_view/driver/orders_dialogs.dart` (`showOrdersDateRangePickerDialog`, `showOrdersOrderDetailsDialog`) and `orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart` (`showPendingOrderDetailsDialog`), keeping exact Android return types (`PickerDateRange?`, `void`).
+  - `on_password_forgot.dart`, `on_database_item_delete_dialog.dart`, `on_regester_dialog.dart`, and `on_login_dialog.dart` inherit the `if (kIsWeb)` seam via `showAppGenericDialog`; `cart_page_driver.dart` already calls `showOnUnauthBuyToRegister` directly.
+  - Note for Step 8/9 audit: `cart_page_driver.dart:86` unconditionally fires `AppToast.show(msg: 'youMustRegisterToBuy')` even when `didRegistered` is `true` (left untouched in Step 7 to preserve Android behavior).
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

@@ -3,11 +3,25 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:crabpay/core/app_services/app_toast.dart';
 
 Future<bool?> showOnUnauthBuyToRegister(BuildContext context) {
+  if (kIsWeb) {
+    // TODO(platform-ui): Material Web UI
+    return _showMaterialOnUnauthBuyToRegister(context);
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // TODO(platform-ui): iOS (Cupertino) UI
+    return _showMaterialOnUnauthBuyToRegister(context);
+  }
+  // Material Android UI
+  return _showMaterialOnUnauthBuyToRegister(context);
+}
+
+Future<bool?> _showMaterialOnUnauthBuyToRegister(BuildContext context) {
   TextEditingController email = TextEditingController();
   TextEditingController password = TextEditingController();
   return showDialog<bool>(

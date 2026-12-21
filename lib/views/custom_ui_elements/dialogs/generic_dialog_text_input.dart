@@ -1,4 +1,5 @@
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
@@ -14,6 +15,35 @@ Future<String?> showOnInputDialog(BuildContext context, String title) {
 }
 
 Future<String?> showAppGenericDialogInputText<T>({
+  required BuildContext context,
+  required String title,
+  required DialogOptionBulder optionBuilder,
+}) {
+  if (kIsWeb) {
+    // TODO(platform-ui): Material Web UI
+    return _showMaterialAppGenericDialogInputText<T>(
+      context: context,
+      title: title,
+      optionBuilder: optionBuilder,
+    );
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // TODO(platform-ui): iOS (Cupertino) UI
+    return _showMaterialAppGenericDialogInputText<T>(
+      context: context,
+      title: title,
+      optionBuilder: optionBuilder,
+    );
+  }
+  // Material Android UI
+  return _showMaterialAppGenericDialogInputText<T>(
+    context: context,
+    title: title,
+    optionBuilder: optionBuilder,
+  );
+}
+
+Future<String?> _showMaterialAppGenericDialogInputText<T>({
   required BuildContext context,
   required String title,
   required DialogOptionBulder optionBuilder,

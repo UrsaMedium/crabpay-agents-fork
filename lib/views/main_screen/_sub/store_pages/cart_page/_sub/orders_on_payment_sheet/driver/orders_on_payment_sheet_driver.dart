@@ -8,6 +8,7 @@ import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_bloc.
 import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_event.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_cubit.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -51,7 +52,7 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
     PendingOrder order,
     OrdersOnPaymentSheetLayout layout,
   ) async {
-    await showMaterialPendingOrderDetailsDialog(
+    await showPendingOrderDetailsDialog(
       context: context,
       order: order,
       products: products,

@@ -7,8 +7,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/car
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_model.dart';
-import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/order_card/material_order_details.dart';
-import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/search/custom_syncfusion_date_range_dialog.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/driver/orders_dialogs.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/delivery_pages/material_delivered_orders_page.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/delivery_pages/material_not_delivered_orders_page.dart';
@@ -186,8 +185,8 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   }
 
   void _onSearchBarPressed(BuildContext context) async {
-    final dateRange = await openDateRangePicker(
-      context,
+    final dateRange = await showOrdersDateRangePickerDialog(
+      context: context,
       layout: _ordersViewCubit.state.layout,
     );
     if (dateRange?.startDate != null && dateRange?.endDate != null && context.mounted) {
@@ -228,7 +227,7 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   }
 
   void _onOpenCardDetails(BuildContext context, CrabOrder order) async {
-    await showMaterialOrderDetailsDialog(
+    await showOrdersOrderDetailsDialog(
       context: context,
       order: order,
       layout: _ordersViewCubit.state.layout,

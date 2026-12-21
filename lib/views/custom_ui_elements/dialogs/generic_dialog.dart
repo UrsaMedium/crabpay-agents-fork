@@ -1,10 +1,44 @@
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 typedef DialogOptionBulder<T> = Map<String, T> Function();
 
 Future<T?> showAppGenericDialog<T>({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required DialogOptionBulder optionBuilder,
+}) {
+  if (kIsWeb) {
+    // TODO(platform-ui): Material Web UI
+    return _showMaterialAppGenericDialog<T>(
+      context: context,
+      title: title,
+      message: message,
+      optionBuilder: optionBuilder,
+    );
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // TODO(platform-ui): iOS (Cupertino) UI
+    return _showMaterialAppGenericDialog<T>(
+      context: context,
+      title: title,
+      message: message,
+      optionBuilder: optionBuilder,
+    );
+  }
+  // Material Android UI
+  return _showMaterialAppGenericDialog<T>(
+    context: context,
+    title: title,
+    message: message,
+    optionBuilder: optionBuilder,
+  );
+}
+
+Future<T?> _showMaterialAppGenericDialog<T>({
   required BuildContext context,
   required String title,
   required String message,
