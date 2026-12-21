@@ -1,0 +1,367 @@
+# Preparations Before Mobile Web Material Implementation
+
+## Goal
+
+Prepare the codebase for the **Mobile Web** Material UI implementation (a separate full/desktop web version will be implemented later) so that the Mobile Web UI phase **only** requires:
+1. Creating new `web_material_*.dart` view files.
+2. Updating the single `if (kIsWeb)` branch in each driver / platform entrypoint to return the `WebMaterial*` view.
+
+No Android `material_*.dart` views, cubits, or backend logic should need to be changed once the Mobile Web UI phase starts.
+
+---
+
+## Non-Negotiable Rules
+
+1. **Preserve Android behavior 100%:** During these preparation steps, existing drivers, cubits, core utilities, and backend code may be generalized to be platform-agnostic (adding new variables, classes, helpers, guards, or `kIsWeb` branches), **only if existing Android logic and UI behavior remain unchanged**.
+2. **Scope:** Android + **Mobile Web** only. Full/desktop web layout redesigns are explicitly out of scope here. Do not touch `ios/`, `linux/`, `macos/`, `windows/`, or `build/`.
+3. **Layer boundaries:** Never import Supabase/HTTP into inner circles or views. Wire any new handlers/blocs in both `lib/core/set_up/get_it.dart` and `lib/core/set_up/app_providers.dart`.
+4. **Formatting & L10n:** Run `dart format <changed_files>` (`page_width: 128`, `trailing_commas: preserve`). For ARB edits, add every key to both `lib/l10n/app_en.arb` and `lib/l10n/app_ru.arb` and run `flutter gen-l10n`.
+5. **No silent regressions:** Baseline `flutter analyze` must have 0 errors and 0 warnings (ignore existing `deprecated_member_use` infos from `material.dart`).
+
+---
+
+## Multi-Session Workflow Protocol
+
+Every step in this document follows the exact loop below:
+
+1. **Plan (`plan` agent):**
+   - Read this file and pick the next unchecked (`[ ]`) step (plus **Current Handoff Context** at the bottom).
+   - Inspect only the files relevant to that step.
+   - **Always report to the user upfront:** (a) what is going to be changed and why, and (b) the exact list of files that will be touched.
+2. **Implement (`build` agent):**
+   - Implement only the agreed step.
+   - Run `dart format <changed_files>` and `flutter analyze` (plus any step-specific build/check commands).
+3. **Inspect (`plan` agent):**
+   - Review `git diff` and verification output against the step checklist and the Android-preservation rule.
+   - If issues exist, report exact fixes needed and hand back to `build` agent.
+4. **Re-inspect & Update this `.md` (`plan` agent → `build` agent):**
+   - Once all checks pass, `plan` agent prepares the exact edit to this file:
+     - Mark the completed step `[x]`.
+     - Fill in its **Completion Log** (what changed, files touched, verification results).
+     - Update **Current Handoff Context** at the bottom for the next session.
+5. **Next Session:**
+   - Open a fresh session and repeat from #1 for the next `[ ]` step.
+
+---
+
+## Upfront Conventions (Applies Across All Steps)
+
+- **Future mobile-web screen views:** `<feature>/view/web_material/web_material_<name>.dart` (class prefix `WebMaterial*`).
+- **Shared custom widgets (`lib/views/custom_ui_elements/widgets/`):** One dedicated flat folder per widget (no `drivers/` or `material_widgets/` subfolders, and no nested subfolders inside a widget folder):
+  ```text
+  lib/views/custom_ui_elements/widgets/<widget_name>/
+  ├── <widget_name>_driver.dart        // StatefulWidget driver (logic + platform selection) + state manager (Cubit/State)
+  ├── material_<widget_name>.dart      // Android Material UI
+  └── web_material_<widget_name>.dart  // Added later in Mobile Web UI phase
+  ```
+- **Platform switch convention in drivers:**
+  ```dart
+  if (kIsWeb) {
+    // TODO(platform-ui): Material Web UI
+    return materialAndroidView;
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    // TODO(platform-ui): iOS (Cupertino) UI
+    return materialAndroidView;
+  }
+  return materialAndroidView;
+  ```
+- **Cubit reads in views:** Keep the existing Android convention where views may use `context.select<FeatureCubit>(...)` (and `GlobalLanguageCubit` / `GlobalGraphicBloc` where already used), so Android `material_*.dart` views do not need full prop rewrites. Views must not reach directly into backend blocs (e.g., `DatabaseBloc`).
+- **Verification commands:**
+  - Primary check: `flutter analyze`
+  - Formatting: `dart format <changed_files>`
+  - L10n (when ARBs change): `flutter gen-l10n`
+  - Web compile check: `flutter build web`
+  - Android compile check: `flutter build apk --debug`
+
+---
+
+## Preparation Steps
+
+### [ ] Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy
+**Objective:** Make app startup, browser URLs, and `web/` metadata mobile-web-safe without changing Android startup behavior.
+
+**Expected files to touch:**
+- `lib/core/set_up/app_bootstrap.dart`
+- `lib/core/set_up/web_url_strategy.dart` (new conditional export)
+- `lib/core/set_up/web_url_strategy_stub.dart` (new)
+- `lib/core/set_up/web_url_strategy_web.dart` (new)
+- `pubspec.yaml` (only if `flutter_web_plugins` / URL strategy dependency adjustment is needed)
+- `web/manifest.json`
+- `web/index.html`
+
+**Checklist:**
+- [ ] Guard `SystemChrome.setEnabledSystemUIMode` and `SystemChrome.setSystemUIOverlayStyle` in `lib/core/set_up/app_bootstrap.dart` (`lines 19–27`) with `if (!kIsWeb)`.
+- [ ] Configure web URL strategy via conditional import (`web_url_strategy*.dart`) called from `AppBootstrap.init()` (confirm path vs hash strategy with user during Step 1 planning).
+- [ ] Update `web/manifest.json`: replace default Flutter `#0175C2` `theme_color`/`background_color` with CrabPay branding and review mobile-web `orientation` / `display` settings.
+- [ ] Review `web/index.html` mobile-web metadata (`viewport` / `theme-color`, `apple-mobile-web-app-*`, title, description) without breaking Flutter web build.
+- [ ] Confirm `lib/main.dart` (`CrabPayApp`, lines 18–28) already has a clean `if (kIsWeb)` seam ready for `WebMaterialCrabPayApp`.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit)
+**Objective:** Fix runtime traps that break or throw on Mobile Web in shared backend/runtime layers while keeping Android behavior identical.
+
+**Expected files to touch:**
+- `lib/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart`
+- `lib/views/custom_ui_elements/utilities/color_generator.dart` (if extra error guard needed)
+- `lib/core/app_services/app_lifecycle.dart`
+- `lib/core/app_services/app_toast.dart` (new platform-agnostic toast/feedback helper)
+- Call sites of `Fluttertoast.showToast` across outer handlers, cubits, drivers, and dialogs
+- `lib/core/backend/authentication/auth_outer_circle/supabase_outer_auth_interface.dart` (if web redirect param needed)
+- `lib/core/backend/pyament_services/payment_inner_circle/payment_bloc/payment_bloc.dart` (web URL launch check)
+
+**Checklist:**
+- [ ] In `database_bloc.dart` (`DatabaseEventGetProductCardTintColor`, lines 277–297): handle `MaterialColorExtractor` exceptions gracefully (log & return) instead of `rethrow`, so web CORS errors on `Image.toByteData()` fall back safely to default card colors without crashing the bloc.
+- [ ] In `app_lifecycle.dart` (`AppLifecycleService`, lines 13–23): on web (`kIsWeb`), also map `AppLifecycleState.hidden` / `inactive` → `AppState.paused` (with `resumed` → `AppState.active`), keeping Android `paused`/`resumed` mapping untouched (important for post-payment cart refresh when returning from a mobile browser payment tab).
+- [ ] Create a single platform-agnostic toast helper (`AppToast.show(...)`) that calls `Fluttertoast.showToast` on mobile (preserving exact current behavior) and handles web safely (verified web toast or safe fallback), and route existing direct `Fluttertoast.showToast` calls through it.
+- [ ] Check `supabase_outer_auth_interface.dart` (`sendPasswordReset`, `createUser`, `userStream`) for mobile-web redirect/session edge cases and document any required Supabase dashboard/VPS redirect URL config.
+- [ ] Check `payment_service.dart` and `payment_bloc.dart`: verify `launchUrl` behavior on mobile browsers (tab/redirect vs popup blockers) and document required CORS headers on the external payment VPS for browser `http.post` calls.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction
+**Objective:** Make GoRouter safe for mobile browser URLs/refreshes/back button and give sheet routes a single `kIsWeb` switch so route files won't be touched during Mobile Web UI work.
+
+**Expected files to touch:**
+- `lib/views/custom_ui_elements/utilities/app_expanding_circle_transition.dart`
+- `lib/views/custom_ui_elements/utilities/app_sheet_page.dart`
+- `lib/core/app_routes/app_router.dart`
+- `lib/core/app_routes/main_screen_routes.dart` (only if route guards/params need hardening)
+- `lib/core/app_routes/other_routes.dart` (only if deep-link fallback needed)
+- `lib/core/app_routes/auth_routes.dart` (only if deep-link path/fallback needed)
+
+**Checklist:**
+- [ ] In `app_expanding_circle_transition.dart` (`line 55`): add `kIsWeb` to the platform guard (`if (kIsWeb || (defaultTargetPlatform != ...))`) so mobile browsers (where `defaultTargetPlatform` is Android/iOS) use the web-safe transition fallback cleanly.
+- [ ] In `app_sheet_page.dart` (`buildAppSheetPage`, lines 8–22): add an `if (kIsWeb)` branch (currently returning `BottomSheetPage` as placeholder with `// TODO(platform-ui): Material Web UI`) so Mobile Web can later plug in a web sheet page without editing `main_screen_routes.dart`.
+- [ ] In `app_router.dart` (and route definitions if needed): add safe handling for unknown URLs (`errorBuilder` or redirect to `/home`) and safe fallback when deep-linked/refreshed pages (`/product`, `/support/thread`, etc.) lack in-memory state — without altering Android route transitions or navigation flows.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 4 — Mobile-Web Verification & Hardening of `AppLayoutEngine`
+**Objective:** Keep the existing phone-width layout model (`maxWidth = 600`) intact for both Android and Mobile Web, while ensuring `AppLayoutEngine` safely handles mobile browser viewport changes (URL bar show/hide, narrow screens, safe-area/zero `viewPadding`, optional raw viewport dimensions if a mobile-web shell needs centering on slightly wider viewports).
+
+**Expected files to touch:**
+- `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_config.dart`
+- `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_state.dart`
+- `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_cubit.dart`
+
+**Checklist:**
+- [ ] Keep all existing `AppLayoutConfig` constants (`minWidth = 320`, `maxWidth = 600`, `fallbackWidth = 390`) and all existing `AppLayoutState` metrics/getters 100% unchanged for Android.
+- [ ] Verify `AppLayoutCubit.didChangeMetrics` safely handles mobile browser dynamic viewport resizing (zero/small dimensions during initial web load, URL bar collapse/expand, orientation flip) without throwing or emitting NaN/negative paddings.
+- [ ] Optionally expose raw `viewportWidth` and `viewportHeight` on `AppLayoutState` (additive fields only, no desktop breakpoint redesign) so a Mobile Web app shell can cleanly center/constrain the mobile-width canvas if opened on a wider screen.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders
+**Objective:** Replace the current `widgets/drivers/` and `widgets/material_widgets/` split with one flat folder per widget. Each folder contains a single `<widget>_driver.dart` (holding the `StatefulWidget` driver + its state manager/cubit class) next to its platform-targeted UI file (`material_<widget>.dart`, ready for `web_material_<widget>.dart` alongside it). No subfolders inside widget folders.
+
+**Current 20 files to migrate (all under `lib/views/custom_ui_elements/widgets/`):**
+- `drivers/product_card_driver.dart` + `material_widgets/material_product_card.dart`
+- `material_widgets/material_product_card_small.dart` (contains embedded `ProductCardSmallDriver`)
+- `material_widgets/material_product_card_horizontal.dart` (contains embedded `ProductCardHorizontalDriver`)
+- `material_widgets/material_product_card_image_only.dart`
+- `drivers/cart_item_widget_cubit.dart` + `material_widgets/material_cart_item_widget.dart` (contains embedded `CartItemWidgetDriver`)
+- `drivers/chat_bubble_cubit.dart` + `material_widgets/material_chat_bubble.dart` (contains embedded `ChatBubbleDriver`)
+- `drivers/description_wrapper_driver.dart` + `material_widgets/material_description_wrapper.dart`
+- `drivers/global_loading_screen_cubit.dart` + `material_widgets/material_global_loading_screen.dart` (contains embedded `GlobalLoadingScreen` / `GlobalLoaderStack`)
+- `drivers/widget_factory_cubit.dart` + `material_widgets/material_widget_factory.dart` (contains embedded constructors + `theAppWidgetBuilder`)
+- `material_widgets/material_language_switch.dart`
+- `material_widgets/material_static_place_holder.dart`
+- `material_widgets/material_shimering_place_holder.dart`
+- `material_widgets/material_pulsing_place_holder.dart`
+- `material_widgets/material_bottom_sheet_page_gorouter_interface.dart`
+
+**Target flat folder layout under `lib/views/custom_ui_elements/widgets/`:**
+- `product_card/` → `product_card_driver.dart` (`ProductCardDriver` + `ProductCardCubit`/`ProductCardLayout`), `material_product_card.dart`
+- `product_card_small/` → `product_card_small_driver.dart` (`ProductCardSmallDriver`), `material_product_card_small.dart`
+- `product_card_horizontal/` → `product_card_horizontal_driver.dart` (`ProductCardHorizontalDriver`), `material_product_card_horizontal.dart`
+- `product_card_image_only/` → `product_card_image_only_driver.dart`, `material_product_card_image_only.dart`
+- `cart_item_widget/` → `cart_item_widget_driver.dart` (`CartItemWidgetDriver` + `CartItemWidgetCubit`), `material_cart_item_widget.dart`
+- `chat_bubble/` → `chat_bubble_driver.dart` (`ChatBubbleDriver` + `ChatBubbleCubit`), `material_chat_bubble.dart`
+- `description_wrapper/` → `description_wrapper_driver.dart`, `material_description_wrapper.dart`
+- `global_loading_screen/` → `global_loading_screen_driver.dart` (`GlobalLoadingScreen`, `GlobalLoaderStack` + `GlobalLoadingScreenCubit`), `material_global_loading_screen.dart`
+- `widget_factory/` → `widget_factory_driver.dart` (`theAppWidgetBuilder`, `RadioConstructor`, `DropdownMenuConstructor`, `InputFieldConstructor` + `WidgetFactoryCubit`), `material_widget_factory.dart`
+- `language_switch/` → `language_switch_driver.dart`, `material_language_switch.dart`
+- `static_place_holder/` → `static_place_holder_driver.dart`, `material_static_place_holder.dart`
+- `shimering_place_holder/` → `shimering_place_holder_driver.dart`, `material_shimering_place_holder.dart`
+- `pulsing_place_holder/` → `pulsing_place_holder_driver.dart`, `material_pulsing_place_holder.dart`
+- `bottom_sheet_page/` → `material_bottom_sheet_page_gorouter_interface.dart` (driven by `app_sheet_page.dart` from Step 3)
+
+**Checklist:**
+- [ ] Create one flat folder per widget under `lib/views/custom_ui_elements/widgets/` with no nested subfolders.
+- [ ] For every widget, put its `StatefulWidget` driver + its state manager/cubit class in the single `<widget>_driver.dart` file, and keep only pure Android Material UI in `material_<widget>.dart` next to it.
+- [ ] Update all imports across `lib/` to point to the new driver/widget paths.
+- [ ] Delete the obsolete `lib/views/custom_ui_elements/widgets/drivers/` and `lib/views/custom_ui_elements/widgets/material_widgets/` directories.
+- [ ] Preserve 100% of existing Android behavior and visuals (no UI changes).
+
+**Verification:** `flutter analyze`, `flutter build web`, `flutter build apk --debug`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug
+**Objective:** Ensure every shared widget driver created/migrated in Step 5 has a clean `if (kIsWeb)` platform-selection branch so parent Mobile Web views automatically get web child widgets when those branches are flipped.
+
+**Expected files to touch:**
+- `lib/views/custom_ui_elements/widgets/product_card_small/product_card_small_driver.dart`
+- `lib/views/custom_ui_elements/widgets/product_card_horizontal/product_card_horizontal_driver.dart`
+- `lib/views/custom_ui_elements/widgets/product_card_image_only/product_card_image_only_driver.dart`
+- `lib/views/custom_ui_elements/widgets/cart_item_widget/cart_item_widget_driver.dart`
+- `lib/views/custom_ui_elements/widgets/chat_bubble/chat_bubble_driver.dart`
+- `lib/views/custom_ui_elements/widgets/global_loading_screen/global_loading_screen_driver.dart`
+- `lib/views/custom_ui_elements/widgets/widget_factory/widget_factory_driver.dart`
+- `lib/views/custom_ui_elements/widgets/language_switch/language_switch_driver.dart`
+- `lib/views/custom_ui_elements/widgets/static_place_holder/static_place_holder_driver.dart`
+- `lib/views/custom_ui_elements/widgets/shimering_place_holder/shimering_place_holder_driver.dart`
+- `lib/views/custom_ui_elements/widgets/pulsing_place_holder/pulsing_place_holder_driver.dart`
+- Verify `product_card/product_card_driver.dart` and `description_wrapper/description_wrapper_driver.dart`
+
+**Checklist:**
+- [ ] Ensure every shared widget `<widget>_driver.dart` implements the standard `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` + iOS TODO + Android Material return structure.
+- [ ] Fix the existing bug in `ProductCardSmallDriver` (previously `material_product_card_small.dart:77`) where `descriptionRu` was always passed regardless of selected language (`isEn`).
+- [ ] Verify all parent views call the `<Widget>Driver` (not `Material*` directly) wherever platform-specific rendering is expected.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 7 — Platform-Agnostic Dialog Dispatchers
+**Objective:** Decouple drivers from Android-only `showMaterial*Dialog` / `AlertDialog` calls by placing `if (kIsWeb)` seams inside dialog entrypoints.
+
+**Expected files to touch:**
+- `lib/views/custom_ui_elements/dialogs/generic_dialog.dart`
+- `lib/views/custom_ui_elements/dialogs/generic_dialog_text_input.dart`
+- `lib/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart`
+- `lib/views/custom_ui_elements/dialogs/on_password_forgot.dart`
+- `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart` (+ platform dialog dispatcher helper in `orders_view/driver/`)
+- `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_driver.dart` (+ dialog dispatcher helper)
+- `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart`
+
+**Checklist:**
+- [ ] Add `if (kIsWeb) { // TODO(platform-ui): Material Web UI }` branches inside `showAppGenericDialog`, `showAppGenericDialogInputText`, and `showOnUnauthBuyToRegister` (currently falling back to the Material dialog on web).
+- [ ] Replace direct Material dialog calls in `orders_driver.dart` (`openDateRangePicker` L189, `showMaterialOrderDetailsDialog` L231) with platform-neutral dispatcher functions containing `if (kIsWeb)` branches.
+- [ ] Replace direct `showMaterialPendingOrderDetailsDialog` call in `orders_on_payment_sheet_driver.dart` (`line 54`) with a platform-neutral dispatcher containing an `if (kIsWeb)` branch.
+- [ ] Keep every Android dialog's visuals, return types, and `pop` behavior identical.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs
+**Objective:** Ensure every screen/feature driver works cleanly on Mobile Web without mobile-native-only plugins or bugs, and normalize all `if (kIsWeb)` branches.
+
+**Expected files to touch:**
+- `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart`
+- `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart`
+- `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_driver.dart`
+- `lib/views/main_screen/_sub/product_view/driver/product_view_driver.dart`
+- `lib/views/main_screen/_sub/store_pages/store_page/driver/store_page_driver.dart` and `store_page_cubit.dart` (if lifting `DatabaseBloc` read out of `material_store_page.dart:66`)
+- `lib/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart`
+
+**Checklist:**
+- [ ] Guard `KeyboardDetection` / `KeyboardDetectionController` in `store_category_driver.dart` (`lines 24, 38, 79`) and `store_search_bar_driver.dart` (`lines 25, 36, 110`) with `!kIsWeb` so Mobile Web does not fail or stall waiting for a native soft-keyboard plugin callback.
+- [ ] Fix `register_view_driver.dart:105` passing `emailError` twice instead of `passwordError`.
+- [ ] Audit `product_view_driver.dart` for Mobile Web safety (e.g., `MediaQuery.heightOf` / `viewInsetsOf` at lines 101–104 when browser keyboard resizes viewport vs insets, and sheet-drag callbacks) while preserving Android's exact sheet behavior.
+- [ ] Lift/expose the direct `context.read<DatabaseBloc>` in `material_store_page.dart:66` via `StorePageDriver` / `StorePageCubit` so future `web_material_store_page.dart` does not depend on `DatabaseBloc`.
+- [ ] Normalize `if (kIsWeb)` branch formatting in `support_threads_driver.dart` and `store_search_bar_driver.dart` so all screen drivers follow the exact same one-line swap pattern.
+- [ ] Audit remaining drivers (`main_screen_driver`, `home_page_driver`, `cart_page_driver`, `orders_driver`, `support_page_driver`, `profile_sheet_driver`, `settings_sheet_driver`, `login_view_driver`, `password_forgot_view_driver`) to confirm no other native-only assumptions remain.
+
+**Verification:** `flutter analyze`, `flutter build web`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+### [ ] Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification
+**Objective:** Add any missing Mobile Web strings up front, verify web plugin compatibility in an actual build, and confirm both Mobile Web and Android compile cleanly before starting `web_material_*` implementation.
+
+**Expected files to touch:**
+- `lib/l10n/app_en.arb`
+- `lib/l10n/app_ru.arb`
+- Generated `lib/l10n/app_localizations*.dart` (via `flutter gen-l10n`)
+- Any agreed hardcoded-string cleanups using existing keys (`'🦀 Crab Pay'`, `'CrabPay Demo'`, `'Register to Buy'`, `'OK'`)
+
+**Checklist:**
+- [ ] Add any Mobile Web strings needed (e.g., web route-not-found / fallback messages, browser reload/retry prompts, accessibility/tooltip labels) to both `app_en.arb` and `app_ru.arb`, then run `flutter gen-l10n`.
+- [ ] Verify web platform support for `keyboard_detection`, `fluttertoast`, `dynamic_color`, `material_ui`, `syncfusion_flutter_datepicker`, and `cached_network_image` in actual web build.
+- [ ] Run full verification suite:
+  - `flutter analyze` (0 errors, 0 warnings)
+  - `flutter build web` (succeeds cleanly)
+  - `flutter build apk --debug` (Android regression check succeeds cleanly)
+- [ ] Append the final **Inventory of `if (kIsWeb)` Swap Points** to this file so the Mobile Web UI phase has an exact file-by-file checklist of every `web_material_*.dart` file to create.
+
+**Verification:** `flutter analyze`, `flutter build web`, `flutter build apk --debug`.
+
+**Completion Log:**
+- Status: Not started
+- What was done: _TBD_
+- Files touched: _TBD_
+- Verification: _TBD_
+
+---
+
+## Current Handoff Context
+
+- **Last completed step:** None (baseline commit `62aab47`, clean working tree).
+- **Next step to run:** Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy.
+- **Open decisions to confirm at the start of Step 1:**
+  - Web URL strategy preference: clean path URLs (`/home`) via `usePathUrlStrategy()` vs default hash URLs (`/#/home`).
+  - Brand colors for `web/manifest.json` (`theme_color` / `background_color`).
+- **Known external/VPS checks (outside repo code):**
+  - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.
+  - External payment VPS CORS headers for browser `http.post` from `PaymentOuterHandler`.
+  - Supabase web redirect URLs for password reset / email confirmation.
