@@ -93,7 +93,7 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
                               padding: layout.appBarTitlePadding,
                               child: isOnline
                                   ? Text(
-                                      '🦀 Crab Pay',
+                                      context.l10n.crabPay,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(

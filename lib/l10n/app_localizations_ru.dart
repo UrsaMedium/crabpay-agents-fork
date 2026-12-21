@@ -707,4 +707,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
+
+  @override
+  String get pageNotFound => 'Страница не найдена';
+
+  @override
+  String get goToHome => 'На главную';
+
+  @override
+  String get reloadPage => 'Обновить';
+
+  @override
+  String get somethingWentWrong => 'Что-то пошло не так';
+
+  @override
+  String get paymentOpenedInNewTab => 'Оплата открыта в новой вкладке';
+
+  @override
+  String get openPaymentPage => 'Открыть страницу оплаты';
+
+  @override
+  String get navHome => 'Главная';
+
+  @override
+  String get navStore => 'Магазин';
+
+  @override
+  String get navCart => 'Корзина';
+
+  @override
+  String get navSupport => 'Поддержка';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get profile => 'Профиль';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get clearSearch => 'Очистить поиск';
+
+  @override
+  String get searchProductsHint => 'Поиск товаров...';
+
+  @override
+  String get sendMessage => 'Отправить сообщение';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get invalidEmailOrPassword => 'Неверный email или пароль';
+
+  @override
+  String get invalidEmail => 'Введите корректный email';
+
+  @override
+  String get invalidPassword => 'Пароль должен содержать не менее 6 символов';
+
+  @override
+  String get loadMore => 'Загрузить ещё';
+
+  @override
+  String get thatsIt => 'Это всё';
 }

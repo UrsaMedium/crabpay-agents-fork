@@ -142,12 +142,13 @@ class PasswordForgotViewCubit extends Cubit<PasswordForgotViewState> {
 
   void validateAndSubmit({
     required String email,
+    required String invalidEmailMessage,
     required Function(String email) onValid,
   }) {
     String? emailErr;
 
     if (email.isEmpty || !email.contains('@')) {
-      emailErr = 'Email is not valid';
+      emailErr = invalidEmailMessage;
     }
     if (emailErr != null) {
       emit(

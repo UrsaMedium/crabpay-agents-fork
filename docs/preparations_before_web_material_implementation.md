@@ -330,7 +330,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification
+### [x] Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification
 **Objective:** Add any missing Mobile Web strings up front, verify web plugin compatibility in an actual build, and confirm both Mobile Web and Android compile cleanly before starting `web_material_*` implementation.
 
 **Expected files to touch:**
@@ -340,28 +340,28 @@ Every step in this document follows the exact loop below:
 - Any agreed hardcoded-string cleanups using existing keys (`'🦀 Crab Pay'`, `'CrabPay Demo'`, `'Register to Buy'`, `'OK'`)
 
 **Checklist:**
-- [ ] Add any Mobile Web strings needed (e.g., web route-not-found / fallback messages, browser reload/retry prompts, accessibility/tooltip labels) to both `app_en.arb` and `app_ru.arb`, then run `flutter gen-l10n`.
-- [ ] Verify web platform support for `keyboard_detection`, `fluttertoast`, `dynamic_color`, `material_ui`, `syncfusion_flutter_datepicker`, and `cached_network_image` in actual web build.
-- [ ] Run full verification suite:
+- [x] Add any Mobile Web strings needed (e.g., web route-not-found / fallback messages, browser reload/retry prompts, accessibility/tooltip labels) to both `app_en.arb` and `app_ru.arb`, then run `flutter gen-l10n`.
+- [x] Verify web platform support for `keyboard_detection`, `fluttertoast`, `dynamic_color`, `material_ui`, `syncfusion_flutter_datepicker`, and `cached_network_image` in actual web build.
+- [x] Run full verification suite:
   - `flutter analyze` (0 errors, 0 warnings)
   - `flutter build web` (succeeds cleanly)
   - `flutter build apk --debug` (Android regression check succeeds cleanly)
-- [ ] Append the final **Inventory of `if (kIsWeb)` Swap Points** to this file so the Mobile Web UI phase has an exact file-by-file checklist of every `web_material_*.dart` file to create.
+- [x] Append the final **Inventory of `if (kIsWeb)` Swap Points** to this file so the Mobile Web UI phase has an exact file-by-file checklist of every `web_material_*.dart` file to create.
 
 **Verification:** `flutter analyze`, `flutter build web`, `flutter build apk --debug`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Added 22 Mobile Web & auth-validation keys to both `app_en.arb` and `app_ru.arb` (`pageNotFound`, `goToHome`, `reloadPage`, `somethingWentWrong`, `paymentOpenedInNewTab`, `openPaymentPage`, `navHome`, `navStore`, `navCart`, `navSupport`, `settings`, `profile`, `close`, `clearSearch`, `searchProductsHint`, `sendMessage`, `language`, `invalidEmailOrPassword`, `invalidEmail`, `invalidPassword`, `loadMore`, `thatsIt`) and regenerated `app_localizations*.dart`; replaced remaining hardcoded strings in `material_crabpay_app.dart` (`onGenerateTitle` with `crabPayDemo`), `material_main_screen_custom_app_bar.dart` (`crabPay`), `on_unauth_buy_to_register.dart` (`registerToBuy`), `on_password_forgot.dart` (`ok`), `cart_page_driver.dart` (`youMustRegisterToBuy` captured before `await`), and auth drivers/cubits (`login_view`, `register_view`, `password_forgot_view` — keeping cubits `BuildContext`-free and fixing `'Email is not alid'` typos); verified web platform support for all 6 target packages (`keyboard_detection` pure/skipped on web, `fluttertoast` official web plugin + `AppToast` SnackBar fallback, `dynamic_color` `OptionalMethodChannel` returning `null` safely on web, `material_ui`/`syncfusion_flutter_datepicker`/`cached_network_image` full web support); appended the complete Inventory of `if (kIsWeb)` Swap Points (42 swap points across 36 files).
+- Files touched: `lib/l10n/app_en.arb`, `lib/l10n/app_ru.arb`, `lib/l10n/app_localizations.dart`, `lib/l10n/app_localizations_en.dart`, `lib/l10n/app_localizations_ru.dart`, `lib/views/app/view/material/material_crabpay_app.dart`, `lib/views/main_screen/view/material/material_main_screen_custom_app_bar.dart`, `lib/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart`, `lib/views/custom_ui_elements/dialogs/on_password_forgot.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart`, `lib/views/main_screen/_sub/auth_views/login_view/driver/login_view_driver.dart`, `lib/views/main_screen/_sub/auth_views/login_view/driver/login_view_cubit.dart`, `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_driver.dart`, `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_cubit.dart`, `lib/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_driver.dart`, `lib/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_cubit.dart`, `docs/preparations_before_web_material_implementation.md`.
+- Verification: `flutter gen-l10n` (succeeded), `dart format` (11 files, 0 changed), `flutter analyze` (No issues found), `flutter test --reporter compact test/app_layout_engine_test.dart` (14/14 passed), `flutter build web` (Built `build/web`, Wasm dry run succeeded), `flutter build apk --debug` (Built `build/app/outputs/flutter-apk/app-debug.apk`).
 
 ---
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs.
-- **Next step to run:** Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification.
+- **Last completed step:** Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification.
+- **Next step to run:** None — all 9 preparation steps are complete. Ready to start the Mobile Web Material UI implementation phase using the Inventory of `if (kIsWeb)` Swap Points below.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -398,8 +398,99 @@ Every step in this document follows the exact loop below:
   - All 16 screen/feature drivers now conform to the inline `if (kIsWeb)` / `if (defaultTargetPlatform == TargetPlatform.iOS)` / `return materialAndroidView;` swap pattern, have zero unguarded `context.pop()` calls, and no storefront `material_*.dart` view reads a backend bloc directly.
   - `MainScreenCubit` accepts `initialPage` (passed from `widget.navigationShell.currentIndex`), `_onPageSelected` guards `_pageController.hasClients`/`mounted`/`!isClosed`, and `_onProfileIconPressed` pushes `/login_view` directly on web if `renderBox == null`.
   - Notes for Step 9 localization cleanup: `cart_page_driver.dart:87` still passes raw string `'youMustRegisterToBuy'` (control-flow bug fixed in Step 8), and `login_view_driver.dart:69–70` / `register_view_driver.dart:56,60–61` still have hardcoded English error strings.
+- **Decisions locked in Step 9:**
+  - 22 Mobile Web & auth-validation ARB keys added to both `app_en.arb` and `app_ru.arb` and generated; `MaterialCrabPayApp` uses `onGenerateTitle` (`crabPayDemo`) so browser `<title>` tracks locale changes; auth cubits receive localized validation strings from their drivers to stay `BuildContext`-free.
+  - All 6 audited packages (`keyboard_detection`, `fluttertoast`, `dynamic_color`, `material_ui`, `syncfusion_flutter_datepicker`, `cached_network_image`) are verified safe in `flutter build web` (note: future `WebMaterialCrabPayApp` can omit `DynamicColorBuilder`, and strict CSP blocking inline scripts will trigger `AppToast`'s `SnackBar` fallback).
+  - Full inventory of all 42 `if (kIsWeb)` swap points across 36 files is recorded below.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.
   - External payment VPS CORS headers for browser `http.post` from `PaymentOuterHandler`.
   - Supabase web redirect URLs for password reset / email confirmation.
+
+---
+
+## Inventory of `if (kIsWeb)` Swap Points
+
+All 42 platform swap points across 36 files, ready for the Mobile Web UI phase. Each `if (kIsWeb)` branch currently returns the Android Material widget/function as a placeholder; replace that branch with the planned `WebMaterial*` file/symbol below (no other files should need changes).
+
+### App Entrypoint (1 file / 1 swap point)
+
+| Driver file | `kIsWeb` line | Driver / function | Current Android target | Planned web file | Planned web symbol |
+|---|---:|---|---|---|---|
+| `lib/main.dart` | 18 | `CrabPayApp.build` | `MaterialCrabPayApp` | `lib/views/app/view/web_material/web_material_crabpay_app.dart` | `WebMaterialCrabPayApp` |
+
+### Sheet Page Abstraction (1 file / 1 swap point)
+
+| Driver file | `kIsWeb` line | Driver / function | Current Android target | Planned web file | Planned web symbol |
+|---|---:|---|---|---|---|
+| `lib/views/custom_ui_elements/utilities/app_sheet_page.dart` | 23 | `buildAppSheetPage` | `BottomSheetPage<T>` | `lib/views/custom_ui_elements/widgets/bottom_sheet_page/web_material_bottom_sheet_page_gorouter_interface.dart` | `WebMaterialBottomSheetPage<T>` |
+
+### Shared Custom Widgets (13 files / 15 swap points)
+
+| Driver file | `kIsWeb` line | Driver / function | Current Android target | Planned web file (same folder) | Planned web symbol |
+|---|---:|---|---|---|---|
+| `product_card/product_card_driver.dart` | 177 | `ProductCardDriver.build` | `MaterialProductCard` | `web_material_product_card.dart` | `WebMaterialProductCard` |
+| `product_card_small/product_card_small_driver.dart` | 84 | `ProductCardSmallDriver.build` | `MaterialProductCardSmall` | `web_material_product_card_small.dart` | `WebMaterialProductCardSmall` |
+| `product_card_horizontal/product_card_horizontal_driver.dart` | 82 | `ProductCardHorizontalDriver.build` | `MaterialProductCardHorizontal` | `web_material_product_card_horizontal.dart` | `WebMaterialProductCardHorizontal` |
+| `product_card_image_only/product_card_image_only_driver.dart` | 38 | `ProductCardImageOnlyDriver.build` | `MaterialProductCardImageOnly` | `web_material_product_card_image_only.dart` | `WebMaterialProductCardImageOnly` |
+| `cart_item_widget/cart_item_widget_driver.dart` | 232 | `CartItemWidgetDriver.build` | `MaterialCartItemWidget` | `web_material_cart_item_widget.dart` | `WebMaterialCartItemWidget` |
+| `chat_bubble/chat_bubble_driver.dart` | 167 | `ChatBubbleDriver.build` | `MaterialChatBubble` | `web_material_chat_bubble.dart` | `WebMaterialChatBubble` |
+| `description_wrapper/description_wrapper_driver.dart` | 287 | `DescriptionWrapperDriver.build` | `MaterialDescriptionWrapper` | `web_material_description_wrapper.dart` | `WebMaterialDescriptionWrapper` |
+| `global_loading_screen/global_loading_screen_driver.dart` | 141 | `_GlobalLoaderStackState.build` | `MaterialGlobalLoadingOverlay` | `web_material_global_loading_screen.dart` | `WebMaterialGlobalLoadingOverlay` |
+| `widget_factory/widget_factory_driver.dart` | 208 | `RadioConstructor.build` | `MaterialRadioField` | `web_material_widget_factory.dart` | `WebMaterialRadioField` |
+| `widget_factory/widget_factory_driver.dart` | 288 | `DropdownMenuConstructor.build` | `MaterialDropdownField` | `web_material_widget_factory.dart` | `WebMaterialDropdownField` |
+| `widget_factory/widget_factory_driver.dart` | 367 | `InputFieldConstructor.build` | `MaterialInputField` | `web_material_widget_factory.dart` | `WebMaterialInputField` |
+| `language_switch/language_switch_driver.dart` | 34 | `LanguageSwitchDriver.build` | `MaterialLanguageSwitch` | `web_material_language_switch.dart` | `WebMaterialLanguageSwitch` |
+| `static_place_holder/static_place_holder_driver.dart` | 31 | `StaticPlaceHolderDriver.build` | `MaterialStaticPlaceHolder` | `web_material_static_place_holder.dart` | `WebMaterialStaticPlaceHolder` |
+| `shimering_place_holder/shimering_place_holder_driver.dart` | 37 | `ShimeringPlaceHolderDriver.build` | `MaterialShimeringPlaceHolder` | `web_material_shimering_place_holder.dart` | `WebMaterialShimeringPlaceHolder` |
+| `pulsing_place_holder/pulsing_place_holder_driver.dart` | 34 | `PulsingPlaceHolderDriver.build` | `MaterialPulsingPlaceHolder` | `web_material_pulsing_place_holder.dart` | `WebMaterialPulsingPlaceHolder` |
+
+(All paths above are under `lib/views/custom_ui_elements/widgets/<widget_folder>/`.)
+
+### Dialog Dispatchers (5 files / 6 swap points)
+
+| Driver / dispatcher file | `kIsWeb` line | Function | Current Android target | Planned web file | Planned web symbol |
+|---|---:|---|---|---|---|
+| `lib/views/custom_ui_elements/dialogs/generic_dialog.dart` | 14 | `showAppGenericDialog<T>` | `_showMaterialAppGenericDialog<T>` | `lib/views/custom_ui_elements/dialogs/web_material_generic_dialog.dart` | `showWebMaterialAppGenericDialog<T>` |
+| `lib/views/custom_ui_elements/dialogs/generic_dialog_text_input.dart` | 22 | `showAppGenericDialogInputText<T>` | `_showMaterialAppGenericDialogInputText<T>` | `lib/views/custom_ui_elements/dialogs/web_material_generic_dialog_text_input.dart` | `showWebMaterialAppGenericDialogInputText<T>` |
+| `lib/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart` | 12 | `showOnUnauthBuyToRegister` | `_showMaterialOnUnauthBuyToRegister` | `lib/views/custom_ui_elements/dialogs/web_material_on_unauth_buy_to_register.dart` | `showWebMaterialOnUnauthBuyToRegister` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_dialogs.dart` | 13 | `showOrdersDateRangePickerDialog` | `openDateRangePicker` | `lib/views/main_screen/_sub/orders_view/view/web_material/web_material_orders_dialogs.dart` | `showWebMaterialOrdersDateRangePickerDialog` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_dialogs.dart` | 31 | `showOrdersOrderDetailsDialog` | `showMaterialOrderDetailsDialog` | `lib/views/main_screen/_sub/orders_view/view/web_material/web_material_orders_dialogs.dart` | `showWebMaterialOrdersOrderDetailsDialog` |
+| `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart` | 14 | `showPendingOrderDetailsDialog` | `showMaterialPendingOrderDetailsDialog` | `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/web_material/web_material_orders_on_payment_sheet_dialogs.dart` | `showWebMaterialPendingOrderDetailsDialog` |
+
+### Screen & Feature Drivers (16 files / 19 swap points)
+
+| Driver file | `kIsWeb` line | Driver / function | Current Android target | Planned web file (under same feature folder) | Planned web symbol |
+|---|---:|---|---|---|---|
+| `lib/views/main_screen/driver/main_screen_driver.dart` | 164 | `MainScreenDriver.build` | `MaterialMainScreenView` | `lib/views/main_screen/view/web_material/web_material_main_screen_view.dart` | `WebMaterialMainScreenView` |
+| `lib/views/main_screen/_sub/store_pages/home_page/driver/home_page_driver.dart` | 73 | `HomePageDriver.build` | `MaterialHomePageView` | `.../home_page/view/web_material/web_material_home_page_view.dart` | `WebMaterialHomePageView` |
+| `lib/views/main_screen/_sub/store_pages/store_page/driver/store_page_driver.dart` | 115 | `StorePageDriver.build` | `MaterialStorePage` | `.../store_page/view/web_material/web_material_store_page.dart` | `WebMaterialStorePage` |
+| `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart` | 122 | `MaterialStoreSearchBarDriver.build` | `MaterialStoreSearchBarView` | `.../store_page_search/view/web_material/web_material_store_search_bar_view.dart` | `WebMaterialStoreSearchBarView` |
+| `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart` | 105 | `StoreCategoryViewDriver.build` | `MaterialStoreCategoryView` | `.../store_category_view/view/web_material/web_material_store_category_view.dart` | `WebMaterialStoreCategoryView` |
+| `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart` | 148 | `CartPageDriver.build` | `MaterialCartPageView` | `.../cart_page/view/web_material/web_material_cart_page_view.dart` | `WebMaterialCartPageView` |
+| `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_driver.dart` | 102 | `OrdersOnPaymentSheetDriver.build` | `MaterialOrdersOnPaymentSheet` | `.../orders_on_payment_sheet/view/web_material/web_material_orders_on_payment_sheet.dart` | `WebMaterialOrdersOnPaymentSheet` |
+| `lib/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart` | 90 | `SupportThreadsDriver.build` | `MaterialSupportThreadsView` | `.../support_page/view/web_material/web_material_support_threads_view.dart` | `WebMaterialSupportThreadsView` |
+| `lib/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_driver.dart` | 137 | `SupportPageDriver.build` | `MaterialSupportPageView` | `.../support_page/thread_view/view/web_material/web_material_support_page_view.dart` | `WebMaterialSupportPageView` |
+| `lib/views/main_screen/_sub/product_view/driver/product_view_driver.dart` | 458 | `ProductViewDriver.build` | `MaterialProductView` | `.../product_view/view/web_material/web_material_product_view.dart` | `WebMaterialProductView` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart` | 78 | `_OrdersViewDriverState._pageBuilder` (tab 0) | `MaterialNotDeliveredOrdersPage` | `.../orders_view/view/web_material/web_material_not_delivered_orders_page.dart` | `WebMaterialNotDeliveredOrdersPage` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart` | 95 | `_OrdersViewDriverState._pageBuilder` (tab 1) | `MaterialDeliveredOrdersPage` | `.../orders_view/view/web_material/web_material_delivered_orders_page.dart` | `WebMaterialDeliveredOrdersPage` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart` | 117 | `_OrdersViewDriverState._pageBuilder` (tab 2) | `MaterialSearchedOrdersPage` | `.../orders_view/view/web_material/web_material_searched_orders_page.dart` | `WebMaterialSearchedOrdersPage` |
+| `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart` | 278 | `_OrdersViewDriverState.build` | `MaterialOrdersView` | `.../orders_view/view/web_material/web_material_orders_view.dart` | `WebMaterialOrdersView` |
+| `lib/views/main_screen/_sub/profile_sheet/driver/profile_sheet_driver.dart` | 64 | `ProfileSheetDriver.build` | `MaterialProfileSheet` | `.../profile_sheet/view/web_material/web_material_profile_sheet.dart` | `WebMaterialProfileSheet` |
+| `lib/views/main_screen/_sub/settings_sheet/driver/settings_sheet_driver.dart` | 61 | `SettingsSheetDriver.build` | `MaterialSettingsSheet` | `.../settings_sheet/view/web_material/web_material_settings_sheet.dart` | `WebMaterialSettingsSheet` |
+| `lib/views/main_screen/_sub/auth_views/login_view/driver/login_view_driver.dart` | 145 | `LoginViewDriver.build` | `MaterialLoginView` | `.../login_view/view/web_material/web_material_login_view.dart` | `WebMaterialLoginView` |
+| `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_driver.dart` | 119 | `RegisterViewDriver.build` | `MaterialRegisterView` | `.../register_view/view/web_material/web_material_register_view.dart` | `WebMaterialRegisterView` |
+| `lib/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_driver.dart` | 94 | `PasswordForgotViewDriver.build` | `MaterialPasswordForgotView` | `.../password_forgot_view/view/web_material/web_material_password_forgot_view.dart` | `WebMaterialPasswordForgotView` |
+
+### Non-Swap `kIsWeb` Checks (keep as-is)
+
+- `lib/views/custom_ui_elements/utilities/app_expanding_circle_transition.dart:55` (web transition fallback)
+- `lib/core/set_up/app_bootstrap.dart:22` (skip `SystemChrome` on web)
+- `lib/core/app_services/app_toast.dart:15` (web toast vs mobile `Fluttertoast`)
+- `lib/core/app_services/app_lifecycle.dart:18` (web `inactive`/`hidden` → `AppState.paused`)
+- `lib/core/app_routes/main_screen_routes.dart:29, 40, 51, 94, 129` (cold-refresh route redirects)
+- `lib/core/app_routes/other_routes.dart:20` (cold-refresh route redirects)
+- `lib/views/main_screen/driver/main_screen_driver.dart:101` (`_onProfileIconPressed` fallback push)
+- `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart:36` (`KeyboardDetection` skip)
+- `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart:39` (`KeyboardDetection` skip)

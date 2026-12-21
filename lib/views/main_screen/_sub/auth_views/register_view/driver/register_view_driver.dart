@@ -2,6 +2,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/driver/register_view_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/material_register_view.dart';
@@ -53,12 +54,12 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
           }
           if (authState is AuthStateLoggedOut) {
             AppToast.show(
-              msg: 'Registration failed: ${authState.bloodyAuthException.toString()}',
+              msg: context.l10n.registrationFailedDetailed(authState.bloodyAuthException.toString()),
               duration: AppToastDuration.long,
             );
             context.read<RegisterViewCubit>().setErrors(
-              emailError: 'Invalid email or password',
-              passwordError: 'Invalid email or password',
+              emailError: context.l10n.invalidEmailOrPassword,
+              passwordError: context.l10n.invalidEmailOrPassword,
             );
           }
         },
@@ -81,6 +82,8 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
               context.read<RegisterViewCubit>().validateAndSubmit(
                 email: _emailController.text,
                 password: _passwordController.text,
+                invalidEmailMessage: context.l10n.invalidEmail,
+                invalidPasswordMessage: context.l10n.invalidPassword,
                 onValid: ((email, password) {
                   context.read<AuthBloc>().add(
                     AuthEventRegister(email: email, password: password),

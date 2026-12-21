@@ -41,7 +41,7 @@ Future<bool?> _showMaterialOnUnauthBuyToRegister(BuildContext context) {
         },
         child: AlertDialog(
           title: Text(
-            'Register to Buy',
+            context.l10n.registerToBuy,
             style: TextStyle(
               color: context.appColorScheme.primary,
               fontSize: 16,

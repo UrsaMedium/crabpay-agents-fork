@@ -66,8 +66,8 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                   duration: AppToastDuration.long,
                 );
                 context.read<LoginViewCubit>().setErrors(
-                  emailError: 'Invalid email or password',
-                  passwordError: 'Invalid email or password',
+                  emailError: context.l10n.invalidEmailOrPassword,
+                  passwordError: context.l10n.invalidEmailOrPassword,
                 );
               }
             }
@@ -91,6 +91,8 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                 context.read<LoginViewCubit>().validateAndSubmit(
                   email: _emailController.text,
                   password: _passwordController.text,
+                  invalidEmailMessage: context.l10n.invalidEmail,
+                  invalidPasswordMessage: context.l10n.invalidPassword,
                   onValid: (email, password) {
                     context.read<AuthBloc>().add(
                       AuthEventLogIn(email: email, password: password),

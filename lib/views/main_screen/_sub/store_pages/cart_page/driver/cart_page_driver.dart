@@ -10,6 +10,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/dat
 import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_bloc.dart';
 import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_event.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -73,6 +74,7 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
   void _onBuyPressed(BuildContext context) async {
     if (_cartPageCubit.state.totalPrice != 0 || (_cartPageCubit.state.cartItemsTuBuy?.isNotEmpty ?? false)) {
       if (context.read<AuthBloc>().state.currentUser.isAnonymous) {
+        final mustRegisterMsg = context.l10n.youMustRegisterToBuy;
         final didRegistered = await showOnUnauthBuyToRegister(context);
         if ((didRegistered ?? false) && context.mounted) {
           context.read<PaymentBloc>().add(
@@ -84,7 +86,7 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
           // _cartPageCubit.flushCartItems();
           return;
         }
-        AppToast.show(msg: 'youMustRegisterToBuy');
+        AppToast.show(msg: mustRegisterMsg);
         return;
       } else {
         context.read<PaymentBloc>().add(

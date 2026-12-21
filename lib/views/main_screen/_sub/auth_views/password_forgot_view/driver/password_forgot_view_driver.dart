@@ -1,4 +1,5 @@
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
@@ -61,6 +62,7 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
             void onSendResetLinkPressed() {
               context.read<PasswordForgotViewCubit>().validateAndSubmit(
                 email: _emailControler.text,
+                invalidEmailMessage: context.l10n.invalidEmail,
                 onValid: (email) => context.read<AuthBloc>().add(
                   AuthEventForgotPassword(email: email),
                 ),

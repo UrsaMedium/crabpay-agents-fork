@@ -707,4 +707,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get goToHome => 'Go to Home';
+
+  @override
+  String get reloadPage => 'Reload';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong';
+
+  @override
+  String get paymentOpenedInNewTab => 'Payment opened in a new tab';
+
+  @override
+  String get openPaymentPage => 'Open payment page';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navStore => 'Store';
+
+  @override
+  String get navCart => 'Cart';
+
+  @override
+  String get navSupport => 'Support';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get searchProductsHint => 'Search products...';
+
+  @override
+  String get sendMessage => 'Send message';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get invalidEmailOrPassword => 'Invalid email or password';
+
+  @override
+  String get invalidEmail => 'Please enter a valid email';
+
+  @override
+  String get invalidPassword => 'Password must be at least 6 characters';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get thatsIt => 'That\'s it';
 }

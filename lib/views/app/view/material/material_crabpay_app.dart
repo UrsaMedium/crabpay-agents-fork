@@ -1,4 +1,5 @@
 import 'package:crabpay/core/app_services/app_toast.dart';
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/l10n/app_localizations.dart';
 import 'package:crabpay/views/app/view/material/material_app_theme.dart';
@@ -24,7 +25,7 @@ class MaterialCrabPayApp extends StatelessWidget {
           return MaterialApp.router(
             showPerformanceOverlay: false,
             debugShowCheckedModeBanner: false,
-            title: 'CrabPay Demo',
+            onGenerateTitle: (context) => context.l10n.crabPayDemo,
             scaffoldMessengerKey: AppToast.scaffoldMessengerKey,
             theme: AppTheme.light(lightDynamic),
             darkTheme: AppTheme.dark(darkDynamic),

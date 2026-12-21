@@ -184,16 +184,18 @@ class LoginViewCubit extends Cubit<LoginViewState> {
   void validateAndSubmit({
     required String email,
     required String password,
+    required String invalidEmailMessage,
+    required String invalidPasswordMessage,
     required Function(String email, String password) onValid,
   }) {
     String? emailErr;
     String? passwordErr;
 
     if (email.isEmpty || !email.contains('@')) {
-      emailErr = 'Email is not alid';
+      emailErr = invalidEmailMessage;
     }
     if (password.isEmpty || password.length < 6) {
-      passwordErr = 'Password is not valid';
+      passwordErr = invalidPasswordMessage;
     }
     if (emailErr != null || passwordErr != null) {
       emit(
