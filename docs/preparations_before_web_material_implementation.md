@@ -78,7 +78,7 @@ Every step in this document follows the exact loop below:
 
 ## Preparation Steps
 
-### [ ] Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy
+### [x] Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy
 **Objective:** Make app startup, browser URLs, and `web/` metadata mobile-web-safe without changing Android startup behavior.
 
 **Expected files to touch:**
@@ -91,19 +91,19 @@ Every step in this document follows the exact loop below:
 - `web/index.html`
 
 **Checklist:**
-- [ ] Guard `SystemChrome.setEnabledSystemUIMode` and `SystemChrome.setSystemUIOverlayStyle` in `lib/core/set_up/app_bootstrap.dart` (`lines 19–27`) with `if (!kIsWeb)`.
-- [ ] Configure web URL strategy via conditional import (`web_url_strategy*.dart`) called from `AppBootstrap.init()` (confirm path vs hash strategy with user during Step 1 planning).
-- [ ] Update `web/manifest.json`: replace default Flutter `#0175C2` `theme_color`/`background_color` with CrabPay branding and review mobile-web `orientation` / `display` settings.
-- [ ] Review `web/index.html` mobile-web metadata (`viewport` / `theme-color`, `apple-mobile-web-app-*`, title, description) without breaking Flutter web build.
-- [ ] Confirm `lib/main.dart` (`CrabPayApp`, lines 18–28) already has a clean `if (kIsWeb)` seam ready for `WebMaterialCrabPayApp`.
+- [x] Guard `SystemChrome.setEnabledSystemUIMode` and `SystemChrome.setSystemUIOverlayStyle` in `lib/core/set_up/app_bootstrap.dart` (`lines 19–27`) with `if (!kIsWeb)`.
+- [x] Configure web URL strategy via conditional import (`web_url_strategy*.dart`) called from `AppBootstrap.init()` (confirm path vs hash strategy with user during Step 1 planning).
+- [x] Update `web/manifest.json`: replace default Flutter `#0175C2` `theme_color`/`background_color` with CrabPay branding and review mobile-web `orientation` / `display` settings.
+- [x] Review `web/index.html` mobile-web metadata (`viewport` / `theme-color`, `apple-mobile-web-app-*`, title, description) without breaking Flutter web build.
+- [x] Confirm `lib/main.dart` (`CrabPayApp`, lines 18–28) already has a clean `if (kIsWeb)` seam ready for `WebMaterialCrabPayApp`.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed (commit `9512f3f`, `web-prep-1`)
+- What was done: Added `flutter_web_plugins` direct SDK dependency; added conditional `web_url_strategy*.dart` using `dart.library.js_interop` and `usePathUrlStrategy()` (no-op stub on Android); called `configureWebUrlStrategy()` and guarded `SystemChrome` calls with `if (!kIsWeb)` in `AppBootstrap.init()`; updated `web/manifest.json` brand colors (`theme_color: #F44336`, `background_color: #FFF8F7`) while keeping `display: standalone` and `orientation: portrait-primary`; updated `web/index.html` with `viewport-fit=cover`, light/dark `theme-color` meta tags, `apple-mobile-web-app-capable`, and `apple-mobile-web-app-status-bar-style="default"`; confirmed `lib/main.dart` already has a clean `if (kIsWeb)` seam.
+- Files touched: `pubspec.yaml`, `pubspec.lock`, `lib/core/set_up/app_bootstrap.dart`, `lib/core/set_up/web_url_strategy.dart`, `lib/core/set_up/web_url_strategy_stub.dart`, `lib/core/set_up/web_url_strategy_web.dart`, `web/manifest.json`, `web/index.html`.
+- Verification: `dart format` (0 changes), `flutter analyze` (No issues found), `flutter build web` (Built `build/web`, Wasm dry run succeeded).
 
 ---
 
@@ -356,12 +356,13 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** None (baseline commit `62aab47`, clean working tree).
-- **Next step to run:** Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy.
-- **Open decisions to confirm at the start of Step 1:**
-  - Web URL strategy preference: clean path URLs (`/home`) via `usePathUrlStrategy()` vs default hash URLs (`/#/home`).
-  - Brand colors for `web/manifest.json` (`theme_color` / `background_color`).
+- **Last completed step:** Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy (commit `9512f3f`).
+- **Next step to run:** Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit).
+- **Decisions locked in Step 1:**
+  - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
+  - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
 - **Known external/VPS checks (outside repo code):**
+  - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.
   - External payment VPS CORS headers for browser `http.post` from `PaymentOuterHandler`.
   - Supabase web redirect URLs for password reset / email confirmation.
