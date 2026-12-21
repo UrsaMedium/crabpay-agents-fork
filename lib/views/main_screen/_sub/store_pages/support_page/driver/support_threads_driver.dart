@@ -7,7 +7,7 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/ch
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/view/material/material_support_threads_view.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -74,27 +74,6 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
     _initializeThread();
   }
 
-  Widget _buildMaterialView(BuildContext context) {
-    return MaterialSupportThreadsView(
-      onThreadPressed: (thread) => _onThreadPressed(context, thread),
-      onStartChatPressed: () => _onStartChatPressed(context),
-      onRetry: _onRetry,
-    );
-  }
-
-  Widget _buildPlatformView(BuildContext context) {
-    if (kIsWeb) {
-      // TODO(platform-ui): Material Web UI
-      return _buildMaterialView(context);
-    }
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      // TODO(platform-ui): iOS (Cupertino) UI
-      return _buildMaterialView(context);
-    }
-    // Material Android UI
-    return _buildMaterialView(context);
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -102,7 +81,22 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
       value: _supportThreadsCubit,
       child: Builder(
         builder: (context) {
-          return _buildPlatformView(context);
+          final materialAndroidView = MaterialSupportThreadsView(
+            onThreadPressed: (thread) => _onThreadPressed(context, thread),
+            onStartChatPressed: () => _onStartChatPressed(context),
+            onRetry: _onRetry,
+          );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
         },
       ),
     );

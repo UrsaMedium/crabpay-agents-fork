@@ -95,7 +95,11 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                     context.read<AuthBloc>().add(
                       AuthEventLogIn(email: email, password: password),
                     );
-                    context.pop();
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.home.path);
+                    }
                   },
                 );
               }
@@ -103,6 +107,8 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
               void onBackButtonPressed() {
                 if (GoRouter.of(context).canPop()) {
                   context.pop();
+                } else {
+                  context.go(AppRoutes.home.path);
                 }
               }
 

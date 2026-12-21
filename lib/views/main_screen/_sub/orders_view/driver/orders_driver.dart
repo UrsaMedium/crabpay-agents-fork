@@ -212,6 +212,8 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
     context.read<CartBloc>().add(CartEventFlushOrders());
     if (context.canPop()) {
       context.pop();
+    } else {
+      context.go(AppRoutes.home.path);
     }
   }
 

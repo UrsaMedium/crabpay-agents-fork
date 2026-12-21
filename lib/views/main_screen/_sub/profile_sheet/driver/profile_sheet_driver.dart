@@ -1,3 +1,4 @@
+import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
@@ -37,6 +38,8 @@ class _ProfileSheetDriverState extends State<ProfileSheetDriver> {
     context.read<AuthBloc>().add(AuthEventLogOut());
     if (context.canPop()) {
       context.pop();
+    } else {
+      context.go(AppRoutes.home.path);
     }
   }
 

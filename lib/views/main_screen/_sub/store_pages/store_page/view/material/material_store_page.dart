@@ -1,5 +1,4 @@
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart';
-import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/driver/store_page_cubit.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card_small/product_card_small_driver.dart';
@@ -63,7 +62,11 @@ class MaterialStorePage extends StatelessWidget {
               Padding(
                 padding: layout.searchBarPadding,
                 child: MaterialStoreSearchBarDriver(
-                  products: context.read<DatabaseBloc>().state.products ?? [],
+                  products:
+                      context.select<StorePageCubit, List<Product>?>(
+                        (cubit) => cubit.state.products,
+                      ) ??
+                      const <Product>[],
                   onSearchSubmitedCallBack: (prdcts) => onSearchSubmitedCallBack(prdcts),
                 ),
               ),

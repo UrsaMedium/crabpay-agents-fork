@@ -73,6 +73,9 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
             final emailError = context.select<RegisterViewCubit, String?>(
               (cubit) => cubit.state.emailError,
             );
+            final passwordError = context.select<RegisterViewCubit, String?>(
+              (cubit) => cubit.state.passwordError,
+            );
 
             void onRegistering() {
               context.read<RegisterViewCubit>().validateAndSubmit(
@@ -89,6 +92,8 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
             void onBackButtonPressed() {
               if (GoRouter.of(context).canPop()) {
                 context.pop();
+              } else {
+                context.go(AppRoutes.login.path);
               }
             }
 
@@ -102,7 +107,7 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
               passwordController: _passwordController,
               isSubmitting: isSubmitting,
               emailError: emailError,
-              passwordError: emailError,
+              passwordError: passwordError,
               onBackButtonPressed: onBackButtonPressed,
               onCorrectingCredentials: onCorrectingCredentials,
               onRegistering: onRegistering,

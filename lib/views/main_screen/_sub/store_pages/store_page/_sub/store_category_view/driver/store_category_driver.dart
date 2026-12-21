@@ -1,3 +1,4 @@
+import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -21,7 +22,7 @@ class StoreCategoryViewDriver extends StatefulWidget {
 class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with SingleTickerProviderStateMixin {
   late final List<Product> products;
   late final StoreCategoryCubit _categoryCubit;
-  late final KeyboardDetectionController _keyboardDetectionController;
+  KeyboardDetectionController? _keyboardDetectionController;
   late final AnimationController _backButtonEntrance;
   List<Product> filteredProducts = [];
   bool _canPop = false;
@@ -35,13 +36,15 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
       vsync: this,
       duration: const Duration(milliseconds: 350),
     );
-    _keyboardDetectionController = KeyboardDetectionController(
-      onChanged: (state) {
-        final isVisible = state == KeyboardState.visible || state == KeyboardState.visibling;
-        if (isVisible == _isKeyboardVisible) return;
-        setState(() => _isKeyboardVisible = isVisible);
-      },
-    );
+    if (!kIsWeb) {
+      _keyboardDetectionController = KeyboardDetectionController(
+        onChanged: (state) {
+          final isVisible = state == KeyboardState.visible || state == KeyboardState.visibling;
+          if (isVisible == _isKeyboardVisible) return;
+          setState(() => _isKeyboardVisible = isVisible);
+        },
+      );
+    }
     super.initState();
   }
 
@@ -55,8 +58,11 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
   void _popToStore() {
     _setCanPopState(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
+      if (!mounted) return;
+      if (context.canPop()) {
         context.pop();
+      } else {
+        context.go(AppRoutes.store.path);
       }
     });
   }
@@ -74,45 +80,50 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
 
   @override
   Widget build(BuildContext context) {
+    final keyboardDetectionController = _keyboardDetectionController;
+    final Widget content = PopScope(
+      canPop: _canPop,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _popToStore();
+      },
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          final materialAndroidView = MaterialStoreCategoryView(
+            isKeyboardVisible: _isKeyboardVisible,
+            popToStore: _popToStore,
+            setCanPopState: (p0) => _setCanPopState(p0),
+            tag: widget.tag,
+            layout: layout,
+            products: filteredProducts.isEmpty ? products : filteredProducts,
+            onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
+          );
+
+          if (kIsWeb) {
+            // TODO(platform-ui): Material Web UI
+            return materialAndroidView;
+          }
+          if (defaultTargetPlatform == TargetPlatform.iOS) {
+            // TODO(platform-ui): iOS (Cupertino) UI
+            return materialAndroidView;
+          }
+          // Material Android UI
+          return materialAndroidView;
+        },
+      ),
+    );
+
     return BlocProvider.value(
       value: _categoryCubit,
-      child: KeyboardDetection(
-        controller: _keyboardDetectionController,
-        child: PopScope(
-          canPop: _canPop,
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            _popToStore();
-          },
-          child: Builder(
-            builder: (context) {
-              final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
-                (cubit) => cubit.state.layout,
-              );
-              final materialAndroidView = MaterialStoreCategoryView(
-                isKeyboardVisible: _isKeyboardVisible,
-                popToStore: _popToStore,
-                setCanPopState: (p0) => _setCanPopState(p0),
-                tag: widget.tag,
-                layout: layout,
-                products: filteredProducts.isEmpty ? products : filteredProducts,
-                onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
-              );
-
-              if (kIsWeb) {
-                // TODO(platform-ui): Material Web UI
-                return materialAndroidView;
-              }
-              if (defaultTargetPlatform == TargetPlatform.iOS) {
-                // TODO(platform-ui): iOS (Cupertino) UI
-                return materialAndroidView;
-              }
-              // Material Android UI
-              return materialAndroidView;
-            },
-          ),
-        ),
-      ),
+      child: keyboardDetectionController == null
+          ? content
+          : KeyboardDetection(
+              controller: keyboardDetectionController,
+              child: content,
+            ),
     );
   }
 }

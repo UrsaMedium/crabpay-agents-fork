@@ -301,7 +301,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs
+### [x] Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs
 **Objective:** Ensure every screen/feature driver works cleanly on Mobile Web without mobile-native-only plugins or bugs, and normalize all `if (kIsWeb)` branches.
 
 **Expected files to touch:**
@@ -313,20 +313,20 @@ Every step in this document follows the exact loop below:
 - `lib/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart`
 
 **Checklist:**
-- [ ] Guard `KeyboardDetection` / `KeyboardDetectionController` in `store_category_driver.dart` (`lines 24, 38, 79`) and `store_search_bar_driver.dart` (`lines 25, 36, 110`) with `!kIsWeb` so Mobile Web does not fail or stall waiting for a native soft-keyboard plugin callback.
-- [ ] Fix `register_view_driver.dart:105` passing `emailError` twice instead of `passwordError`.
-- [ ] Audit `product_view_driver.dart` for Mobile Web safety (e.g., `MediaQuery.heightOf` / `viewInsetsOf` at lines 101–104 when browser keyboard resizes viewport vs insets, and sheet-drag callbacks) while preserving Android's exact sheet behavior.
-- [ ] Lift/expose the direct `context.read<DatabaseBloc>` in `material_store_page.dart:66` via `StorePageDriver` / `StorePageCubit` so future `web_material_store_page.dart` does not depend on `DatabaseBloc`.
-- [ ] Normalize `if (kIsWeb)` branch formatting in `support_threads_driver.dart` and `store_search_bar_driver.dart` so all screen drivers follow the exact same one-line swap pattern.
-- [ ] Audit remaining drivers (`main_screen_driver`, `home_page_driver`, `cart_page_driver`, `orders_driver`, `support_page_driver`, `profile_sheet_driver`, `settings_sheet_driver`, `login_view_driver`, `password_forgot_view_driver`) to confirm no other native-only assumptions remain.
+- [x] Guard `KeyboardDetection` / `KeyboardDetectionController` in `store_category_driver.dart` (`lines 24, 38, 79`) and `store_search_bar_driver.dart` (`lines 25, 36, 110`) with `!kIsWeb` so Mobile Web does not fail or stall waiting for a native soft-keyboard plugin callback.
+- [x] Fix `register_view_driver.dart:105` passing `emailError` twice instead of `passwordError`.
+- [x] Audit `product_view_driver.dart` for Mobile Web safety (e.g., `MediaQuery.heightOf` / `viewInsetsOf` at lines 101–104 when browser keyboard resizes viewport vs insets, and sheet-drag callbacks) while preserving Android's exact sheet behavior.
+- [x] Lift/expose the direct `context.read<DatabaseBloc>` in `material_store_page.dart:66` via `StorePageDriver` / `StorePageCubit` so future `web_material_store_page.dart` does not depend on `DatabaseBloc`.
+- [x] Normalize `if (kIsWeb)` branch formatting in `support_threads_driver.dart` and `store_search_bar_driver.dart` so all screen drivers follow the exact same one-line swap pattern.
+- [x] Audit remaining drivers (`main_screen_driver`, `home_page_driver`, `cart_page_driver`, `orders_driver`, `support_page_driver`, `profile_sheet_driver`, `settings_sheet_driver`, `login_view_driver`, `password_forgot_view_driver`) to confirm no other native-only assumptions remain.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Guarded `KeyboardDetectionController` creation and `KeyboardDetection` wrapping with `!kIsWeb` in `store_category_driver.dart` and `store_search_bar_driver.dart`; fixed `register_view_driver.dart` to select and pass `passwordError` instead of `emailError`; hardened `product_view_driver.dart` with `mounted && !isClosed` guards on post-frame/viewport/size/transition callbacks and idle `_sheetController` sync when viewport resizes collapse `descriptionLayer` → `groundLayer`; removed the last direct `DatabaseBloc` read from storefront Material views (`material_store_page.dart` now selects `StorePageCubit.state.products`); normalized `if (kIsWeb)` / iOS / Android switches in `store_search_bar_driver.dart` and `support_threads_driver.dart` (moving `BlocProvider.value` and optional `KeyboardDetection` outside `Builder` and narrowing `foundation.dart` imports); synced `MainScreenCubit`'s initial `page` to `widget.navigationShell.currentIndex` (fixing tab highlight desync on direct web URLs), guarded `_onPageSelected` with `hasClients`/`mounted`/`!isClosed`, and added web fallback in `_onProfileIconPressed` when `renderBox == null`; guarded all remaining feature-driver `context.pop()` calls with parent-route fallbacks (`store_category_driver`, `login_view_driver`, `register_view_driver`, `password_forgot_view_driver`, `orders_on_payment_sheet_driver`, `orders_driver`, `profile_sheet_driver`); fixed `cart_page_driver.dart` so `youMustRegisterToBuy` toast does not fire after successful registration. Verified `home_page_driver`, `store_page_driver`, `store_page_cubit`, `support_page_driver`, and `settings_sheet_driver` needed no edits.
+- Files touched: `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_driver.dart`, `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_driver.dart`, `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_driver.dart`, `lib/views/main_screen/_sub/product_view/driver/product_view_driver.dart`, `lib/views/main_screen/_sub/store_pages/store_page/view/material/material_store_page.dart`, `lib/views/main_screen/_sub/store_pages/support_page/driver/support_threads_driver.dart`, `lib/views/main_screen/driver/main_screen_cubit.dart`, `lib/views/main_screen/driver/main_screen_driver.dart`, `lib/views/main_screen/_sub/auth_views/login_view/driver/login_view_driver.dart`, `lib/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_driver.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_driver.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart`, `lib/views/main_screen/_sub/orders_view/driver/orders_driver.dart`, `lib/views/main_screen/_sub/profile_sheet/driver/profile_sheet_driver.dart`.
+- Verification: `dart format --output=none --set-exit-if-changed` (14 files, 0 changed), `flutter analyze` (No issues found), `flutter build web` (Built `build/web`, Wasm dry run succeeded); repo-wide grep confirmed zero backend-bloc or native-plugin references in storefront Material views, `KeyboardDetection` only created under `!kIsWeb`, and all feature-driver `context.pop()` calls guarded.
 
 ---
 
@@ -360,8 +360,8 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 7 — Platform-Agnostic Dialog Dispatchers.
-- **Next step to run:** Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs.
+- **Last completed step:** Step 8 — Generalize Feature Drivers for Mobile Web & Fix Driver Bugs.
+- **Next step to run:** Step 9 — Localization Prep, Plugin Check & Final Pre-Mobile-Web Verification.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -393,6 +393,11 @@ Every step in this document follows the exact loop below:
   - Feature dialog dispatchers live beside their drivers: `orders_view/driver/orders_dialogs.dart` (`showOrdersDateRangePickerDialog`, `showOrdersOrderDetailsDialog`) and `orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart` (`showPendingOrderDetailsDialog`), keeping exact Android return types (`PickerDateRange?`, `void`).
   - `on_password_forgot.dart`, `on_database_item_delete_dialog.dart`, `on_regester_dialog.dart`, and `on_login_dialog.dart` inherit the `if (kIsWeb)` seam via `showAppGenericDialog`; `cart_page_driver.dart` already calls `showOnUnauthBuyToRegister` directly.
   - Note for Step 8/9 audit: `cart_page_driver.dart:86` unconditionally fires `AppToast.show(msg: 'youMustRegisterToBuy')` even when `didRegistered` is `true` (left untouched in Step 7 to preserve Android behavior).
+- **Decisions locked in Step 8:**
+  - `KeyboardDetection` is skipped completely on web (`if (!kIsWeb)`); future `WebMaterialStoreSearchBarView` should collapse search via explicit close/clear/submit actions rather than keyboard-hide callbacks.
+  - All 16 screen/feature drivers now conform to the inline `if (kIsWeb)` / `if (defaultTargetPlatform == TargetPlatform.iOS)` / `return materialAndroidView;` swap pattern, have zero unguarded `context.pop()` calls, and no storefront `material_*.dart` view reads a backend bloc directly.
+  - `MainScreenCubit` accepts `initialPage` (passed from `widget.navigationShell.currentIndex`), `_onPageSelected` guards `_pageController.hasClients`/`mounted`/`!isClosed`, and `_onProfileIconPressed` pushes `/login_view` directly on web if `renderBox == null`.
+  - Notes for Step 9 localization cleanup: `cart_page_driver.dart:87` still passes raw string `'youMustRegisterToBuy'` (control-flow bug fixed in Step 8), and `login_view_driver.dart:69–70` / `register_view_driver.dart:56,60–61` still have hardcoded English error strings.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

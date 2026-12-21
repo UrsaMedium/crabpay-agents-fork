@@ -93,15 +93,23 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       if (state.layer == ProductViewLayers.descriptionLayer) {
         _scheduleDescriptionEndCheck();
       }
+      if (!_isDraggingSheet.value && !_sheetController.isAnimating) {
+        final double expectedProgress = state.geometry.progressForLayer(state.layer);
+        if ((_sheetController.value - expectedProgress).abs() >= 0.001) {
+          _sheetController.value = expectedProgress;
+        }
+      }
     });
   }
 
   @override
   void didChangeDependencies() {
-    _productViewCubit?.setViewportMetrics(
-      viewportHeight: MediaQuery.heightOf(context),
-      keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
-    );
+    if (_productViewCubit != null && !_productViewCubit!.isClosed) {
+      _productViewCubit!.setViewportMetrics(
+        viewportHeight: MediaQuery.heightOf(context),
+        keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+      );
+    }
     super.didChangeDependencies();
   }
 
@@ -364,6 +372,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
   }
 
   void _onPageTransitionEnd() {
+    if (!mounted || _cubit.isClosed) return;
     _cubit.setPageReadyTrue();
   }
 
@@ -417,15 +426,28 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             onDescriptionScroll: _onDescriptionScroll,
             onBuyScroll: _onBuyScroll,
             onViewportMetricsChanged: (viewportHeight, keyboardInset) {
+              if (!mounted || _cubit.isClosed) return;
               _cubit.setViewportMetrics(
                 viewportHeight: viewportHeight,
                 keyboardInset: keyboardInset,
               );
             },
-            onDescHeaderSizeChanged: (size) => _cubit.updateMeasuredHeights(descHeaderHeight: size.height),
-            onDescBodySizeChanged: (size) => _cubit.updateMeasuredHeights(descBodyHeight: size.height),
-            onBuyHeaderSizeChanged: (size) => _cubit.updateMeasuredHeights(buyHeaderHeight: size.height),
-            onBuyFieldsSizeChanged: (size) => _cubit.updateMeasuredHeights(buyFieldsHeight: size.height),
+            onDescHeaderSizeChanged: (size) {
+              if (!mounted || _cubit.isClosed) return;
+              _cubit.updateMeasuredHeights(descHeaderHeight: size.height);
+            },
+            onDescBodySizeChanged: (size) {
+              if (!mounted || _cubit.isClosed) return;
+              _cubit.updateMeasuredHeights(descBodyHeight: size.height);
+            },
+            onBuyHeaderSizeChanged: (size) {
+              if (!mounted || _cubit.isClosed) return;
+              _cubit.updateMeasuredHeights(buyHeaderHeight: size.height);
+            },
+            onBuyFieldsSizeChanged: (size) {
+              if (!mounted || _cubit.isClosed) return;
+              _cubit.updateMeasuredHeights(buyFieldsHeight: size.height);
+            },
             onAddCartItemPressed: () => _onAddCartItemPressed(context),
             onCartIconPressed: () => _onCartIconPressed(context),
             onDeleteLastAddedItem: () => _onDeleteLastAddedItem(context),

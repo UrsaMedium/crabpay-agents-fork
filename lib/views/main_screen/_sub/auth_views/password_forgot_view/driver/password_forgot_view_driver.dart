@@ -70,6 +70,8 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
             void onBackButtonPressed() {
               if (GoRouter.of(context).canPop()) {
                 context.pop();
+              } else {
+                context.go(AppRoutes.login.path);
               }
             }
 

@@ -195,7 +195,9 @@ class MainScreenState extends Equatable {
   factory MainScreenState.fromLayout(
     AppLayoutState layout, {
     required GlobalKey profileIconButtonKey,
+    int initialPage = 0,
   }) => MainScreenState(
+    page: initialPage,
     profileIconButtonKey: profileIconButtonKey,
     layout: MainScreenLayout.fromAppLayout(layout),
   );
@@ -249,10 +251,17 @@ class MainScreenCubit extends Cubit<MainScreenState> {
     required CartBloc cartBloc,
     required GlobalKey globalKey,
     required AppLayoutCubit layoutCubit,
+    int initialPage = 0,
   }) : _authBloc = authBloc,
        _cartBloc = cartBloc,
        _appLayoutCubit = layoutCubit,
-       super(MainScreenState.fromLayout(layoutCubit.state, profileIconButtonKey: globalKey)) {
+       super(
+         MainScreenState.fromLayout(
+           layoutCubit.state,
+           profileIconButtonKey: globalKey,
+           initialPage: initialPage,
+         ),
+       ) {
     _authSubscription = _authBloc.stream.listen((authState) {
       final isLoggedIn = !(authState.currentUser.email == null || authState.currentUser.isAnonymous);
       emit(

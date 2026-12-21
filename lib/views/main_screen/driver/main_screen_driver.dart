@@ -39,6 +39,7 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
       authBloc: context.read<AuthBloc>(),
       cartBloc: context.read<CartBloc>(),
       layoutCubit: context.read<AppLayoutCubit>(),
+      initialPage: widget.navigationShell.currentIndex,
     );
     super.initState();
   }
@@ -79,12 +80,16 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
     _mainScreenCubit.setSyncByNavBarState(true);
     widget.navigationShell.goBranch(index);
     _mainScreenCubit.onPageSwipe(index);
-    await _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-    _mainScreenCubit.setSyncByNavBarState(false);
+    if (_pageController.hasClients) {
+      await _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+    if (mounted && !_mainScreenCubit.isClosed) {
+      _mainScreenCubit.setSyncByNavBarState(false);
+    }
   }
 
   void _onProfileIconPressed({required BuildContext context}) {
@@ -93,7 +98,11 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
     } else {
       final renderBox = _mainScreenCubit.state.profileIconButtonKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null) {
-        AppToast.show(msg: context.l10n.loginButtonError);
+        if (kIsWeb) {
+          context.push(AppRoutes.login.path);
+        } else {
+          AppToast.show(msg: context.l10n.loginButtonError);
+        }
         return;
       }
       final position = renderBox.localToGlobal(Offset.zero);

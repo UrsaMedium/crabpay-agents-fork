@@ -82,6 +82,7 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
             ),
           );
           // _cartPageCubit.flushCartItems();
+          return;
         }
         AppToast.show(msg: 'youMustRegisterToBuy');
         return;
