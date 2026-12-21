@@ -189,7 +189,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders
+### [x] Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders
 **Objective:** Replace the current `widgets/drivers/` and `widgets/material_widgets/` split with one flat folder per widget. Each folder contains a single `<widget>_driver.dart` (holding the `StatefulWidget` driver + its state manager/cubit class) next to its platform-targeted UI file (`material_<widget>.dart`, ready for `web_material_<widget>.dart` alongside it). No subfolders inside widget folders.
 
 **Current 20 files to migrate (all under `lib/views/custom_ui_elements/widgets/`):**
@@ -225,19 +225,19 @@ Every step in this document follows the exact loop below:
 - `bottom_sheet_page/` → `material_bottom_sheet_page_gorouter_interface.dart` (driven by `app_sheet_page.dart` from Step 3)
 
 **Checklist:**
-- [ ] Create one flat folder per widget under `lib/views/custom_ui_elements/widgets/` with no nested subfolders.
-- [ ] For every widget, put its `StatefulWidget` driver + its state manager/cubit class in the single `<widget>_driver.dart` file, and keep only pure Android Material UI in `material_<widget>.dart` next to it.
-- [ ] Update all imports across `lib/` to point to the new driver/widget paths.
-- [ ] Delete the obsolete `lib/views/custom_ui_elements/widgets/drivers/` and `lib/views/custom_ui_elements/widgets/material_widgets/` directories.
-- [ ] Preserve 100% of existing Android behavior and visuals (no UI changes).
+- [x] Create one flat folder per widget under `lib/views/custom_ui_elements/widgets/` with no nested subfolders.
+- [x] For every widget, put its `StatefulWidget` driver + its state manager/cubit class in the single `<widget>_driver.dart` file, and keep only pure Android Material UI in `material_<widget>.dart` next to it.
+- [x] Update all imports across `lib/` to point to the new driver/widget paths.
+- [x] Delete the obsolete `lib/views/custom_ui_elements/widgets/drivers/` and `lib/views/custom_ui_elements/widgets/material_widgets/` directories.
+- [x] Preserve 100% of existing Android behavior and visuals (no UI changes).
 
 **Verification:** `flutter analyze`, `flutter build web`, `flutter build apk --debug`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Replaced the `drivers/` + `material_widgets/` split with 14 flat per-widget folders (27 files). Extracted each driver + state manager into its `<widget>_driver.dart` and kept pure Android Material UI in `material_<widget>.dart`; added new `StatefulWidget` drivers for `ProductCardImageOnlyDriver`, `LanguageSwitchDriver`, `StaticPlaceHolderDriver`, `ShimeringPlaceHolderDriver`, and `PulsingPlaceHolderDriver` (with matching `MaterialProductCardImageOnly` and `MaterialLanguageSwitch` names); merged the existing cubits into `cart_item_widget_driver.dart`, `chat_bubble_driver.dart`, `global_loading_screen_driver.dart`, and `widget_factory_driver.dart`; moved `DescriptionBlockKind`/`DescriptionBlock`/`DescriptionSpan` into `description_wrapper_driver.dart`; made previously private Material widgets public so separated drivers can build them (`MaterialProductCardSmall`, `MaterialProductCardHorizontal`, `MaterialGlobalLoadingOverlay`, `MaterialRadioField`, `MaterialDropdownField`, `MaterialInputField`); removed the unused `blurLevel` constant; updated all 15 external importer files (including switching `material_settings_sheet.dart` to `LanguageSwitchDriver`); deleted the obsolete `drivers/` and `material_widgets/` directories. Android visuals and behavior are unchanged.
+- Files touched: 27 new files under the 14 new widget folders (`bottom_sheet_page/`, `cart_item_widget/`, `chat_bubble/`, `description_wrapper/`, `global_loading_screen/`, `language_switch/`, `product_card/`, `product_card_horizontal/`, `product_card_image_only/`, `product_card_small/`, `pulsing_place_holder/`, `shimering_place_holder/`, `static_place_holder/`, `widget_factory/`); updated `lib/views/app/view/material/material_crabpay_app.dart`, `lib/views/custom_ui_elements/utilities/app_sheet_page.dart`, `lib/views/main_screen/_sub/orders_view/view/material/order_card/material_order_card.dart`, `lib/views/main_screen/_sub/orders_view/view/material/order_card/material_order_details.dart`, `lib/views/main_screen/_sub/product_view/view/material/material_product_buy_layer.dart`, `lib/views/main_screen/_sub/product_view/view/material/material_product_description_layer.dart`, `lib/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart`, `lib/views/main_screen/_sub/settings_sheet/view/material/material_settings_sheet.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/material_cart_page_view.dart`, `lib/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_favorite_container.dart`, `lib/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_featured_container.dart`, `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/view/material_store_category_view.dart`, `lib/views/main_screen/_sub/store_pages/store_page/view/material/material_store_page.dart`, `lib/views/main_screen/_sub/store_pages/support_page/thread_view/material_support_page_view.dart`; deleted the 20 legacy files under `lib/views/custom_ui_elements/widgets/drivers/` and `lib/views/custom_ui_elements/widgets/material_widgets/`.
+- Verification: `dart format` (42 files, 0 changed), `flutter analyze` (No issues found), `flutter test --reporter compact test/app_layout_engine_test.dart` (All 14 tests passed), `flutter build web` (Built `build/web`, Wasm dry run succeeded), `flutter build apk --debug` (Built `build/app/outputs/flutter-apk/app-debug.apk`).
 
 ---
 
@@ -360,8 +360,8 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 4 — Mobile-Web Verification & Hardening of AppLayoutEngine.
-- **Next step to run:** Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders.
+- **Last completed step:** Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders.
+- **Next step to run:** Step 6 — Wire `if (kIsWeb)` Platform Selection in All Shared Widget Drivers & Fix Known Widget Bug.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -376,6 +376,13 @@ Every step in this document follows the exact loop below:
   - Keep `AppLayoutState` lean (no raw `viewportWidth`/`viewportHeight` fields) so mobile browser URL bar height changes and desktop resizes above `maxWidth = 600` trigger zero `AppLayoutCubit` emissions across subscribed feature cubits; a future Mobile Web app shell can constrain/center with `ConstrainedBox(maxWidth: AppLayoutConfig().maxWidth)` or read `MediaQuery.sizeOf(context)`.
   - `AppLayoutCubit` schedules a post-frame `syncFromPlatform()` on startup (to recover from initial zero-size web viewports) and deduplicates identical states in `updateMetrics` before `emit`.
   - Added `test/app_layout_engine_test.dart` (14 passing tests); note for future `testWidgets` tests: register `addTearDown(sub.cancel)` rather than `await sub.cancel()` inside `testWidgets` to avoid Dart's `Future._nullFuture` escaping `FakeAsync`.
+- **Decisions locked in Step 5:**
+  - All 14 shared widgets now live in flat per-widget folders; public Material UI class names standardized to `MaterialProductCardImageOnly` and `MaterialLanguageSwitch`.
+  - New/renamed Material UI classes for Step 6 to wire: `MaterialProductCardSmall`, `MaterialProductCardHorizontal`, `MaterialProductCardImageOnly`, `MaterialGlobalLoadingOverlay`, `MaterialRadioField`, `MaterialDropdownField`, `MaterialInputField`, `MaterialLanguageSwitch`.
+  - `DescriptionBlockKind`/`DescriptionBlock`/`DescriptionSpan` are defined in `description_wrapper_driver.dart`; `MaterialDescriptionWrapper` imports them from there.
+  - New drivers already call their Material view for Android: `ProductCardImageOnlyDriver`, `LanguageSwitchDriver`, `StaticPlaceHolderDriver`, `ShimeringPlaceHolderDriver`, `PulsingPlaceHolderDriver`, `ProductCardSmallDriver`, `ProductCardHorizontalDriver`, `CartItemWidgetDriver`, `ChatBubbleDriver`, `GlobalLoaderStack`, `RadioConstructor`/`DropdownMenuConstructor`/`InputFieldConstructor`.
+  - `ProductCardSmallDriver` still passes `widget.product.descriptionRu` — bug fix remains for Step 6 as specified.
+  - `material_settings_sheet.dart` already uses `LanguageSwitchDriver`; 7 Android screen views and 5 `material_*` widget files still reference `MaterialShimeringPlaceHolder` directly (to be audited in Step 6).
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

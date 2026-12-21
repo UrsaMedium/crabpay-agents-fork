@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
+import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/cart_item_widget/material_cart_item_widget.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -76,7 +81,7 @@ class CartItemWidgetLayout extends Equatable {
 
     return CartItemWidgetLayout(
       horizontalPadding: screenEdgePadding,
-      cornerRadius: math.max(0.0, layout.cornerRadius)*2,
+      cornerRadius: math.max(0.0, layout.cornerRadius) * 2,
       innerPadding: innerPadding,
       imageSize: math.max(0.0, layout.width * 0.138),
       imageCornerRadius: layout.width * 0.1,
@@ -146,5 +151,85 @@ class CartItemWidgetCubit extends Cubit<CartItemWidgetState> {
   Future<void> close() {
     _layoutSubscription.cancel();
     return super.close();
+  }
+}
+
+class CartItemWidgetDriver extends StatefulWidget {
+  final Function(CartItem) onACartItemDelete;
+  final Product product;
+  final CartItem cartItem;
+  const CartItemWidgetDriver({
+    super.key,
+    required this.onACartItemDelete,
+    required this.product,
+    required this.cartItem,
+  });
+
+  @override
+  State<CartItemWidgetDriver> createState() => _CartItemWidgetDriverState();
+}
+
+class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
+  late final CartItemWidgetCubit _cartItemWidgetCubit;
+  bool _isExpanded = false;
+  String details = '';
+  late final Color? surfaceTintColor;
+
+  @override
+  void initState() {
+    _cartItemWidgetCubit = CartItemWidgetCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    for (var key in widget.cartItem.purchaseData.keys) {
+      details += '$key: ${widget.cartItem.purchaseData[key]}\n';
+    }
+    details = details.trimRight();
+
+    surfaceTintColor = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id] == null
+        ? null
+        : Color(
+            context.read<DatabaseBloc>().state.cachedProductImageDominantColor![widget.product.id]!,
+          );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _cartItemWidgetCubit.close();
+    super.dispose();
+  }
+
+  void _setExpanded() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _cartItemWidgetCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<CartItemWidgetCubit, CartItemWidgetLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          final isBeingDeleted = context.select<CartPageCubit, bool>(
+            (cubit) => cubit.state.itemToDelete?.id == widget.cartItem.id,
+          );
+          return MaterialCartItemWidget(
+            cartItem: widget.cartItem,
+            isBeingDeleted: isBeingDeleted,
+            onACartItemDelete: widget.onACartItemDelete,
+            product: widget.product,
+            isExpanded: _isExpanded,
+            setExpanded: _setExpanded,
+            details: details,
+            surfaceTintColor: surfaceTintColor,
+            layout: layout,
+          );
+        },
+      ),
+    );
   }
 }

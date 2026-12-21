@@ -2,10 +2,10 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/material_shimering_place_holder.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_size_reporter.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_widget_factory.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/widget_factory/widget_factory_driver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

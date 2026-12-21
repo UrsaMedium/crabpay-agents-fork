@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// [value] is `false` for Russian and `true` for English. The visible pill is
 /// sized by [width] and [height]; all inner flag metrics are derived from them.
-class LanguageSwitch extends StatelessWidget {
+class MaterialLanguageSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -25,7 +25,7 @@ class LanguageSwitch extends StatelessWidget {
   /// Height of the visible pill.
   final double height;
 
-  const LanguageSwitch({
+  const MaterialLanguageSwitch({
     super.key,
     required this.value,
     required this.onChanged,

@@ -1,51 +1,7 @@
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/description_wrapper/description_wrapper_driver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
-
-/// Which text style a parsed description block uses.
-enum DescriptionBlockKind {
-  /// Body copy (`bodyFontSize`).
-  paragraph,
-
-  /// `#`/`##`/`###` headings (`headingFontSize`, w600).
-  headingLarge,
-
-  /// `####` and deeper headings (`bodyFontSize`, w600).
-  headingSmall,
-}
-
-/// One display-ready piece of description text inside a single card.
-///
-/// Blocks are produced once by the driver (never during a build), so the UI can
-/// render them with a plain [Text.rich] instead of re-parsing markdown per frame.
-class DescriptionBlock {
-  const DescriptionBlock({
-    required this.spans,
-    this.kind = DescriptionBlockKind.paragraph,
-  });
-
-  final List<DescriptionSpan> spans;
-  final DescriptionBlockKind kind;
-}
-
-/// A run of text, optionally an external link or inline code.
-class DescriptionSpan {
-  const DescriptionSpan(
-    this.text, {
-    this.url,
-    this.isCode = false,
-    this.isStrong = false,
-    this.isEm = false,
-    this.isStrike = false,
-  });
-
-  final String text;
-  final String? url;
-  final bool isCode;
-  final bool isStrong;
-  final bool isEm;
-  final bool isStrike;
-}
 
 /// Renders display-ready [DescriptionBlock]s, each inside its own subtle
 /// container. Links are delegated to [onTapLink]; the caller is responsible for
@@ -89,10 +45,10 @@ class MaterialDescriptionWrapper extends StatelessWidget {
             ),
             padding: containerPadding,
             child: _DescriptionBlockText(
-                    block: block,
-                    baseStyle: _styleFor(block.kind, textTheme),
-                    onTapLink: onTapLink,
-                  ),
+              block: block,
+              baseStyle: _styleFor(block.kind, textTheme),
+              onTapLink: onTapLink,
+            ),
           ),
       ],
     );

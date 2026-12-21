@@ -4,17 +4,17 @@ import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/material_shimering_place_holder.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ProductCardImageOnly extends StatelessWidget {
+class MaterialProductCardImageOnly extends StatelessWidget {
   final Product product;
   final String tag;
   final double width;
   final double height;
   final double? cornerRadius;
   final double margin;
-  const ProductCardImageOnly({
+  const MaterialProductCardImageOnly({
     super.key,
     required this.product,
     required this.tag,

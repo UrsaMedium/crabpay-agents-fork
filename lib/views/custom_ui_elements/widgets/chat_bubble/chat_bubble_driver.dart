@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
+import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/chat_message_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/chat_bubble/material_chat_bubble.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -111,5 +114,57 @@ class ChatBubbleCubit extends Cubit<ChatBubbleState> {
   Future<void> close() {
     _layoutSubscription.cancel();
     return super.close();
+  }
+}
+
+class ChatBubbleDriver extends StatefulWidget {
+  final ChatMessage message;
+  final AppAuthUser author;
+  const ChatBubbleDriver({
+    super.key,
+    required this.message,
+    required this.author,
+  });
+
+  @override
+  State<ChatBubbleDriver> createState() => _ChatBubbleDriverState();
+}
+
+class _ChatBubbleDriverState extends State<ChatBubbleDriver> {
+  late final ChatBubbleCubit _chatBubbleCubit;
+
+  @override
+  void initState() {
+    _chatBubbleCubit = ChatBubbleCubit(
+      layoutCubit: context.read<AppLayoutCubit>(),
+    );
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _chatBubbleCubit.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _chatBubbleCubit,
+      child: Builder(
+        builder: (context) {
+          final layout = context.select<ChatBubbleCubit, ChatBubbleLayout>(
+            (cubit) => cubit.state.layout,
+          );
+          return MaterialChatBubble(
+            content: widget.message.content,
+            isMe: widget.message.senderId == widget.author.id,
+            createdAt: widget.message.createdAt,
+            sending: widget.message.sending ?? false,
+            layout: layout,
+          );
+        },
+      ),
+    );
   }
 }

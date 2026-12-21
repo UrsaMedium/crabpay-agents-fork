@@ -3,7 +3,7 @@ import 'package:crabpay/core/global_graphic_driver.dart';
 import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_language_switch.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/language_switch/language_switch_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/settings_sheet/driver/settings_sheet_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,7 +65,7 @@ class MaterialSettingsSheet extends StatelessWidget {
                       style: TextStyle(fontSize: layout.labelFontSize),
                     ),
                   ),
-                  LanguageSwitch(
+                  LanguageSwitchDriver(
                     value: isEn,
                     width: layout.switchWidth,
                     height: layout.switchHeight,

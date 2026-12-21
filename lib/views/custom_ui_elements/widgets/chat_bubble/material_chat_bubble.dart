@@ -1,62 +1,6 @@
-import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
-import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/chat_message_model.dart';
-import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
-import 'package:crabpay/views/custom_ui_elements/widgets/drivers/chat_bubble_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/chat_bubble/chat_bubble_driver.dart';
 import 'package:material_ui/material_ui.dart';
-
-class ChatBubbleDriver extends StatefulWidget {
-  final ChatMessage message;
-  final AppAuthUser author;
-  const ChatBubbleDriver({
-    super.key,
-    required this.message,
-    required this.author,
-  });
-
-  @override
-  State<ChatBubbleDriver> createState() => _ChatBubbleDriverState();
-}
-
-class _ChatBubbleDriverState extends State<ChatBubbleDriver> {
-  late final ChatBubbleCubit _chatBubbleCubit;
-
-  @override
-  void initState() {
-    _chatBubbleCubit = ChatBubbleCubit(
-      layoutCubit: context.read<AppLayoutCubit>(),
-    );
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _chatBubbleCubit.close();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _chatBubbleCubit,
-      child: Builder(
-        builder: (context) {
-          final layout = context.select<ChatBubbleCubit, ChatBubbleLayout>(
-            (cubit) => cubit.state.layout,
-          );
-          return MaterialChatBubble(
-            content: widget.message.content,
-            isMe: widget.message.senderId == widget.author.id,
-            createdAt: widget.message.createdAt,
-            sending: widget.message.sending ?? false,
-            layout: layout,
-          );
-        },
-      ),
-    );
-  }
-}
 
 class MaterialChatBubble extends StatelessWidget {
   final bool isMe;
