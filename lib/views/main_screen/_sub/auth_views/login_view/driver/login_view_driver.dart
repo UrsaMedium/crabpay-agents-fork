@@ -9,7 +9,7 @@ import 'package:crabpay/views/main_screen/_sub/auth_views/login_view/material_lo
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginViewDriver extends StatefulWidget {
@@ -61,9 +61,9 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
             }
             if (authState is AuthStateLoggedOut) {
               if (authState.bloodyAuthException != null) {
-                Fluttertoast.showToast(
+                AppToast.show(
                   msg: context.l10n.wrongCredentialsPleaseTryAgain,
-                  toastLength: Toast.LENGTH_LONG,
+                  duration: AppToastDuration.long,
                 );
                 context.read<LoginViewCubit>().setErrors(
                   emailError: 'Invalid email or password',

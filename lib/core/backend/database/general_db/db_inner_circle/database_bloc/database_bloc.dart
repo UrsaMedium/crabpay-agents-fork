@@ -291,8 +291,14 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
         oldMap ??= {};
         oldMap[event.product.id] = colorInt;
         emit(state.copyWith(cachedProductImageDominantColor: oldMap));
-      } catch (e) {
-        rethrow;
+      } catch (e, stackTrace) {
+        developer.log(
+          'Failed to extract tint color for product ${event.product.id}',
+          name: 'DatabaseBloc',
+          error: e,
+          stackTrace: stackTrace,
+        );
+        return;
       }
     });
   }

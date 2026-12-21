@@ -18,7 +18,7 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/material_ca
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 
 class CartPageDriver extends StatefulWidget {
@@ -83,7 +83,7 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
           );
           // _cartPageCubit.flushCartItems();
         }
-        Fluttertoast.showToast(msg: 'youMustRegisterToBuy');
+        AppToast.show(msg: 'youMustRegisterToBuy');
         return;
       } else {
         context.read<PaymentBloc>().add(

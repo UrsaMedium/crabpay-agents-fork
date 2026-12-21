@@ -12,7 +12,7 @@ import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_mod
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 
 /// Every layout value the orders view needs, derived once per layout sync.
 @immutable
@@ -649,10 +649,10 @@ class OrdersViewCubit extends Cubit<OrdersViewState> {
     });
     _chatSubscription = _chatBloc.stream.listen((chatState) {
       if (chatState.status == ChatStates.shadowMessageSent) {
-        Fluttertoast.showToast(msg: 'sent');
+        AppToast.show(msg: 'sent');
         emit(state.copyWith(isSupportMessageSending: false));
       } else if (chatState.status == ChatStates.shadowMessageSentFailed) {
-        Fluttertoast.showToast(msg: 'failed');
+        AppToast.show(msg: 'failed');
         emit(state.copyWith(isSupportMessageSending: false));
       }
     });

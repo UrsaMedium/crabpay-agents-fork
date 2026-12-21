@@ -6,7 +6,7 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/inner_chat_handler.dart';
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/inner_connection_monitor.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:retry/retry.dart';
 
@@ -153,7 +153,7 @@ class OuterChatHandlerWithSupabase implements InnerChatHandler {
       });
     } catch (e) {
       debugPrint('Failed to get or create support thread: $e');
-      Fluttertoast.showToast(msg: 'failedToGetOrCreate');
+      AppToast.show(msg: 'failedToGetOrCreate');
       rethrow;
     }
   }
@@ -188,7 +188,7 @@ class OuterChatHandlerWithSupabase implements InnerChatHandler {
       });
     } catch (e) {
       debugPrint('Failed to send message: $e');
-      Fluttertoast.showToast(msg: 'failedToSendMessagePlease');
+      AppToast.show(msg: 'failedToSendMessagePlease');
       rethrow;
     }
   }

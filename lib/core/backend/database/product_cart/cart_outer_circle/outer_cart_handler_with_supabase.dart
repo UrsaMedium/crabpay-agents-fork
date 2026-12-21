@@ -10,7 +10,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/inn
 import 'package:crabpay/core/backend/supabase/supabase_graphql_client.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:retry/retry.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -267,7 +267,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchCartItems');
+      AppToast.show(msg: 'failedToFetchCartItems');
       rethrow;
     }
   }
@@ -325,7 +325,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: pageInfo['endCursor'] as String?,
       );
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToLoadOrderHistory');
+      AppToast.show(msg: 'failedToLoadOrderHistory');
       rethrow;
     }
   }
@@ -427,7 +427,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: nextToken,
       );
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFilterOrderHistory');
+      AppToast.show(msg: 'failedToFilterOrderHistory');
       rethrow;
     }
   }
@@ -485,7 +485,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: pageInfo['endCursor'] as String?,
       );
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToLoadOrderHistory');
+      AppToast.show(msg: 'failedToLoadOrderHistory');
       rethrow;
     }
   }
@@ -537,7 +537,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchCartItems');
+      AppToast.show(msg: 'failedToFetchCartItems');
       rethrow;
     }
   }
@@ -553,7 +553,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToDeleteTheCart');
+      AppToast.show(msg: 'failedToDeleteTheCart');
       rethrow;
     }
   }
@@ -584,7 +584,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToAddTheCart');
+      AppToast.show(msg: 'failedToAddTheCart');
       rethrow;
     }
   }
@@ -733,7 +733,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchPendingOrders');
+      AppToast.show(msg: 'failedToFetchPendingOrders');
       rethrow;
     }
   }

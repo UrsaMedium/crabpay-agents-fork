@@ -4,7 +4,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_mo
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_fields_model.dart';
 import 'package:crabpay/core/backend/supabase/supabase_graphql_client.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:retry/retry.dart';
 import 'package:flutter/foundation.dart';
 
@@ -99,7 +99,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       return products;
     } catch (e) {
       debugPrint('Failed to fetch: $e');
-      Fluttertoast.showToast(msg: 'failedToFetchProducts');
+      AppToast.show(msg: 'failedToFetchProducts');
       return null;
     }
   }
@@ -195,7 +195,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
         );
       }).toList();
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchFields');
+      AppToast.show(msg: 'failedToFetchFields');
       rethrow;
     }
   }
@@ -228,7 +228,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
         );
       }).toList();
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchCurrencies');
+      AppToast.show(msg: 'failedToFetchCurrencies');
       rethrow;
     }
   }
@@ -249,7 +249,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final nodes = result.data?['featured_productCollection']['edges'] as List? ?? [];
       return nodes.map((e) => e['node']['featured_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchFeaturedProducts');
+      AppToast.show(msg: 'failedToFetchFeaturedProducts');
       rethrow;
     }
   }
@@ -268,7 +268,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToAddUserPreference');
+      AppToast.show(msg: 'failedToAddUserPreference');
       rethrow;
     }
   }
@@ -288,7 +288,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final nodes = result.data?['user_preferenceCollection']['edges'] as List? ?? [];
       return nodes.map((e) => e['node']['favorite_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToFetchUserPreference');
+      AppToast.show(msg: 'failedToFetchUserPreference');
       rethrow;
     }
   }
@@ -307,7 +307,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'failedToDeleteUserPreference');
+      AppToast.show(msg: 'failedToDeleteUserPreference');
       rethrow;
     }
   }

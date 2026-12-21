@@ -8,7 +8,7 @@ import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/material
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 
 class RegisterViewDriver extends StatefulWidget {
@@ -52,9 +52,9 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
             context.go(AppRoutes.home.path);
           }
           if (authState is AuthStateLoggedOut) {
-            Fluttertoast.showToast(
+            AppToast.show(
               msg: 'Registration failed: ${authState.bloodyAuthException.toString()}',
-              toastLength: Toast.LENGTH_LONG,
+              duration: AppToastDuration.long,
             );
             context.read<RegisterViewCubit>().setErrors(
               emailError: 'Invalid email or password',

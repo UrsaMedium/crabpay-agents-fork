@@ -7,7 +7,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/views/main_screen/view/material/material_main_screen_view.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -93,7 +93,7 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
     } else {
       final renderBox = _mainScreenCubit.state.profileIconButtonKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null) {
-        Fluttertoast.showToast(msg: context.l10n.loginButtonError);
+        AppToast.show(msg: context.l10n.loginButtonError);
         return;
       }
       final position = renderBox.localToGlobal(Offset.zero);

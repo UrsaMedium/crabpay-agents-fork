@@ -107,7 +107,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit)
+### [x] Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit)
 **Objective:** Fix runtime traps that break or throw on Mobile Web in shared backend/runtime layers while keeping Android behavior identical.
 
 **Expected files to touch:**
@@ -120,19 +120,23 @@ Every step in this document follows the exact loop below:
 - `lib/core/backend/pyament_services/payment_inner_circle/payment_bloc/payment_bloc.dart` (web URL launch check)
 
 **Checklist:**
-- [ ] In `database_bloc.dart` (`DatabaseEventGetProductCardTintColor`, lines 277–297): handle `MaterialColorExtractor` exceptions gracefully (log & return) instead of `rethrow`, so web CORS errors on `Image.toByteData()` fall back safely to default card colors without crashing the bloc.
-- [ ] In `app_lifecycle.dart` (`AppLifecycleService`, lines 13–23): on web (`kIsWeb`), also map `AppLifecycleState.hidden` / `inactive` → `AppState.paused` (with `resumed` → `AppState.active`), keeping Android `paused`/`resumed` mapping untouched (important for post-payment cart refresh when returning from a mobile browser payment tab).
-- [ ] Create a single platform-agnostic toast helper (`AppToast.show(...)`) that calls `Fluttertoast.showToast` on mobile (preserving exact current behavior) and handles web safely (verified web toast or safe fallback), and route existing direct `Fluttertoast.showToast` calls through it.
-- [ ] Check `supabase_outer_auth_interface.dart` (`sendPasswordReset`, `createUser`, `userStream`) for mobile-web redirect/session edge cases and document any required Supabase dashboard/VPS redirect URL config.
-- [ ] Check `payment_service.dart` and `payment_bloc.dart`: verify `launchUrl` behavior on mobile browsers (tab/redirect vs popup blockers) and document required CORS headers on the external payment VPS for browser `http.post` calls.
+- [x] In `database_bloc.dart` (`DatabaseEventGetProductCardTintColor`, lines 277–297): handle `MaterialColorExtractor` exceptions gracefully (log & return) instead of `rethrow`, so web CORS errors on `Image.toByteData()` fall back safely to default card colors without crashing the bloc.
+- [x] In `app_lifecycle.dart` (`AppLifecycleService`, lines 13–23): on web (`kIsWeb`), also map `AppLifecycleState.hidden` / `inactive` → `AppState.paused` (with `resumed` → `AppState.active`), keeping Android `paused`/`resumed` mapping untouched (important for post-payment cart refresh when returning from a mobile browser payment tab).
+- [x] Create a single platform-agnostic toast helper (`AppToast.show(...)`) that calls `Fluttertoast.showToast` on mobile (preserving exact current behavior) and handles web safely (verified web toast or safe fallback), and route existing direct `Fluttertoast.showToast` calls through it.
+- [x] Check `supabase_outer_auth_interface.dart` (`sendPasswordReset`, `createUser`, `userStream`) for mobile-web redirect/session edge cases and document any required Supabase dashboard/VPS redirect URL config.
+- [x] Check `payment_service.dart` and `payment_bloc.dart`: verify `launchUrl` behavior on mobile browsers (tab/redirect vs popup blockers) and document required CORS headers on the external payment VPS for browser `http.post` calls.
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: `DatabaseEventGetProductCardTintColor` now catches color-extraction failures, logs the error/stack trace via `developer.log`, and returns without emitting instead of rethrowing; `AppLifecycleService` maps web `inactive`/`hidden` to `AppState.paused` with consecutive web-state deduplication (preventing duplicate pause events from breaking cart subscriptions) while leaving Android mapping unchanged; added `AppToast` (`AppToastDuration.short/long`) and `AppToast.scaffoldMessengerKey`, wired the key into `MaterialCrabPayApp`, and routed all 30 existing `Fluttertoast.showToast` calls through `AppToast.show` (mobile uses exact `Fluttertoast.showToast` behavior; web uses the `fluttertoast` web plugin with 2s/4s durations and a `try/catch`-guarded `SnackBar` fallback if it fails); no code changes were needed in `supabase_outer_auth_interface.dart`, `payment_service.dart`, `payment_bloc.dart`, or `color_generator.dart`.
+- Files touched: `lib/core/app_services/app_toast.dart` (new), `lib/core/app_services/app_lifecycle.dart`, `lib/views/app/view/material/material_crabpay_app.dart`, `lib/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart`, `lib/core/backend/chat_service/chat_outer_circle/outer_chat_handler.dart`, `lib/core/backend/database/general_db/db_outer_circle/outer_database_handler_with_supabase.dart`, `lib/core/backend/database/product_cart/cart_outer_circle/outer_cart_handler_with_supabase.dart`, `lib/views/custom_ui_elements/dialogs/on_unauth_buy_to_register.dart`, `lib/views/main_screen/driver/main_screen_driver.dart`, `lib/views/main_screen/_sub/auth_views/login_view/driver/login_view_driver.dart`, `lib/views/main_screen/_sub/auth_views/register_view/driver/register_view_driver.dart`, `lib/views/main_screen/_sub/orders_view/driver/cubit.dart`, `lib/views/main_screen/_sub/product_view/driver/product_cubit.dart`, `lib/views/main_screen/_sub/product_view/driver/product_view_driver.dart`, `lib/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_driver.dart`, `lib/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_cubit.dart`, `lib/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_driver.dart`.
+- Verification: `dart format` (17 files then 2 follow-up files, 0 changed), `flutter analyze` (No issues found after follow-up fixes), `flutter build web` (Built `build/web`, Wasm dry run succeeded after follow-up fixes); no remaining direct `Fluttertoast` references outside `lib/core/app_services/app_toast.dart`.
+- Web audit notes:
+  - Supabase: `sendPasswordReset` and email-confirmation flows have no explicit `redirectTo`/`emailRedirectTo`, so they rely on Supabase Dashboard → Authentication → URL Configuration. Configure Site URL + Redirect URLs for the deployed Mobile Web origin (and local dev origin). There is no dedicated password-recovery callback route or `AuthChangeEvent.passwordRecovery` UI flow yet; `userStream` initial-session/anonymous fallback needs no code change for web.
+  - Payment VPS: browser `POST https://deviantakuma.com/api/payments/create` with `Content-Type: application/json` triggers a CORS preflight. VPS must allow `OPTIONS` and return `Access-Control-Allow-Origin: <Mobile Web origin>` (or `*`), `Access-Control-Allow-Methods: POST, OPTIONS`, and `Access-Control-Allow-Headers: Content-Type`. No cookies/credentials are sent.
+  - Payment launch: on web, `url_launcher` ignores `LaunchMode.externalApplication` and opens a new tab by default. Because `PaymentBloc` calls it after async `http.post`, mobile popup blockers may suppress the tab while `url_launcher_web` still reports success. No Step 2 code change; the new web lifecycle mapping covers returning to the app tab. Revisit gesture-tied launch or `_self` navigation in the Mobile Web UI phase.
 
 ---
 
@@ -356,11 +360,14 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 1 — Mobile Web Entry, Bootstrap, Hosting Config & URL Strategy (commit `9512f3f`).
-- **Next step to run:** Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit).
+- **Last completed step:** Step 2 — Backend & Runtime Web Safety (Lifecycle, Color Extraction, Toast Abstraction, Auth/Payment Audit).
+- **Next step to run:** Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
+- **Decisions locked in Step 2:**
+  - All toast feedback goes through `AppToast.show` (`AppToastDuration.short`/`long`); mobile preserves `Fluttertoast.showToast`, web uses `fluttertoast` with 2s/4s durations and falls back to `SnackBar` via `AppToast.scaffoldMessengerKey`.
+  - Web `AppLifecycleState.inactive`/`hidden` map to `AppState.paused` (consecutive web states deduplicated); `resumed` maps to `AppState.active`.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

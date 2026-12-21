@@ -12,7 +12,7 @@ import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_layer
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 
 export 'package:crabpay/views/main_screen/_sub/product_view/driver/product_layer_geometry.dart'
     show LayerSnapResult, LayerStop, ProductLayerGeometry, ProductViewLayers;
@@ -651,7 +651,7 @@ class ProductViewCubit extends Cubit<ProductViewState> {
       );
     }
     if (cartState.states == CartStates.failedToAdd || cartState.states == CartStates.failedToDeleteLastAddedProductCartItem) {
-      Fluttertoast.showToast(msg: 'failed');
+      AppToast.show(msg: 'failed');
       emit(state.copyWith(isCartLoading: false));
     }
   }

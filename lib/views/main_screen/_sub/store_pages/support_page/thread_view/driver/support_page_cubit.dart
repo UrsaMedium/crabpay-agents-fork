@@ -12,7 +12,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 
 /// Every layout value the support page needs, derived once per layout sync so
 /// the views can render them without any arithmetic.
@@ -368,7 +368,7 @@ class SupportPageCubit extends Cubit<SupportPageState> {
       }
     } else if (chatState.status == ChatStates.messageSentFailed || chatState.status == ChatStates.shadowMessageSentFailed) {
       emit(state.copyWith(isSendingMessage: false));
-      Fluttertoast.showToast(msg: 'failedToSendTheMessage');
+      AppToast.show(msg: 'failedToSendTheMessage');
     }
   }
 

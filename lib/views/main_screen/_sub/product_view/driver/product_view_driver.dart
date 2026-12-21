@@ -14,7 +14,7 @@ import 'package:crabpay/views/main_screen/_sub/product_view/view/material/materi
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 
 class ProductViewDriver extends StatefulWidget {
@@ -215,11 +215,11 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
 
   void _onFavoritePressed(BuildContext context) {
     if (_cubit.state.isAnonymous) {
-      Fluttertoast.showToast(msg: context.l10n.signIn);
+      AppToast.show(msg: context.l10n.signIn);
       return;
     }
     if (_cubit.state.isFavoriteLoading) {
-      Fluttertoast.showToast(msg: context.l10n.pleaseWait);
+      AppToast.show(msg: context.l10n.pleaseWait);
       return;
     }
     _cubit.setFavoriteLoadingStateTrue();
@@ -347,7 +347,7 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
         ),
       );
     } else {
-      Fluttertoast.showToast(msg: context.l10n.fillAllTheFields);
+      AppToast.show(msg: context.l10n.fillAllTheFields);
     }
   }
 

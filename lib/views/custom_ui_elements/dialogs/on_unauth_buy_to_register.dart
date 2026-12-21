@@ -5,7 +5,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 
 Future<bool?> showOnUnauthBuyToRegister(BuildContext context) {
   TextEditingController email = TextEditingController();
@@ -19,9 +19,9 @@ Future<bool?> showOnUnauthBuyToRegister(BuildContext context) {
             return Navigator.pop(context, true);
           }
           if (authState is AuthStateLoggedOut || authState.currentUser.isAnonymous) {
-            Fluttertoast.showToast(
+            AppToast.show(
               msg: context.l10n.registrationFailed,
-              toastLength: Toast.LENGTH_LONG,
+              duration: AppToastDuration.long,
             );
           }
         },

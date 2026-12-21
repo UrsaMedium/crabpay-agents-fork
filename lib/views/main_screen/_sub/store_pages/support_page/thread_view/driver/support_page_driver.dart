@@ -10,7 +10,7 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_v
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:crabpay/core/app_services/app_toast.dart';
 import 'package:go_router/go_router.dart';
 
 class SupportPageDriver extends StatefulWidget {
@@ -86,7 +86,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
     final currentUser = _supportPageCubit.state.currentUser;
     final activeThread = context.read<ChatBloc>().state.activeThread;
     if (!currentUser.hasActiveSession || activeThread == null) {
-      Fluttertoast.showToast(msg: context.l10n.oopsNoChatThread);
+      AppToast.show(msg: context.l10n.oopsNoChatThread);
       return;
     }
 
