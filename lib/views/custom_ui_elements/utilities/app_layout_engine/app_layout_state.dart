@@ -85,8 +85,8 @@ class AppLayoutState extends Equatable {
     AppLayoutConfig config = const AppLayoutConfig(),
   }) {
     final double safeWidth = rawWidth.isFinite ? rawWidth.clamp(config.minWidth, config.maxWidth).toDouble() : config.minWidth;
-    final double safeTopPadding = topPadding > 0 ? topPadding : 0.0;
-    final double safeBottomPadding = bottomPadding > 0 ? bottomPadding : 0.0;
+    final double safeTopPadding = topPadding.isFinite && topPadding > 0 ? topPadding : 0.0;
+    final double safeBottomPadding = bottomPadding.isFinite && bottomPadding > 0 ? bottomPadding : 0.0;
 
     final double appBarHeight = safeWidth * config.appBarHeightCoeff;
     final double appBarTopPadding = safeTopPadding + safeWidth * config.appBarTopPaddingCoeff;
@@ -139,7 +139,9 @@ class AppLayoutState extends Equatable {
   /// Corner radius for a child nested inside a rounded container with [inset]
   /// of padding, so both corners stay concentric.
   double innerCornerRadius([double? inset, double? outer]) {
-    final double safeRadius = ((outer ?? cornerRadius) - (inset ?? standardPadding)).clamp(0.0, cornerRadius).toDouble();
+    final double rawRadius = (outer ?? cornerRadius) - (inset ?? standardPadding);
+    if (rawRadius.isNaN) return 0.0;
+    final double safeRadius = rawRadius.clamp(0.0, cornerRadius).toDouble();
     return safeRadius;
   }
 

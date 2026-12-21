@@ -166,7 +166,7 @@ Every step in this document follows the exact loop below:
 
 ---
 
-### [ ] Step 4 — Mobile-Web Verification & Hardening of `AppLayoutEngine`
+### [x] Step 4 — Mobile-Web Verification & Hardening of `AppLayoutEngine`
 **Objective:** Keep the existing phone-width layout model (`maxWidth = 600`) intact for both Android and Mobile Web, while ensuring `AppLayoutEngine` safely handles mobile browser viewport changes (URL bar show/hide, narrow screens, safe-area/zero `viewPadding`, optional raw viewport dimensions if a mobile-web shell needs centering on slightly wider viewports).
 
 **Expected files to touch:**
@@ -175,17 +175,17 @@ Every step in this document follows the exact loop below:
 - `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_cubit.dart`
 
 **Checklist:**
-- [ ] Keep all existing `AppLayoutConfig` constants (`minWidth = 320`, `maxWidth = 600`, `fallbackWidth = 390`) and all existing `AppLayoutState` metrics/getters 100% unchanged for Android.
-- [ ] Verify `AppLayoutCubit.didChangeMetrics` safely handles mobile browser dynamic viewport resizing (zero/small dimensions during initial web load, URL bar collapse/expand, orientation flip) without throwing or emitting NaN/negative paddings.
-- [ ] Optionally expose raw `viewportWidth` and `viewportHeight` on `AppLayoutState` (additive fields only, no desktop breakpoint redesign) so a Mobile Web app shell can cleanly center/constrain the mobile-width canvas if opened on a wider screen.
+- [x] Keep all existing `AppLayoutConfig` constants (`minWidth = 320`, `maxWidth = 600`, `fallbackWidth = 390`) and all existing `AppLayoutState` metrics/getters 100% unchanged for Android.
+- [x] Verify `AppLayoutCubit.didChangeMetrics` safely handles mobile browser dynamic viewport resizing (zero/small dimensions during initial web load, URL bar collapse/expand, orientation flip) without throwing or emitting NaN/negative paddings.
+- [x] Optionally expose raw `viewportWidth` and `viewportHeight` on `AppLayoutState` (additive fields only, no desktop breakpoint redesign) so a Mobile Web app shell can cleanly center/constrain the mobile-width canvas if opened on a wider screen. *(Decision: intentionally skipped to keep `AppLayoutState` lean.)*
 
 **Verification:** `flutter analyze`, `flutter build web`.
 
 **Completion Log:**
-- Status: Not started
-- What was done: _TBD_
-- Files touched: _TBD_
-- Verification: _TBD_
+- Status: Completed
+- What was done: Kept `AppLayoutConfig` and all existing `AppLayoutState` fields/getters/props unchanged; hardened `AppLayoutState.fromMetrics` (`topPadding`/`bottomPadding` finite+positive sanitization) and `innerCornerRadius` (`NaN` guard); hardened `AppLayoutCubit` with a post-frame `syncFromPlatform()` callback for initial zero-size web viewports, `if (nextState == state) return;` deduplication in `updateMetrics` (preventing Bloc's first-equal-state emission), `isClosed` + `_readSafely` guards in `syncFromPlatform`, non-finite/non-positive width fallback in `_resolveInitialState`, and finite/positive `devicePixelRatio`/width/height + sanitized `viewPadding` checks in `_readPlatformMetrics`; added unit and `WidgetsBinding` tests in `test/app_layout_engine_test.dart`.
+- Files touched: `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_state.dart`, `lib/views/custom_ui_elements/utilities/app_layout_engine/app_layout_cubit.dart`, `test/app_layout_engine_test.dart` (new).
+- Verification: `dart format` (3 files, 0 changed), `flutter analyze` (No issues found), `flutter test --reporter compact test/app_layout_engine_test.dart` (All 14 tests passed), `flutter build web` (Built `build/web`, Wasm dry run succeeded).
 
 ---
 
@@ -360,8 +360,8 @@ Every step in this document follows the exact loop below:
 
 ## Current Handoff Context
 
-- **Last completed step:** Step 3 — Router Deep-Link Safety, Transitions & Sheet Page Abstraction.
-- **Next step to run:** Step 4 — Mobile-Web Verification & Hardening of AppLayoutEngine.
+- **Last completed step:** Step 4 — Mobile-Web Verification & Hardening of AppLayoutEngine.
+- **Next step to run:** Step 5 — Restructure `lib/views/custom_ui_elements/widgets/` into Dedicated Per-Widget Flat Folders.
 - **Decisions locked in Step 1:**
   - Web URL strategy: clean path URLs (`/home`) via `usePathUrlStrategy()`.
   - Brand colors: `theme_color: #F44336`, `background_color: #FFF8F7` (dark chrome `#1A1110`).
@@ -372,6 +372,10 @@ Every step in this document follows the exact loop below:
   - Unknown URLs and `/` redirect cleanly to `/home` (top-level `redirect` on `state.error != null`, `/` route, and `onException` fallback).
   - Web cold-loads/refreshes on routes requiring in-memory state or an underlying shell (`/profile_sheet`, `/settings_sheet`, `/items_on_payment_sheet`, `/store/category/:tag`, `/support/thread`, `/orders_view`, `/card_view/:productId/:tag`) redirect to their safe parent route using `GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isNotEmpty` + `AuthBloc`/`DatabaseBloc` state; Android flows remain unchanged.
   - Audit notes carried forward to Step 8 (drivers): `MainScreenCubit.page` is not synced to `navigationShell.currentIndex` on direct non-home tab URLs; `login_view_driver.dart` (`onSignInPressed`) and `orders_on_payment_sheet_driver.dart` have unguarded `context.pop()` calls.
+- **Decisions locked in Step 4:**
+  - Keep `AppLayoutState` lean (no raw `viewportWidth`/`viewportHeight` fields) so mobile browser URL bar height changes and desktop resizes above `maxWidth = 600` trigger zero `AppLayoutCubit` emissions across subscribed feature cubits; a future Mobile Web app shell can constrain/center with `ConstrainedBox(maxWidth: AppLayoutConfig().maxWidth)` or read `MediaQuery.sizeOf(context)`.
+  - `AppLayoutCubit` schedules a post-frame `syncFromPlatform()` on startup (to recover from initial zero-size web viewports) and deduplicates identical states in `updateMetrics` before `emit`.
+  - Added `test/app_layout_engine_test.dart` (14 passing tests); note for future `testWidgets` tests: register `addTearDown(sub.cancel)` rather than `await sub.cancel()` inside `testWidgets` to avoid Dart's `Future._nullFuture` escaping `FakeAsync`.
 - **Known external/VPS checks (outside repo code):**
   - Web host SPA fallback rewrite to `/index.html` (required for `usePathUrlStrategy()` on direct loads/refreshes).
   - Image CDN (`https://deviantakuma.com/crabpay/images/...`) CORS headers for web canvas/color extraction.

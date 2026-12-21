@@ -28,6 +28,9 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
        super(_resolveInitialState(config, metricsReader ?? _readPlatformMetrics)) {
     if (_observeBinding) {
       WidgetsBinding.instance.addObserver(this);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        syncFromPlatform();
+      });
     }
   }
 
@@ -36,12 +39,22 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
   void updateMetrics({required double rawWidth, double topPadding = 0.0, double bottomPadding = 0.0}) {
     if (isClosed || !rawWidth.isFinite || rawWidth <= 0) return;
 
-    emit(AppLayoutState.fromMetrics(rawWidth: rawWidth, topPadding: topPadding, bottomPadding: bottomPadding, config: config));
+    final AppLayoutState nextState = AppLayoutState.fromMetrics(
+      rawWidth: rawWidth,
+      topPadding: topPadding,
+      bottomPadding: bottomPadding,
+      config: config,
+    );
+    if (nextState == state) return;
+
+    emit(nextState);
   }
 
   /// Reads the current platform metrics and emits them if they changed.
   void syncFromPlatform() {
-    final AppLayoutMetricsSnapshot? metrics = _metricsReader();
+    if (isClosed) return;
+
+    final AppLayoutMetricsSnapshot? metrics = _readSafely(_metricsReader);
     if (metrics == null) return;
 
     updateMetrics(rawWidth: metrics.width, topPadding: metrics.topPadding, bottomPadding: metrics.bottomPadding);
@@ -62,7 +75,9 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
 
   static AppLayoutState _resolveInitialState(AppLayoutConfig config, AppLayoutMetricsSnapshot? Function() reader) {
     final AppLayoutMetricsSnapshot? metrics = _readSafely(reader);
-    if (metrics == null) return AppLayoutState.initial(config: config);
+    if (metrics == null || !metrics.width.isFinite || metrics.width <= 0) {
+      return AppLayoutState.initial(config: config);
+    }
 
     return AppLayoutState.fromMetrics(
       rawWidth: metrics.width,
@@ -86,13 +101,20 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
     if (view == null) return null;
 
     final double devicePixelRatio = view.devicePixelRatio;
-    if (devicePixelRatio <= 0) return null;
+    if (!devicePixelRatio.isFinite || devicePixelRatio <= 0) return null;
 
     final double width = view.physicalSize.width / devicePixelRatio;
-    if (!width.isFinite || width <= 0) return null;
+    final double height = view.physicalSize.height / devicePixelRatio;
+    if (!width.isFinite || width <= 0 || !height.isFinite || height <= 0) return null;
 
     final ViewPadding padding = view.viewPadding;
-    return (width: width, topPadding: padding.top / devicePixelRatio, bottomPadding: padding.bottom / devicePixelRatio);
+    final double rawTopPadding = padding.top / devicePixelRatio;
+    final double rawBottomPadding = padding.bottom / devicePixelRatio;
+    return (
+      width: width,
+      topPadding: rawTopPadding.isFinite && rawTopPadding > 0 ? rawTopPadding : 0.0,
+      bottomPadding: rawBottomPadding.isFinite && rawBottomPadding > 0 ? rawBottomPadding : 0.0,
+    );
   }
 
   static FlutterView? _currentView() {
