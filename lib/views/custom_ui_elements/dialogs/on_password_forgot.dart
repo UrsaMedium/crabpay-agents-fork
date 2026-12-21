@@ -7,6 +7,6 @@ Future<void> showOnPasswordResetDialog(BuildContext context) {
     context: context,
     title: context.l10n.resetLinkSent,
     message: context.l10n.checkEmailSent,
-    optionBuilder: () => {'OK': null},
+    optionBuilder: () => {context.l10n.ok: null},
   );
 }

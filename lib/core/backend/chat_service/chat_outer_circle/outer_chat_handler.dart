@@ -159,6 +159,25 @@ class OuterChatHandlerWithSupabase implements InnerChatHandler {
   }
 
   @override
+  Future<SupportThread?> getThreadById({required String threadId}) async {
+    if (threadId.isEmpty) return null;
+    try {
+      return await retryer.retry(() async {
+        final data = await _client.from('support_threads').select().eq('id', threadId).maybeSingle();
+        if (data == null) return null;
+        return SupportThread(
+          id: data['id'] as String,
+          userId: data['user_id'] as String,
+          status: data['status'] as String? ?? 'open',
+        );
+      });
+    } catch (e) {
+      debugPrint('Failed to get support thread by id: $e');
+      return null;
+    }
+  }
+
+  @override
   Future<void> markMessagesAsRead({required String threadId}) async {
     try {
       // Mark all messages in this thread NOT sent by the current user as read

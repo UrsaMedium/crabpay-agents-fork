@@ -1,8 +1,11 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
+import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_bloc.dart';
 import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_event.dart';
+import 'package:crabpay/core/backend/chat_service/chat_inner_circle/chat_bloc/chat_state.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/bottom_inset_watcher/bottom_inset_watcher_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/thread_view/driver/support_page_cubit.dart';
@@ -11,12 +14,12 @@ import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatf
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:go_router/go_router.dart';
 
 class SupportPageDriver extends StatefulWidget {
   static final routeName = AppRoutes.supportThread.name;
+  final String threadId;
   final String? threadTitle;
-  const SupportPageDriver({super.key, this.threadTitle});
+  const SupportPageDriver({super.key, this.threadId = '', this.threadTitle});
 
   @override
   State<SupportPageDriver> createState() => _SupportPageDriverState();
@@ -45,7 +48,38 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
       layoutCubit: context.read<AppLayoutCubit>(),
       bottomInsetWatcher: context.read<BottomInsetWatcherCubit>(),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openThreadIfNeeded());
     super.initState();
+  }
+
+  void _openThreadIfNeeded() {
+    if (!mounted) return;
+    final currentUser = context.read<AuthBloc>().state.currentUser;
+    if (!currentUser.hasActiveSession) return;
+
+    final chatState = _chatBloc.state;
+    if (chatState.status == ChatStates.loading) return;
+
+    final requestedThreadId = widget.threadId;
+    if (requestedThreadId.isNotEmpty && requestedThreadId != 'new' && requestedThreadId != 'support') {
+      if (chatState.activeThread?.id == requestedThreadId && chatState.isSubscribed) return;
+      _chatBloc.add(
+        ChatEventOpenThread(
+          threadId: requestedThreadId,
+          userId: currentUser.id,
+        ),
+      );
+      return;
+    }
+
+    if (chatState.activeThread != null) {
+      if (!chatState.isSubscribed) {
+        _chatBloc.add(ChatEventSubscribeToMessages(threadId: chatState.activeThread!.id));
+      }
+      return;
+    }
+
+    _chatBloc.add(ChatEventInitializeThread(userId: currentUser.id));
   }
 
   void _closeThread() {
@@ -71,11 +105,7 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.goNamed(AppRoutes.support.name);
-      }
+      safePopOrGo(context, AppRoutes.support.path);
     });
   }
 
@@ -116,35 +146,39 @@ class _SupportPageDriverState extends State<SupportPageDriver> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: _canPop,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        _popToThreads();
-      },
-      child: BlocProvider.value(
-        value: _supportPageCubit,
-        child: Builder(
-          builder: (context) {
-            final materialAndroidView = MaterialSupportPageView(
-              threadTitle: widget.threadTitle,
-              onBackPressed: _popToThreads,
-              onDonwArrowPressed: () => _onDownArrowPressed(context),
-              onSendPressed: () => _onSendPressed(context),
-              onStartChatPressed: () => _onStartChatPressed(context),
-            );
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) => !previous.currentUser.hasActiveSession && current.currentUser.hasActiveSession,
+      listener: (context, state) => _openThreadIfNeeded(),
+      child: PopScope(
+        canPop: _canPop,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          _popToThreads();
+        },
+        child: BlocProvider.value(
+          value: _supportPageCubit,
+          child: Builder(
+            builder: (context) {
+              final materialAndroidView = MaterialSupportPageView(
+                threadTitle: widget.threadTitle,
+                onBackPressed: _popToThreads,
+                onDonwArrowPressed: () => _onDownArrowPressed(context),
+                onSendPressed: () => _onSendPressed(context),
+                onStartChatPressed: () => _onStartChatPressed(context),
+              );
 
-            if (kIsWeb) {
-              // TODO(platform-ui): Material Web UI
+              if (kIsWeb) {
+                // TODO(platform-ui): Material Web UI
+                return materialAndroidView;
+              }
+              if (defaultTargetPlatform == TargetPlatform.iOS) {
+                // TODO(platform-ui): iOS (Cupertino) UI
+                return materialAndroidView;
+              }
+              // Material Android UI
               return materialAndroidView;
-            }
-            if (defaultTargetPlatform == TargetPlatform.iOS) {
-              // TODO(platform-ui): iOS (Cupertino) UI
-              return materialAndroidView;
-            }
-            // Material Android UI
-            return materialAndroidView;
-          },
+            },
+          ),
         ),
       ),
     );

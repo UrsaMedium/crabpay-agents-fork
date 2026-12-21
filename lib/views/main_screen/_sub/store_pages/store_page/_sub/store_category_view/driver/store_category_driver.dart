@@ -1,3 +1,5 @@
+import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -6,7 +8,6 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 
 class StoreCategoryViewDriver extends StatefulWidget {
@@ -56,7 +57,7 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
     _setCanPopState(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.pop();
+        safePopOrGo(context, AppRoutes.store.path);
       }
     });
   }

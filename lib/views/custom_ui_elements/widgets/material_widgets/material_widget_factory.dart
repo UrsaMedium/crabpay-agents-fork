@@ -31,7 +31,7 @@ class RadioConstructor extends StatefulWidget {
 
 class _RadioConstructorState extends State<RadioConstructor> {
   late final WidgetFactoryCubit _widgetFactoryCubit;
-  late String? _groupValue = '';
+  String? _groupValue;
 
   @override
   void initState() {
@@ -100,23 +100,21 @@ class _MaterialRadioField extends StatelessWidget {
   List<Widget> _choices() {
     return [
       for (final each in expectedData)
-        InkWell(
-          onTap: () => onChanged(each),
-          child: Row(
-            children: [
-              Expanded(
-                child: ListTile(
-                  title: Text(each),
-                  leading: Radio<String>(value: each),
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: ListTile(
+                onTap: () => onChanged(each),
+                title: Text(each, maxLines: 2, overflow: TextOverflow.ellipsis),
+                leading: Radio<String>(value: each),
               ),
-              if (priceImages != null)
-                Padding(
-                  padding: EdgeInsets.only(right: layout.priceRightPadding),
-                  child: Text(priceImages![each].toString()),
-                ),
-            ],
-          ),
+            ),
+            if (priceImages != null && priceImages!.containsKey(each))
+              Padding(
+                padding: EdgeInsets.only(right: layout.priceRightPadding),
+                child: Text(formatRubPrice(priceImages![each] ?? 0)),
+              ),
+          ],
         ),
     ];
   }
@@ -289,6 +287,9 @@ class _MaterialDropdownField extends StatelessWidget {
               children: [
                 DropdownMenu<String>(
                   expandedInsets: EdgeInsets.zero,
+                  requestFocusOnTap: false,
+                  menuHeight: 280,
+                  textStyle: const TextStyle(fontSize: 16),
                   inputDecorationTheme: InputDecorationTheme(
                     filled: true,
                     enabledBorder: OutlineInputBorder(
@@ -433,6 +434,8 @@ class _MaterialInputField extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
+                  style: const TextStyle(fontSize: 16),
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     filled: true,
                     border: OutlineInputBorder(
@@ -469,13 +472,6 @@ Widget theAppWidgetBuilder({
   String? fieldDescription,
   required bool isCupertino,
 }) {
-  Map<String, double> pricing = {};
-  if (priceImages != null) {
-    for (var each in priceImages.keys) {
-      pricing[each] = priceImages[each]!;
-    }
-  }
-
   switch (handler) {
     case 'InputField': // pass the name of entered data
       return InputFieldConstructor(

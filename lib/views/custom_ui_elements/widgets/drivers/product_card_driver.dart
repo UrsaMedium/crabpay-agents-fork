@@ -127,12 +127,30 @@ class ProductCardDriver extends StatefulWidget {
 class _ProductCardDriverState extends State<ProductCardDriver> {
   late final ProductCardCubit _productCardCubit;
 
+  void _requestTintIfNeeded() {
+    final cached = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id];
+    if (cached == null) {
+      context.read<DatabaseBloc>().add(
+        DatabaseEventGetProductCardTintColor(product: widget.product),
+      );
+    }
+  }
+
   @override
   void initState() {
     _productCardCubit = ProductCardCubit(
       layoutCubit: context.read<AppLayoutCubit>(),
     );
+    _requestTintIfNeeded();
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductCardDriver oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product.id != widget.product.id) {
+      _requestTintIfNeeded();
+    }
   }
 
   @override
@@ -156,18 +174,15 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
           final isEn = context.select<GlobalLanguageCubit, bool>(
             (cubit) => cubit.state.isEn,
           );
-          if (cardTintColor == null) {
-            context.read<DatabaseBloc>().add(
-              DatabaseEventGetProductCardTintColor(product: widget.product),
-            );
-          }
+          final prefix = '${widget.product.id}-';
+          final finalTag = widget.tag.startsWith(prefix) ? widget.tag : '$prefix${widget.tag}';
           final materialAndroidView = MaterialProductCard(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
             description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
             price: formatRubPrice(widget.product.adPrice),
-            tag: widget.tag,
+            tag: finalTag,
             width: widget.width,
             cornerRadius: widget.cornerRadius ?? widget.width * .1,
             cardTintColor: cardTintColor == null ? null : Color(cardTintColor),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,7 +38,11 @@ class LanguageSwitch extends StatelessWidget {
   /// The pill is always a capsule, so its corners use half the height.
   double get _radius => height / 2;
 
-  double get _halfWidth => width / 2;
+  /// Visible half width; the drawn capsule stays sized by [width].
+  double get _visibleHalfWidth => width / 2;
+
+  /// Each half's hit target is at least 48px wide without widening the pill.
+  double get _halfHitWidth => math.max(48.0, width / 2);
 
   /// Keep the tappable area at least 48px tall without enlarging the pill.
   double get _hitHeight => math.max(48, height);
@@ -81,17 +86,20 @@ class LanguageSwitch extends StatelessWidget {
     final Border border = russian ? Border(top: side, bottom: side, left: side) : Border(top: side, bottom: side, right: side);
 
     return SizedBox(
-      width: _halfWidth,
+      width: _halfHitWidth,
       height: _hitHeight,
       child: Semantics(
         button: true,
         selected: selected,
+        label: russian ? context.l10n.languageRussian : context.l10n.languageEnglish,
         child: InkWell(
           borderRadius: radius,
+          mouseCursor: SystemMouseCursors.click,
           onTap: () => onChanged(!russian),
-          child: Center(
+          child: Align(
+            alignment: russian ? Alignment.centerRight : Alignment.centerLeft,
             child: Ink(
-              width: _halfWidth,
+              width: _visibleHalfWidth,
               height: height,
               decoration: BoxDecoration(color: fill, borderRadius: radius, border: border),
               child: Center(

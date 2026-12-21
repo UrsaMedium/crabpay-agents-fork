@@ -3,28 +3,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 class AppLocalStorage {
-  static late final SharedPreferences _preferences;
+  static SharedPreferences? _preferences;
   static AppAuthUser? _tempUser;
 
+  static SharedPreferences get _prefs => _preferences!;
+
   static Future<void> init() async {
-    _preferences = await SharedPreferences.getInstance();
-    if (!_preferences.containsKey('tempUserId')) {
-      await _preferences.setString('tempUserId', Uuid().v4());
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey('tempUserId')) {
+      await prefs.setString('tempUserId', Uuid().v4());
     }
-    _tempUser = AppAuthUser(
-      id: _preferences.getString('tempUserId')!,
-      email: 'tempUser_id=${_preferences.getString('tempUserId')!}',
+    final tempUserId = prefs.getString('tempUserId')!;
+    final tempUser = AppAuthUser(
+      id: tempUserId,
+      email: 'tempUser_id=$tempUserId',
       isEmailVerified: false,
       isAnonymous: true,
       isAdmin: false,
       isLimbo: true,
     );
-    if (!_preferences.containsKey('cartItemIdsOnPayment')) {
-      await _preferences.setStringList('cartItemIdsOnPayment', []);
+    if (!prefs.containsKey('cartItemIdsOnPayment')) {
+      await prefs.setStringList('cartItemIdsOnPayment', []);
     }
-    if (!_preferences.containsKey('paymentLink')) {
-      await _preferences.setString('paymentLink', '');
+    if (!prefs.containsKey('paymentLink')) {
+      await prefs.setString('paymentLink', '');
     }
+
+    _tempUser = tempUser;
+    _preferences = prefs;
   }
 
   static AppAuthUser get tempUser {
@@ -32,18 +38,18 @@ class AppLocalStorage {
   }
 
   static Future<void> saveCartItemsOnPayment(List<String> cartItemIds) async {
-    await _preferences.setStringList('cartItemIdsOnPayment', cartItemIds);
+    await _prefs.setStringList('cartItemIdsOnPayment', cartItemIds);
   }
 
   static List<String>? getCartItemIdsOnPayment() {
-    return _preferences.getStringList('cartItemIdsOnPayment');
+    return _prefs.getStringList('cartItemIdsOnPayment');
   }
 
   static Future<void> savePaymentLink(String link) async {
-    await _preferences.setString('paymentLink', link);
+    await _prefs.setString('paymentLink', link);
   }
 
   static String? getPaymentLink() {
-    return _preferences.getString('paymentLink');
+    return _prefs.getString('paymentLink');
   }
 }

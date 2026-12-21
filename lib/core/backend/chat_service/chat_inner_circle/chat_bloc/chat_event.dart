@@ -16,6 +16,15 @@ class ChatEventInitializeThread extends ChatEvent {
   List<Object?> get props => [userId];
 }
 
+class ChatEventOpenThread extends ChatEvent {
+  final String threadId;
+  final String userId;
+  const ChatEventOpenThread({required this.threadId, required this.userId});
+
+  @override
+  List<Object?> get props => [threadId, userId];
+}
+
 class ChatEventSubscribeToMessages extends ChatEvent {
   final String threadId;
   const ChatEventSubscribeToMessages({required this.threadId});

@@ -2,6 +2,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/driver/register_view_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/register_view/material_register_view.dart';
@@ -87,9 +88,7 @@ class _RegisterViewDriverState extends State<RegisterViewDriver> {
             }
 
             void onBackButtonPressed() {
-              if (GoRouter.of(context).canPop()) {
-                context.pop();
-              }
+              safePopOrGo(context, AppRoutes.login.path);
             }
 
             void onCorrectingCredentials() {

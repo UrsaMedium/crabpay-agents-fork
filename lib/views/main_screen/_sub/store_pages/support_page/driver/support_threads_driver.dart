@@ -56,14 +56,19 @@ class _SupportThreadsDriverState extends State<SupportThreadsDriver> with Automa
 
   void _onThreadPressed(BuildContext context, SupportThreadItem thread) {
     if (!_authBloc.state.currentUser.hasActiveSession) return;
-    _initializeThread();
-    context.goNamed(AppRoutes.supportThread.name, extra: thread.title);
+    context.goNamed(
+      AppRoutes.supportThread.name,
+      pathParameters: {'threadId': thread.id},
+      extra: thread.title,
+    );
   }
 
   void _onStartChatPressed(BuildContext context) {
     if (!_authBloc.state.currentUser.hasActiveSession) return;
-    _initializeThread();
-    context.goNamed(AppRoutes.supportThread.name);
+    context.goNamed(
+      AppRoutes.supportThread.name,
+      pathParameters: {'threadId': _chatBloc.state.activeThread?.id ?? 'new'},
+    );
   }
 
   void _onRetry() {

@@ -32,6 +32,15 @@ class AppLayoutState extends Equatable {
   /// Safe area at the bottom of the screen (home indicator, navigation bar).
   final double bottomPadding;
 
+  /// Raw platform safe area at the left edge (landscape notch). The app root's
+  /// `SafeArea` already consumes left/right insets, so safe-padding getters do
+  /// not add these values again.
+  final double leftPadding;
+
+  /// Raw platform safe area at the right edge (landscape notch). See
+  /// [leftPadding] for the single-owner safe-area rule.
+  final double rightPadding;
+
   /// Height of the in-app top bar, derived from the capped width.
   final double appBarHeight;
 
@@ -66,6 +75,8 @@ class AppLayoutState extends Equatable {
     required this.largeFontSize,
     required this.topPadding,
     required this.bottomPadding,
+    required this.leftPadding,
+    required this.rightPadding,
     required this.appBarHeight,
     required this.appBarTopPadding,
     required this.navBarHeight,
@@ -82,11 +93,15 @@ class AppLayoutState extends Equatable {
     required double rawWidth,
     double topPadding = 0.0,
     double bottomPadding = 0.0,
+    double leftPadding = 0.0,
+    double rightPadding = 0.0,
     AppLayoutConfig config = const AppLayoutConfig(),
   }) {
     final double safeWidth = rawWidth.isFinite ? rawWidth.clamp(config.minWidth, config.maxWidth).toDouble() : config.minWidth;
-    final double safeTopPadding = topPadding > 0 ? topPadding : 0.0;
-    final double safeBottomPadding = bottomPadding > 0 ? bottomPadding : 0.0;
+    final double safeTopPadding = topPadding > 0 && topPadding.isFinite ? topPadding : 0.0;
+    final double safeBottomPadding = bottomPadding > 0 && bottomPadding.isFinite ? bottomPadding : 0.0;
+    final double safeLeftPadding = leftPadding > 0 && leftPadding.isFinite ? leftPadding : 0.0;
+    final double safeRightPadding = rightPadding > 0 && rightPadding.isFinite ? rightPadding : 0.0;
 
     final double appBarHeight = safeWidth * config.appBarHeightCoeff;
     final double appBarTopPadding = safeTopPadding + safeWidth * config.appBarTopPaddingCoeff;
@@ -98,13 +113,15 @@ class AppLayoutState extends Equatable {
       standardPadding: safeWidth * config.standardPaddingCoeff,
       screenEdgePadding: safeWidth * config.screenEdgePaddingCoeff,
       cornerRadius: safeWidth * config.cornerRadiusCoeff,
-      tinyFontSize: safeWidth * config.tinyFontCoeff,
-      smallFontSize: safeWidth * config.smallFontCoeff,
-      mediumFontSize: safeWidth * config.mediumFontCoeff,
-      bigFontSize: safeWidth * config.bigFontCoeff,
-      largeFontSize: safeWidth * config.largeFontCoeff,
+      tinyFontSize: (safeWidth * config.tinyFontCoeff).clamp(config.minTinyFontSize, double.infinity).toDouble(),
+      smallFontSize: (safeWidth * config.smallFontCoeff).clamp(config.minSmallFontSize, double.infinity).toDouble(),
+      mediumFontSize: (safeWidth * config.mediumFontCoeff).clamp(config.minMediumFontSize, double.infinity).toDouble(),
+      bigFontSize: (safeWidth * config.bigFontCoeff).clamp(config.minBigFontSize, double.infinity).toDouble(),
+      largeFontSize: (safeWidth * config.largeFontCoeff).clamp(config.minLargeFontSize, double.infinity).toDouble(),
       topPadding: safeTopPadding,
       bottomPadding: safeBottomPadding,
+      leftPadding: safeLeftPadding,
+      rightPadding: safeRightPadding,
       appBarHeight: appBarHeight,
       appBarTopPadding: appBarTopPadding,
       navBarHeight: navBarHeight,
@@ -156,6 +173,8 @@ class AppLayoutState extends Equatable {
     largeFontSize,
     topPadding,
     bottomPadding,
+    leftPadding,
+    rightPadding,
     appBarHeight,
     appBarTopPadding,
     navBarHeight,

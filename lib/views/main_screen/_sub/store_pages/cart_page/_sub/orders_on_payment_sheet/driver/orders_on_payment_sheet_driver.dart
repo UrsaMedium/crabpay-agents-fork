@@ -1,3 +1,5 @@
+import 'package:crabpay/core/app_routes/app_routes.dart';
+import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
@@ -12,7 +14,6 @@ import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class OrdersOnPaymentSheetDriver extends StatefulWidget {
   const OrdersOnPaymentSheetDriver({super.key});
@@ -41,7 +42,7 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
   void _onPaymentLinkPressed(BuildContext context, String? link) {
     if (link != null) {
       context.read<PaymentBloc>().add(PaymentEventReturnToProvider(link: link));
-      context.pop();
+      safePopOrGo(context, AppRoutes.cart.path);
     }
   }
 
@@ -61,7 +62,7 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
 
   void _onOrderDelete(BuildContext context, PendingOrder order) async {
     context.read<CartBloc>().add(CartEventDeleteOrder(userId: context.read<AuthBloc>().state.currentUser.id, order: order));
-    context.pop();
+    safePopOrGo(context, AppRoutes.cart.path);
   }
 
   @override

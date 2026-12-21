@@ -7,7 +7,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Raw metrics read from the platform: logical window width plus the safe area
 /// insets reported by Flutter.
-typedef AppLayoutMetricsSnapshot = ({double width, double topPadding, double bottomPadding});
+typedef AppLayoutMetricsSnapshot = ({
+  double width,
+  double topPadding,
+  double bottomPadding,
+  double leftPadding,
+  double rightPadding,
+});
 
 /// Global source of layout boundaries, paddings, corner radii and font sizes.
 ///
@@ -33,10 +39,25 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
 
   /// Recalculates the state from explicit values, useful for tests and for
   /// container-scoped overrides.
-  void updateMetrics({required double rawWidth, double topPadding = 0.0, double bottomPadding = 0.0}) {
+  void updateMetrics({
+    required double rawWidth,
+    double topPadding = 0.0,
+    double bottomPadding = 0.0,
+    double leftPadding = 0.0,
+    double rightPadding = 0.0,
+  }) {
     if (isClosed || !rawWidth.isFinite || rawWidth <= 0) return;
 
-    emit(AppLayoutState.fromMetrics(rawWidth: rawWidth, topPadding: topPadding, bottomPadding: bottomPadding, config: config));
+    emit(
+      AppLayoutState.fromMetrics(
+        rawWidth: rawWidth,
+        topPadding: topPadding,
+        bottomPadding: bottomPadding,
+        leftPadding: leftPadding,
+        rightPadding: rightPadding,
+        config: config,
+      ),
+    );
   }
 
   /// Reads the current platform metrics and emits them if they changed.
@@ -44,7 +65,13 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
     final AppLayoutMetricsSnapshot? metrics = _metricsReader();
     if (metrics == null) return;
 
-    updateMetrics(rawWidth: metrics.width, topPadding: metrics.topPadding, bottomPadding: metrics.bottomPadding);
+    updateMetrics(
+      rawWidth: metrics.width,
+      topPadding: metrics.topPadding,
+      bottomPadding: metrics.bottomPadding,
+      leftPadding: metrics.leftPadding,
+      rightPadding: metrics.rightPadding,
+    );
   }
 
   @override
@@ -68,6 +95,8 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
       rawWidth: metrics.width,
       topPadding: metrics.topPadding,
       bottomPadding: metrics.bottomPadding,
+      leftPadding: metrics.leftPadding,
+      rightPadding: metrics.rightPadding,
       config: config,
     );
   }
@@ -92,7 +121,13 @@ class AppLayoutCubit extends Cubit<AppLayoutState> with WidgetsBindingObserver {
     if (!width.isFinite || width <= 0) return null;
 
     final ViewPadding padding = view.viewPadding;
-    return (width: width, topPadding: padding.top / devicePixelRatio, bottomPadding: padding.bottom / devicePixelRatio);
+    return (
+      width: width,
+      topPadding: padding.top / devicePixelRatio,
+      bottomPadding: padding.bottom / devicePixelRatio,
+      leftPadding: padding.left / devicePixelRatio,
+      rightPadding: padding.right / devicePixelRatio,
+    );
   }
 
   static FlutterView? _currentView() {

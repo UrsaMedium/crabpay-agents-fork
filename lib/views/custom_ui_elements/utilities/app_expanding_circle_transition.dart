@@ -57,7 +57,7 @@ class AppExpandingCircleTransitionRoute {
     }
 
     final Offset tapPosition =
-        state.extra as Offset? ??
+        (state.extra is Offset ? state.extra as Offset : null) ??
         Offset(
           MediaQuery.sizeOf(context).width / 2,
           MediaQuery.sizeOf(context).height / 2,

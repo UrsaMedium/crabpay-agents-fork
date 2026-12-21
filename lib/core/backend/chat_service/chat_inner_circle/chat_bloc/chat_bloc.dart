@@ -13,6 +13,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   late final StreamSubscription<AppAuthUser> _authSubscription;
   final InnerChatHandler _chatHandler;
   StreamSubscription<List<ChatMessage>>? _messagesSubscription;
+  String? _inFlightThreadId;
   // String? threadId;
 
   ChatBloc({
@@ -114,6 +115,70 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           state.copyWith(status: ChatStates.error, errorMessage: e.toString()),
         );
         rethrow;
+      }
+    });
+
+    // Open Thread by ID ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    on<ChatEventOpenThread>((event, emit) async {
+      final requestedThreadId = event.threadId;
+      final isRealThreadId = requestedThreadId.isNotEmpty && requestedThreadId != 'new' && requestedThreadId != 'support';
+
+      if (!isRealThreadId) {
+        if (state.activeThread != null) {
+          if (!state.isSubscribed) {
+            add(ChatEventSubscribeToMessages(threadId: state.activeThread!.id));
+          }
+          return;
+        }
+        if (state.status == ChatStates.loading) return;
+        add(ChatEventInitializeThread(userId: event.userId));
+        return;
+      }
+
+      if (state.activeThread?.id == requestedThreadId) {
+        if (!state.isSubscribed) {
+          add(ChatEventSubscribeToMessages(threadId: requestedThreadId));
+        }
+        return;
+      }
+
+      if (state.status == ChatStates.loading || _inFlightThreadId == requestedThreadId) return;
+      _inFlightThreadId = requestedThreadId;
+
+      emit(
+        const ChatState(
+          status: ChatStates.loading,
+          isSubscribed: false,
+        ),
+      );
+
+      try {
+        final thread = await _chatHandler.getThreadById(threadId: requestedThreadId);
+
+        if (thread != null) {
+          emit(
+            state.copyWith(
+              activeThread: thread,
+              status: ChatStates.threadInitialized,
+            ),
+          );
+          add(ChatEventSubscribeToMessages(threadId: thread.id));
+        } else {
+          emit(
+            const ChatState(
+              status: ChatStates.error,
+              errorMessage: 'Could not open chat thread.',
+            ),
+          );
+        }
+      } catch (e) {
+        emit(
+          ChatState(status: ChatStates.error, errorMessage: e.toString()),
+        );
+      } finally {
+        if (_inFlightThreadId == requestedThreadId) {
+          _inFlightThreadId = null;
+        }
       }
     });
 

@@ -75,6 +75,8 @@ class MaterialChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = context.appColorScheme;
+    final Color foreground = isMe ? scheme.onPrimary : scheme.onSecondary;
     return Padding(
       padding: EdgeInsets.only(
         bottom: layout.bottomMargin,
@@ -85,7 +87,7 @@ class MaterialChatBubble extends StatelessWidget {
         alignment: isMe ? AlignmentGeometry.centerRight : AlignmentGeometry.centerLeft,
         child: Container(
           decoration: BoxDecoration(
-            color: isMe ? context.appColorScheme.primary : context.appColorScheme.secondary,
+            color: isMe ? scheme.primary : scheme.secondary,
             borderRadius: .circular(layout.cornerRadius),
           ),
           child: Padding(
@@ -96,18 +98,18 @@ class MaterialChatBubble extends StatelessWidget {
               spacing: layout.wrapSpacing,
               runSpacing: layout.wrapRunSpacing,
               children: [
-                Text(
+                SelectableText(
                   content,
                   textAlign: .left,
                   style: TextStyle(
                     fontSize: layout.textFontSize,
-                    color: isMe ? context.appColorScheme.onPrimary : context.appColorScheme.onSecondary,
+                    color: foreground,
                   ),
                 ),
                 Text(
-                  '${createdAt.hour}:${createdAt.minute}',
+                  '${createdAt.hour}:${createdAt.minute.toString().padLeft(2, '0')}',
                   style: TextStyle(
-                    color: context.appColorScheme.onPrimary,
+                    color: foreground,
                     fontSize: layout.timestampFontSize,
                   ),
                 ),
@@ -115,7 +117,7 @@ class MaterialChatBubble extends StatelessWidget {
                   Text(
                     '◴',
                     style: TextStyle(
-                      color: context.appColorScheme.onPrimary,
+                      color: foreground,
                       fontSize: layout.sendingFontSize,
                     ),
                   ),
