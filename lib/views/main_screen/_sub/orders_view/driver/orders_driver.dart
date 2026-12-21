@@ -136,12 +136,14 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   void _onPageSelected(int index) async {
     _ordersViewCubit.setSyncingState(true);
     _ordersViewCubit.setPage(index);
-    await _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-    if (mounted) {
+    if (_pageController.hasClients) {
+      await _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+    if (mounted && !_ordersViewCubit.isClosed) {
       _ordersViewCubit.setSyncingState(false);
     }
   }

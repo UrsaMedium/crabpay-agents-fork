@@ -17,6 +17,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/color_generator.dart'
 class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
   final AuthInnerInterface _authInterface;
   late final StreamSubscription<AppAuthUser> _authSubscription;
+  final Set<String> _attemptedTintColorProductIds = <String>{};
   DatabaseBloc({
     required InnerDatabaseHandler databaseHandler,
     required AuthInnerInterface authInnerface,
@@ -31,6 +32,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       developer.log('--- DatabaseEventInitialize fired');
       developer.log('---');
       try {
+        _attemptedTintColorProductIds.clear();
         emit(state.copyWith(states: DatabaseStates.dbLoading));
         final products = await databaseHandler.fetchAllProducts();
         final featuredProductIds = await databaseHandler.fetchAllFeaturedProducts();
@@ -92,6 +94,7 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       developer.log('--- DatabaseEventFetchAllProductsForAdmin fired');
       developer.log('---');
       try {
+        _attemptedTintColorProductIds.clear();
         emit(state.copyWith(states: DatabaseStates.dbLoading));
         final products = await databaseHandler.fetchAllProducts();
         emit(
@@ -278,6 +281,10 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
       developer.log('---');
       developer.log('--- DatabaseEventGetProductCardTintColor fired');
       developer.log('---');
+      if (state.cachedProductImageDominantColor?.containsKey(event.product.id) == true ||
+          !_attemptedTintColorProductIds.add(event.product.id)) {
+        return;
+      }
       try {
         CachedNetworkImageProvider? cachedNetworkImageProvider = CachedNetworkImageProvider(
           ImageUrl.productSmall(event.product.imageUrl),
@@ -287,10 +294,9 @@ class DatabaseBloc extends Bloc<DatabaseEvent, DatabaseState> {
         );
         final colorInt = await futureOfColor;
         if (colorInt == null) return;
-        var oldMap = state.cachedProductImageDominantColor;
-        oldMap ??= {};
-        oldMap[event.product.id] = colorInt;
-        emit(state.copyWith(cachedProductImageDominantColor: oldMap));
+        final updatedMap = Map<String, int>.from(state.cachedProductImageDominantColor ?? const <String, int>{});
+        updatedMap[event.product.id] = colorInt;
+        emit(state.copyWith(cachedProductImageDominantColor: updatedMap));
       } catch (e, stackTrace) {
         developer.log(
           'Failed to extract tint color for product ${event.product.id}',

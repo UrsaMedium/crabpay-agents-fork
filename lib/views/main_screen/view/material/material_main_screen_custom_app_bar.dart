@@ -1,4 +1,3 @@
-import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
@@ -36,7 +35,7 @@ class MaterialMainScreenCustomAppBar extends StatelessWidget implements Preferre
       (cubit) => cubit.state.isLoggedIn,
     );
     final profileIconButtonKey = context.read<MainScreenCubit>().state.profileIconButtonKey;
-    final isOnline = context.select<ConnectionMonitorCubit, bool>(
+    final isOnline = context.select<MainScreenCubit, bool>(
       (cubit) => cubit.state.isOnline,
     );
     return Stack(

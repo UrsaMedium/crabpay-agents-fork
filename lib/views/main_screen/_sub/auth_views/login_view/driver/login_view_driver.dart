@@ -57,7 +57,11 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
         child: BlocListener<AuthBloc, AuthState>(
           listener: (context, authState) {
             if (authState is AuthStateLoggedIn) {
-              context.push(AppRoutes.home.path);
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.home.path);
+              }
             }
             if (authState is AuthStateLoggedOut) {
               if (authState.bloodyAuthException != null) {
@@ -97,11 +101,6 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
                     context.read<AuthBloc>().add(
                       AuthEventLogIn(email: email, password: password),
                     );
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(AppRoutes.home.path);
-                    }
                   },
                 );
               }

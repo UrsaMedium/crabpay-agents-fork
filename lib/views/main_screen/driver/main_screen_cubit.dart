@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
+import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_state.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -175,6 +176,7 @@ class MainScreenState extends Equatable {
   final bool isAdmin;
   final int userCartItemAmount;
   final bool isSyncingByNavBarTap;
+  final bool isOnline;
   final GlobalKey profileIconButtonKey;
   final int amountOfPendingOrders;
   final MainScreenLayout layout;
@@ -186,6 +188,7 @@ class MainScreenState extends Equatable {
     this.isLoggedIn = false,
     this.isAdmin = false,
     this.isSyncingByNavBarTap = false,
+    this.isOnline = true,
     required this.profileIconButtonKey,
     this.amountOfPendingOrders = 0,
     required this.layout,
@@ -196,8 +199,10 @@ class MainScreenState extends Equatable {
     AppLayoutState layout, {
     required GlobalKey profileIconButtonKey,
     int initialPage = 0,
+    bool isOnline = true,
   }) => MainScreenState(
     page: initialPage,
+    isOnline: isOnline,
     profileIconButtonKey: profileIconButtonKey,
     layout: MainScreenLayout.fromAppLayout(layout),
   );
@@ -209,6 +214,7 @@ class MainScreenState extends Equatable {
     bool? isLoggedIn,
     bool? isAdmin,
     bool? isSyncingByNavBarTap,
+    bool? isOnline,
     GlobalKey? profileIconButtonKey,
     int? amountOfPendingOrders,
     MainScreenLayout? layout,
@@ -220,6 +226,7 @@ class MainScreenState extends Equatable {
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       isAdmin: isAdmin ?? this.isAdmin,
       isSyncingByNavBarTap: isSyncingByNavBarTap ?? this.isSyncingByNavBarTap,
+      isOnline: isOnline ?? this.isOnline,
       profileIconButtonKey: profileIconButtonKey ?? this.profileIconButtonKey,
       amountOfPendingOrders: amountOfPendingOrders ?? this.amountOfPendingOrders,
       layout: layout ?? this.layout,
@@ -234,6 +241,7 @@ class MainScreenState extends Equatable {
     isLoggedIn,
     isAdmin,
     isSyncingByNavBarTap,
+    isOnline,
     amountOfPendingOrders,
     layout,
   ];
@@ -243,23 +251,28 @@ class MainScreenCubit extends Cubit<MainScreenState> {
   final AuthBloc _authBloc;
   final CartBloc _cartBloc;
   final AppLayoutCubit _appLayoutCubit;
+  final ConnectionMonitorCubit _connectionMonitorCubit;
   late final StreamSubscription _authSubscription;
   late final StreamSubscription _cartSubscription;
   late final StreamSubscription _layoutSubscription;
+  late final StreamSubscription _connectionSubscription;
   MainScreenCubit({
     required AuthBloc authBloc,
     required CartBloc cartBloc,
     required GlobalKey globalKey,
     required AppLayoutCubit layoutCubit,
+    required ConnectionMonitorCubit connectionMonitorCubit,
     int initialPage = 0,
   }) : _authBloc = authBloc,
        _cartBloc = cartBloc,
        _appLayoutCubit = layoutCubit,
+       _connectionMonitorCubit = connectionMonitorCubit,
        super(
          MainScreenState.fromLayout(
            layoutCubit.state,
            profileIconButtonKey: globalKey,
            initialPage: initialPage,
+           isOnline: connectionMonitorCubit.state.isOnline,
          ),
        ) {
     _authSubscription = _authBloc.stream.listen((authState) {
@@ -287,6 +300,9 @@ class MainScreenCubit extends Cubit<MainScreenState> {
     _layoutSubscription = _appLayoutCubit.stream.listen(
       (layoutState) => _syncLayout(layoutState),
     );
+    _connectionSubscription = _connectionMonitorCubit.stream.listen(
+      (connectionState) => emit(state.copyWith(isOnline: connectionState.isOnline)),
+    );
   }
 
   void _syncLayout(AppLayoutState layout) => emit(
@@ -308,6 +324,7 @@ class MainScreenCubit extends Cubit<MainScreenState> {
     _authSubscription.cancel();
     _cartSubscription.cancel();
     _layoutSubscription.cancel();
+    _connectionSubscription.cancel();
     return super.close();
   }
 }

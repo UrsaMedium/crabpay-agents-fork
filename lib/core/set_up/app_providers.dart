@@ -1,7 +1,6 @@
 import 'package:crabpay/core/app_services/app_lifecycle.dart';
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/inner_connection_monitor.dart';
-import 'package:crabpay/core/backend/connection_monitoring/outer_monitor/connection_monitor_to_supabase_at_regred.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/inner_database_handler.dart';
@@ -45,10 +44,7 @@ class AppProviders extends StatelessWidget {
           create: (_) => getIt<PaymentOuterHandler>(),
         ),
         RepositoryProvider<InnerConnectionMonitor>(
-          create: (context) => ConnectionMonitorToSupabaseAtRegred(
-            appLifecycleService: getIt<AppLifecycleService>(),
-          ),
-          dispose: (repo) => repo.dispose(),
+          create: (_) => getIt<InnerConnectionMonitor>(),
         ),
       ],
       child: MultiBlocProvider(

@@ -40,17 +40,22 @@ class _MaterialStoreSearchBarDriverState extends State<MaterialStoreSearchBarDri
 
       _keyboardDetectionController!.registerCallback((state) {
         if (_keyBoardEventCanBeTriggered && _keyboardState == KeyboardState.hiding) {
-          _keyBoardEventCanBeTriggered = false;
-          _universalController.clear();
-          setState(() {
-            _isSearchOpen = false;
-          });
-          widget.onSearchSubmitedCallBack([]);
+          _onCloseSearch();
         }
         return true;
       });
     }
     super.initState();
+  }
+
+  void _onCloseSearch() {
+    _keyBoardEventCanBeTriggered = false;
+    _universalController.clear();
+    if (!mounted) return;
+    setState(() {
+      _isSearchOpen = false;
+    });
+    widget.onSearchSubmitedCallBack([]);
   }
 
   @override

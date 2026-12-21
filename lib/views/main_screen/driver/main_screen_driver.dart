@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/core/backend/connection_monitoring/inner_monitor/connection_monitor_cubit.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_event.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
@@ -39,6 +40,7 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
       authBloc: context.read<AuthBloc>(),
       cartBloc: context.read<CartBloc>(),
       layoutCubit: context.read<AppLayoutCubit>(),
+      connectionMonitorCubit: context.read<ConnectionMonitorCubit>(),
       initialPage: widget.navigationShell.currentIndex,
     );
     super.initState();
