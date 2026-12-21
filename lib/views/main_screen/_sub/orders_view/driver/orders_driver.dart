@@ -14,7 +14,6 @@ import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/deliver
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/delivery_pages/material_not_delivered_orders_page.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/main_orders_view/material_orders_view.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
-import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/search/material_searched_orders_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -212,7 +211,9 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
 
   void _onBackButtonPressed(BuildContext context) {
     context.read<CartBloc>().add(CartEventFlushOrders());
-    safePopOrGo(context, AppRoutes.home.path);
+    if (context.canPop()) {
+      context.pop();
+    }
   }
 
   void _onSupportSendMessagePressed(BuildContext context, String message) {
@@ -243,7 +244,7 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
         if (didPop) {
           return;
         }
-        _onBackButtonPressed(context);
+        !Navigator.of(context).canPop() ? context.go(AppRoutes.home.path) : context.pop();
       },
       child: BlocProvider.value(
         value: _ordersViewCubit,

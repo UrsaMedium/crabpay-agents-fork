@@ -28,8 +28,7 @@ class BottomSheetPage<T> extends Page<T> {
       isScrollControlled: isScrollControlled,
       showDragHandle: showDragHandle,
       useSafeArea: useSafeArea,
-      backgroundColor: backgroundColor ?? Colors.transparent,
-      constraints: const BoxConstraints(maxWidth: 600),
+      backgroundColor: Colors.transparent,
       settings: this,
     );
   }

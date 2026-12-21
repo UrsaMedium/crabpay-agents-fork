@@ -4,7 +4,6 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/image_provider.dart';
-import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_shimering_place_holder.dart';
@@ -39,30 +38,12 @@ class ProductCardSmallDriver extends StatefulWidget {
 class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
   late final ProductCardCubit _productCardCubit;
 
-  void _requestTintIfNeeded() {
-    final cached = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id];
-    if (cached == null) {
-      context.read<DatabaseBloc>().add(
-        DatabaseEventGetProductCardTintColor(product: widget.product),
-      );
-    }
-  }
-
   @override
   void initState() {
     _productCardCubit = ProductCardCubit(
       layoutCubit: context.read<AppLayoutCubit>(),
     );
-    _requestTintIfNeeded();
     super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant ProductCardSmallDriver oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.product.id != widget.product.id) {
-      _requestTintIfNeeded();
-    }
   }
 
   @override
@@ -83,16 +64,17 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
           final cardTintColor = context.select<DatabaseBloc, int?>(
             (cubit) => cubit.state.cachedProductImageDominantColor?[widget.product.id],
           );
-          final isEn = context.select<GlobalLanguageCubit, bool>(
-            (cubit) => cubit.state.isEn,
-          );
-          final prefix = '${widget.product.id}-';
-          final finalTag = widget.tag.startsWith(prefix) ? widget.tag : '$prefix${widget.tag}';
+          if (cardTintColor == null) {
+            context.read<DatabaseBloc>().add(
+              DatabaseEventGetProductCardTintColor(product: widget.product),
+            );
+          }
+          final finalTag = '${widget.product.id}-${widget.tag}';
           return _MaterialProductCardSmall(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
-            description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
+            description: widget.product.descriptionRu,
             tag: finalTag,
             width: widget.width,
             margin: widget.margin,
@@ -195,7 +177,7 @@ class _MaterialProductCardSmall extends StatelessWidget {
                           maxLines: 1,
                           overflow: .ellipsis,
                           style: TextStyle(
-                            fontSize: math.max(11.0, width / 8),
+                            fontSize: width / 8,
                             fontWeight: .w700,
                             color: context.appColorScheme.onPrimaryContainer,
                           ),

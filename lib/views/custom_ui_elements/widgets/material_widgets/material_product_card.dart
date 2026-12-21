@@ -38,9 +38,6 @@ class MaterialProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageSize = math.max(0.0, width - layout.imagePadding * 2);
     final imageCornerRadius = math.max(0.0, cornerRadius - layout.imagePadding);
-    final titleFont = math.max(13.0, width / 8);
-    final descriptionFont = math.max(12.0, width / 12);
-    final priceFont = math.max(13.0, width / 10);
     return SizedBox(
       height: width * 1.6 + 2,
       width: width,
@@ -100,21 +97,23 @@ class MaterialProductCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(
-                      fontSize: titleFont,
+                      fontSize: width / 8,
                       fontWeight: .w700,
                       color: context.appColorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
-                Flexible(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
+                  child: SizedBox(
+                    // Always reserve exactly two lines: (width / 12) * 1.2 * 2.
+                    height: width / 5,
                     child: Text(
                       description,
                       maxLines: 2,
                       overflow: .ellipsis,
                       style: TextStyle(
-                        fontSize: descriptionFont,
+                        fontSize: width / 12,
                         height: 1.2,
                         fontWeight: .w400,
                         color: context.appColorScheme.onSurface.withValues(
@@ -134,7 +133,7 @@ class MaterialProductCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: TextStyle(
-                      fontSize: priceFont,
+                      fontSize: width / 10,
                       fontWeight: .w900,
                       color: context.appColorScheme.onSurface,
                     ),

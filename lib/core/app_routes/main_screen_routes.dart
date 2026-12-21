@@ -16,22 +16,16 @@ final List<RouteBase> mainScreenShellRoutes = [
   GoRoute(
     path: AppRoutes.profileSheet.path,
     name: AppRoutes.profileSheet.name,
-    redirect: (context, state) =>
-        (GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isEmpty ?? true) ? AppRoutes.home.path : null,
     pageBuilder: (context, state) => buildAppSheetPage(key: state.pageKey, child: const ProfileSheetDriver()),
   ),
   GoRoute(
     path: AppRoutes.settingsSheet.path,
     name: AppRoutes.settingsSheet.name,
-    redirect: (context, state) =>
-        (GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isEmpty ?? true) ? AppRoutes.home.path : null,
     pageBuilder: (context, state) => buildAppSheetPage(key: state.pageKey, child: const SettingsSheetDriver()),
   ),
   GoRoute(
     path: AppRoutes.itemsOnPaymentSheet.path,
     name: AppRoutes.itemsOnPaymentSheet.name,
-    redirect: (context, state) =>
-        (GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.isEmpty ?? true) ? AppRoutes.cart.path : null,
     pageBuilder: (context, state) => buildAppSheetPage(
       key: state.pageKey,
       child: const OrdersOnPaymentSheetDriver(),
@@ -96,11 +90,9 @@ final List<RouteBase> mainScreenShellRoutes = [
               GoRoute(
                 path: AppRoutes.supportThread.path,
                 name: AppRoutes.supportThread.name,
-                builder: (context, state) {
-                  final threadId = state.pathParameters['threadId'] ?? '';
-                  final threadTitle = state.extra is String ? state.extra as String : null;
-                  return SupportPageDriver(threadId: threadId, threadTitle: threadTitle);
-                },
+                builder: (context, state) => SupportPageDriver(
+                  threadTitle: state.extra as String?,
+                ),
               ),
             ],
           ),

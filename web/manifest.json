@@ -3,9 +3,10 @@
     "short_name": "CrabPay",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FFF8F6",
-    "theme_color": "#B3261E",
+    "background_color": "#0175C2",
+    "theme_color": "#0175C2",
     "description": "CrabPay storefront and admin app.",
+    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {

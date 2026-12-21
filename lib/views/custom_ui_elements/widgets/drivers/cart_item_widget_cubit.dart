@@ -72,16 +72,14 @@ class CartItemWidgetLayout extends Equatable {
     final double screenEdgePadding = math.max(0.0, layout.screenEdgePadding);
     final double padding = math.max(0.0, layout.standardPadding);
     final double innerPadding = padding * 1.5;
-    final double deleteButtonSize = math.min(56.0, math.max(48.0, layout.appBarHeight));
-    final double imageSize = math.max(48.0, layout.width * 0.138);
-    final double imageCornerRadius = math.min(layout.width * 0.1, imageSize / 2);
+    final double deleteButtonSize = math.max(48.0, layout.appBarHeight);
 
     return CartItemWidgetLayout(
       horizontalPadding: screenEdgePadding,
-      cornerRadius: math.max(0.0, layout.cornerRadius) * 2,
+      cornerRadius: math.max(0.0, layout.cornerRadius)*2,
       innerPadding: innerPadding,
-      imageSize: imageSize,
-      imageCornerRadius: imageCornerRadius,
+      imageSize: math.max(0.0, layout.width * 0.138),
+      imageCornerRadius: layout.width * 0.1,
       textPadding: EdgeInsets.symmetric(horizontal: screenEdgePadding, vertical: padding / 2),
       titleFontSize: layout.mediumFontSize,
       priceFontSize: layout.smallFontSize,

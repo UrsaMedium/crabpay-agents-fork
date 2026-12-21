@@ -8,6 +8,5 @@ Future<bool?> showOnDatabaseItemDelete(BuildContext context) {
     title: context.l10n.deleteConfirmation,
     message: context.l10n.deleteItemWarning,
     optionBuilder: () => {context.l10n.delete: true, context.l10n.cancel: false},
-    barrierDismissible: false,
   ).then((onValue) => onValue ?? false);
 }

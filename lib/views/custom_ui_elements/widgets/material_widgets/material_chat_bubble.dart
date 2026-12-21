@@ -75,8 +75,6 @@ class MaterialChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = context.appColorScheme;
-    final Color foreground = isMe ? scheme.onPrimary : scheme.onSecondary;
     return Padding(
       padding: EdgeInsets.only(
         bottom: layout.bottomMargin,
@@ -87,7 +85,7 @@ class MaterialChatBubble extends StatelessWidget {
         alignment: isMe ? AlignmentGeometry.centerRight : AlignmentGeometry.centerLeft,
         child: Container(
           decoration: BoxDecoration(
-            color: isMe ? scheme.primary : scheme.secondary,
+            color: isMe ? context.appColorScheme.primary : context.appColorScheme.secondary,
             borderRadius: .circular(layout.cornerRadius),
           ),
           child: Padding(
@@ -98,18 +96,18 @@ class MaterialChatBubble extends StatelessWidget {
               spacing: layout.wrapSpacing,
               runSpacing: layout.wrapRunSpacing,
               children: [
-                SelectableText(
+                Text(
                   content,
                   textAlign: .left,
                   style: TextStyle(
                     fontSize: layout.textFontSize,
-                    color: foreground,
+                    color: isMe ? context.appColorScheme.onPrimary : context.appColorScheme.onSecondary,
                   ),
                 ),
                 Text(
-                  '${createdAt.hour}:${createdAt.minute.toString().padLeft(2, '0')}',
+                  '${createdAt.hour}:${createdAt.minute}',
                   style: TextStyle(
-                    color: foreground,
+                    color: context.appColorScheme.onPrimary,
                     fontSize: layout.timestampFontSize,
                   ),
                 ),
@@ -117,7 +115,7 @@ class MaterialChatBubble extends StatelessWidget {
                   Text(
                     '◴',
                     style: TextStyle(
-                      color: foreground,
+                      color: context.appColorScheme.onPrimary,
                       fontSize: layout.sendingFontSize,
                     ),
                   ),

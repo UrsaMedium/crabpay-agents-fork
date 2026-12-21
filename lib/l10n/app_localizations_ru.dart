@@ -101,7 +101,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get registrationFailed => 'Ошибка регистрации';
 
   @override
-  String get registerToBuy => 'Зарегистрируйтесь для покупки';
+  String get registerToBuy => 'Регистрация для покупок';
 
   @override
   String get email => 'Email*';
@@ -707,91 +707,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
-
-  @override
-  String get crabPayTitle => 'CrabPay';
-
-  @override
-  String get pageNotFound => 'Страница не найдена';
-
-  @override
-  String get goHome => 'На главную';
-
-  @override
-  String get copy => 'Копировать';
-
-  @override
-  String get copied => 'Скопировано';
-
-  @override
-  String get refresh => 'Обновить';
-
-  @override
-  String get copyLink => 'Копировать ссылку';
-
-  @override
-  String get openPaymentPage => 'Открыть страницу оплаты';
-
-  @override
-  String get paymentPopupBlocked => 'Браузер заблокировал окно оплаты. Откройте его кнопкой ниже.';
-
-  @override
-  String get startupErrorTitle => 'Не удалось запустить приложение';
-
-  @override
-  String get startupErrorRetry => 'Попробовать снова';
-
-  @override
-  String get emptySearchResults => 'Заказы не найдены';
-
-  @override
-  String get resetEmailSent => 'Инструкции по сбросу отправлены на ваш email';
-
-  @override
-  String get failedToLoadData => 'Не удалось загрузить данные';
-
-  @override
-  String get fieldCannotBeEmpty => 'Поле не может быть пустым';
-
-  @override
-  String get deleteItem => 'Удалить товар';
-
-  @override
-  String get languageRussian => 'Русский';
-
-  @override
-  String get languageEnglish => 'Английский';
-
-  @override
-  String get loading => 'Загрузка';
-
-  @override
-  String get couldNotOpenLink => 'Не удалось открыть ссылку';
-
-  @override
-  String get showPassword => 'Показать пароль';
-
-  @override
-  String get hidePassword => 'Скрыть пароль';
-
-  @override
-  String get navHome => 'Главная';
-
-  @override
-  String get navStore => 'Магазин';
-
-  @override
-  String get navCart => 'Корзина';
-
-  @override
-  String get navSupport => 'Поддержка';
-
-  @override
-  String get settings => 'Настройки';
-
-  @override
-  String get profile => 'Профиль';
-
-  @override
-  String get crabPayBrand => '🦀 Crab Pay';
 }

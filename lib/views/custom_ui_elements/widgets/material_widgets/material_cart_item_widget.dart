@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/image_provider.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
-import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
@@ -33,43 +32,24 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
   late final CartItemWidgetCubit _cartItemWidgetCubit;
   bool _isExpanded = false;
   String details = '';
-
-  String _buildDetails(CartItem item) {
-    final buffer = StringBuffer();
-    for (final key in item.purchaseData.keys) {
-      buffer.writeln('$key: ${item.purchaseData[key]}');
-    }
-    return buffer.toString().trimRight();
-  }
-
-  void _requestTintIfNeeded() {
-    final cached = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id];
-    if (cached == null) {
-      context.read<DatabaseBloc>().add(
-        DatabaseEventGetProductCardTintColor(product: widget.product),
-      );
-    }
-  }
+  late final Color? surfaceTintColor;
 
   @override
   void initState() {
     _cartItemWidgetCubit = CartItemWidgetCubit(
       layoutCubit: context.read<AppLayoutCubit>(),
     );
-    details = _buildDetails(widget.cartItem);
-    _requestTintIfNeeded();
-    super.initState();
-  }
+    for (var key in widget.cartItem.purchaseData.keys) {
+      details += '$key: ${widget.cartItem.purchaseData[key]}\n';
+    }
+    details = details.trimRight();
 
-  @override
-  void didUpdateWidget(covariant CartItemWidgetDriver oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.cartItem != widget.cartItem) {
-      details = _buildDetails(widget.cartItem);
-    }
-    if (oldWidget.product.id != widget.product.id) {
-      _requestTintIfNeeded();
-    }
+    surfaceTintColor = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id] == null
+        ? null
+        : Color(
+            context.read<DatabaseBloc>().state.cachedProductImageDominantColor![widget.product.id]!,
+          );
+    super.initState();
   }
 
   @override
@@ -96,10 +76,6 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
           final isBeingDeleted = context.select<CartPageCubit, bool>(
             (cubit) => cubit.state.itemToDelete?.id == widget.cartItem.id,
           );
-          final tintValue = context.select<DatabaseBloc, int?>(
-            (bloc) => bloc.state.cachedProductImageDominantColor?[widget.product.id],
-          );
-          final surfaceTintColor = tintValue == null ? null : Color(tintValue);
           return MaterialCartItemWidget(
             cartItem: widget.cartItem,
             isBeingDeleted: isBeingDeleted,
@@ -157,109 +133,89 @@ class MaterialCartItemWidget extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              curve: Curves.easeInOutCubic,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  InkWell(
-                    onTap: setExpanded,
-                    child: Padding(
-                      padding: EdgeInsets.all(layout.innerPadding),
-                      child: Row(
-                        crossAxisAlignment: isExpanded ? .start : .center,
-                        children: [
-                          Container(
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(layout.imageCornerRadius),
-                            ),
-                            child: CachedNetworkImage(
-                              imageUrl: ImageUrl.productSmall(product.imageUrl),
-                              fit: .cover,
-                              height: layout.imageSize,
-                              width: layout.imageSize,
-                              errorWidget: (context, error, stackTrace) => Container(
-                                color: context.appColorScheme.onInverseSurface,
-                                alignment: Alignment.center,
-                                child: Text(context.l10n.emptyKey),
-                              ),
-                              placeholder: (context, url) => MaterialShimeringPlaceHolder(
-                                width: layout.imageSize,
-                                height: layout.imageSize,
-                                cornerRadius: layout.imageCornerRadius,
-                                color: context.appColorScheme.surfaceContainerHigh,
-                              ),
-                            ),
+            InkWell(
+              onTap: setExpanded,
+              child: Padding(
+                padding: EdgeInsets.all(layout.innerPadding),
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.topCenter,
+                  curve: Curves.easeInOutCubic,
+                  child: Row(
+                    crossAxisAlignment: isExpanded ? .start : .center,
+                    children: [
+                      Container(
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(layout.imageCornerRadius),
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: ImageUrl.productSmall(product.imageUrl),
+                          fit: .cover,
+                          height: layout.imageSize,
+                          width: layout.imageSize,
+                          errorWidget: (context, error, stackTrace) => Container(
+                            color: context.appColorScheme.onInverseSurface,
+                            alignment: Alignment.center,
+                            child: Text(context.l10n.emptyKey),
                           ),
-                          Expanded(
-                            child: Padding(
-                              padding: layout.textPadding,
-                              child: Column(
-                                crossAxisAlignment: .start,
-                                children: [
-                                  Text(
-                                    product.name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: layout.titleFontSize,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    formatRubPrice(cartItem.checkoutPrice),
-                                    style: TextStyle(
-                                      fontSize: layout.priceFontSize,
-                                      color: context.appColorScheme.primary,
-                                      fontWeight: .w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          placeholder: (context, url) => MaterialShimeringPlaceHolder(
+                            width: layout.imageSize,
+                            height: layout.imageSize,
+                            cornerRadius: layout.imageCornerRadius,
+                            color: context.appColorScheme.surfaceContainerHigh,
                           ),
-                          Container(
-                            margin: .only(
-                              right: layout.deleteButtonRightMargin,
-                              top: isExpanded ? layout.deleteButtonExpandedTopMargin : 0,
-                            ),
-                            height: layout.deleteButtonSize,
-                            width: layout.deleteButtonSize,
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              color: context.appColorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(layout.deleteButtonSize),
-                            ),
-                            child: IconButton(
-                              tooltip: context.l10n.deleteItem,
-                              iconSize: layout.deleteIconSize,
-                              padding: .all(0),
-                              onPressed: () => onACartItemDelete(cartItem),
-                              icon: Icon(
-                                Icons.delete_outline_rounded,
-                                color: context.appColorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (isExpanded && details.isNotEmpty)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(layout.innerPadding, 0, layout.innerPadding, layout.innerPadding),
-                      child: SelectableText(
-                        details,
-                        style: TextStyle(
-                          fontSize: layout.priceFontSize,
-                          color: context.appColorScheme.onSurfaceVariant,
                         ),
                       ),
-                    ),
-                ],
+                      Expanded(
+                        child: Padding(
+                          padding: layout.textPadding,
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              Text(
+                                product.name,
+                                style: TextStyle(fontSize: layout.titleFontSize),
+                              ),
+                              Text(
+                                '${cartItem.checkoutPrice}',
+                                style: TextStyle(
+                                  fontSize: layout.priceFontSize,
+                                  color: context.appColorScheme.primary,
+                                  fontWeight: .w600,
+                                ),
+                              ),
+                              if (isExpanded)
+                                Text(
+                                  details,
+                                  style: TextStyle(fontSize: layout.titleFontSize),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Container(
+                        margin: .only(
+                          right: layout.deleteButtonRightMargin,
+                          top: isExpanded ? layout.deleteButtonExpandedTopMargin : 0,
+                        ),
+                        height: layout.deleteButtonSize,
+                        width: layout.deleteButtonSize,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: context.appColorScheme.onPrimary,
+                          borderRadius: BorderRadius.circular(layout.deleteButtonSize),
+                        ),
+                        child: IconButton(
+                          iconSize: layout.deleteIconSize,
+                          padding: .all(0),
+                          onPressed: () => onACartItemDelete(cartItem),
+                          icon: Icon(Icons.delete_outline_rounded),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             if (isBeingDeleted)

@@ -3,7 +3,6 @@ import 'package:crabpay/core/backend/chat_service/chat_inner_circle/data_models/
 
 abstract class InnerChatHandler {
   Future<SupportThread?> getOrCreateThread({required String userId});
-  Future<SupportThread?> getThreadById({required String threadId});
   // Future<SupportThread?> getThread({required String userId});
   // Future<SupportThread?> createThread({required String userId});
   Stream<List<ChatMessage>> subscribeToMessages({required String threadId});

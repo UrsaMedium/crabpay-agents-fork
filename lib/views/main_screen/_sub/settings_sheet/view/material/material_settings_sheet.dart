@@ -27,80 +27,59 @@ class MaterialSettingsSheet extends StatelessWidget {
     final isEn = context.select<GlobalLanguageCubit, bool>(
       (bloc) => bloc.state.isEn,
     );
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
     return Center(
       heightFactor: 1.0,
       child: SizedBox(
         width: layout.sheetWidth,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: FrostedContainer(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(layout.topCornerRadius)),
-            color: context.appColorScheme.surfaceContainer,
-            constraints: BoxConstraints(minHeight: layout.sheetMinHeight),
-            padding: layout.contentPadding,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: .min,
-                mainAxisAlignment: .center,
+        child: FrostedContainer(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(layout.topCornerRadius)),
+          color: context.appColorScheme.surfaceContainer,
+          constraints: BoxConstraints(minHeight: layout.sheetMinHeight),
+          padding: layout.contentPadding,
+          child: Column(
+            mainAxisSize: .min,
+            mainAxisAlignment: .center,
+            children: [
+              Row(
+                mainAxisAlignment: .spaceBetween,
                 children: [
-                  Container(
-                    width: 36,
-                    height: 4,
-                    margin: EdgeInsets.only(bottom: layout.rowSpacing),
-                    decoration: BoxDecoration(
-                      color: context.appColorScheme.onSurfaceVariant.withValues(alpha: .4),
-                      borderRadius: BorderRadius.circular(2),
+                  Expanded(
+                    child: Text(
+                      context.l10n.highGraphics,
+                      style: TextStyle(fontSize: layout.labelFontSize),
                     ),
                   ),
-                  MergeSemantics(
-                    child: Row(
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            context.l10n.highGraphics,
-                            style: TextStyle(fontSize: layout.labelFontSize),
-                          ),
-                        ),
-                        Semantics(
-                          label: context.l10n.highGraphics,
-                          toggled: highGraphics,
-                          child: Switch(
-                            value: highGraphics,
-                            onChanged: (value) => onGraphicsToggled(value),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: layout.rowSpacing),
-                  Row(
-                    mainAxisAlignment: .spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.turnOnEnglish,
-                          style: TextStyle(fontSize: layout.labelFontSize),
-                        ),
-                      ),
-                      LanguageSwitch(
-                        value: isEn,
-                        width: layout.switchWidth,
-                        height: layout.switchHeight,
-                        semanticLabel: context.l10n.turnOnEnglish,
-                        onChanged: (value) => onLangChange(value),
-                      ),
-                    ],
-                  ),
-                  Divider(
-                    height: layout.dividerHeight,
-                    thickness: layout.dividerThickness,
-                    color: context.appColorScheme.outline,
+                  Switch(
+                    value: highGraphics,
+                    onChanged: (value) => onGraphicsToggled(value),
                   ),
                 ],
               ),
-            ),
+              SizedBox(height: layout.rowSpacing),
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.turnOnEnglish,
+                      style: TextStyle(fontSize: layout.labelFontSize),
+                    ),
+                  ),
+                  LanguageSwitch(
+                    value: isEn,
+                    width: layout.switchWidth,
+                    height: layout.switchHeight,
+                    semanticLabel: context.l10n.turnOnEnglish,
+                    onChanged: (value) => onLangChange(value),
+                  ),
+                ],
+              ),
+              Divider(
+                height: layout.dividerHeight,
+                thickness: layout.dividerThickness,
+                color: context.appColorScheme.outline,
+              ),
+            ],
           ),
         ),
       ),

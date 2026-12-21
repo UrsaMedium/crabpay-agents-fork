@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:crabpay/core/extensions/l10n_extension.dart';
-import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/material_widgets/material_description_wrapper.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -208,40 +206,25 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
 
   String _trimUrl(String url) => url.replaceFirst(RegExp(r'[.,;:!?\)\]\}]+$'), '');
 
-  Future<void> _onTapLink(BuildContext context, String text, String? href, String title) async {
+  void _onTapLink(String text, String? href, String title) {
     if (href == null || href.trim().isEmpty) {
       return;
     }
     final String trimmedHref = href.trim();
     var uri = Uri.tryParse(trimmedHref);
     if (uri == null) {
-      if (context.mounted) {
-        showAppFeedback(context, context.l10n.couldNotOpenLink, isError: true);
-      }
       return;
     }
     if (!uri.hasScheme) {
       uri = Uri.tryParse('https://$trimmedHref');
       if (uri == null) {
-        if (context.mounted) {
-          showAppFeedback(context, context.l10n.couldNotOpenLink, isError: true);
-        }
         return;
       }
     }
     if (uri.scheme != 'http' && uri.scheme != 'https') {
       return;
     }
-    try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!launched && context.mounted) {
-        showAppFeedback(context, context.l10n.couldNotOpenLink, isError: true);
-      }
-    } catch (_) {
-      if (context.mounted) {
-        showAppFeedback(context, context.l10n.couldNotOpenLink, isError: true);
-      }
-    }
+    unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
   }
 
   @override
@@ -253,7 +236,7 @@ class _DescriptionWrapperDriverState extends State<DescriptionWrapperDriver> {
       containerRadius: widget.containerRadius,
       containerPadding: widget.containerPadding,
       paragraphSpacing: widget.paragraphSpacing,
-      onTapLink: (text, href, title) => unawaited(_onTapLink(context, text, href, title)),
+      onTapLink: _onTapLink,
     );
 
     if (kIsWeb) {

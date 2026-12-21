@@ -29,14 +29,6 @@ class AppLayoutConfig {
   final double bigFontCoeff;
   final double largeFontCoeff;
 
-  /// Minimum readable font sizes so very narrow windows never render 9-11px
-  /// text (accessibility and mobile-web readability floor).
-  final double minTinyFontSize;
-  final double minSmallFontSize;
-  final double minMediumFontSize;
-  final double minBigFontSize;
-  final double minLargeFontSize;
-
   /// Height of the in-app top bar.
   final double appBarHeightCoeff;
 
@@ -61,11 +53,6 @@ class AppLayoutConfig {
     this.mediumFontCoeff = 0.036,
     this.bigFontCoeff = 0.045,
     this.largeFontCoeff = 0.056,
-    this.minTinyFontSize = 11.0,
-    this.minSmallFontSize = 12.0,
-    this.minMediumFontSize = 14.0,
-    this.minBigFontSize = 16.0,
-    this.minLargeFontSize = 20.0,
     this.appBarHeightCoeff = 0.123,
     this.appBarTopPaddingCoeff = 0.005,
     this.navBarHeightCoeff = 0.144,

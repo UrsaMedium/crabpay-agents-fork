@@ -88,13 +88,11 @@ class MaterialDescriptionWrapper extends StatelessWidget {
               borderRadius: .circular(containerRadius),
             ),
             padding: containerPadding,
-            child: SelectionArea(
-              child: _DescriptionBlockText(
-                block: block,
-                baseStyle: _styleFor(block.kind, textTheme),
-                onTapLink: onTapLink,
-              ),
-            ),
+            child: _DescriptionBlockText(
+                    block: block,
+                    baseStyle: _styleFor(block.kind, textTheme),
+                    onTapLink: onTapLink,
+                  ),
           ),
       ],
     );
@@ -177,9 +175,9 @@ class _DescriptionBlockTextState extends State<_DescriptionBlockText> {
   static const TextStyle _strongStyle = TextStyle(fontWeight: FontWeight.bold);
   static const TextStyle _emStyle = TextStyle(fontStyle: FontStyle.italic);
   static const TextStyle _strikeStyle = TextStyle(decoration: TextDecoration.lineThrough);
+  static const TextStyle _linkStyle = TextStyle(color: Colors.blue);
 
-  TextStyle? _spanStyle(BuildContext context, DescriptionSpan span) {
-    final scheme = context.appColorScheme;
+  TextStyle? _spanStyle(DescriptionSpan span) {
     TextStyle? style = widget.baseStyle;
     if (span.isStrong) {
       style = style?.merge(_strongStyle) ?? _strongStyle;
@@ -191,20 +189,11 @@ class _DescriptionBlockTextState extends State<_DescriptionBlockText> {
       style = style?.merge(_strikeStyle) ?? _strikeStyle;
     }
     if (span.isCode) {
-      final TextStyle codeStyle = TextStyle(
-        fontFamily: 'monospace',
-        fontSize: widget.baseStyle?.fontSize,
-        backgroundColor: scheme.surfaceContainerHighest,
-      );
+      final TextStyle codeStyle = TextStyle(fontFamily: 'monospace', fontSize: widget.baseStyle?.fontSize);
       style = style?.merge(codeStyle) ?? codeStyle;
     }
     if (span.url != null) {
-      final TextStyle linkStyle = TextStyle(
-        color: scheme.primary,
-        decoration: TextDecoration.underline,
-        decorationColor: scheme.primary,
-      );
-      style = style?.merge(linkStyle) ?? linkStyle;
+      style = style?.merge(_linkStyle) ?? _linkStyle;
     }
     return style;
   }
@@ -219,9 +208,8 @@ class _DescriptionBlockTextState extends State<_DescriptionBlockText> {
       children.add(
         TextSpan(
           text: span.text,
-          semanticsLabel: span.url != null ? '${span.text} ${span.url}' : null,
           recognizer: recognizer,
-          style: _spanStyle(context, span),
+          style: _spanStyle(span),
         ),
       );
     }

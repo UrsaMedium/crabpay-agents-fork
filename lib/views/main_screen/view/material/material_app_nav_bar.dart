@@ -1,4 +1,3 @@
-import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_cubit.dart';
@@ -74,8 +73,6 @@ class MaterialAppNavBar extends StatelessWidget {
                     children: [
                       MaterialAppNavBarItem(
                         icon: Icons.home_outlined,
-                        activeIcon: Icons.home_rounded,
-                        label: context.l10n.navHome,
                         isSelected: currentIndex == 0,
                         onTap: () => onTap(0),
                         width: layout.navBarItemWidth,
@@ -83,8 +80,6 @@ class MaterialAppNavBar extends StatelessWidget {
                       ),
                       MaterialAppNavBarItem(
                         icon: Icons.storefront_outlined,
-                        activeIcon: Icons.storefront_rounded,
-                        label: context.l10n.navStore,
                         isSelected: currentIndex == 1,
                         onTap: () => onTap(1),
                         width: layout.navBarItemWidth,
@@ -100,7 +95,7 @@ class MaterialAppNavBar extends StatelessWidget {
                           );
                           return Badge(
                             alignment: .center,
-                            offset: const Offset(-16, 0),
+                            offset: Offset(-16, 0),
                             backgroundColor: context.appColorScheme.secondary,
                             textColor: context.appColorScheme.onSecondary,
                             label: Text(
@@ -109,7 +104,7 @@ class MaterialAppNavBar extends StatelessWidget {
                             isLabelVisible: pendingOrders > 0,
                             child: Badge(
                               alignment: .center,
-                              offset: const Offset(16, -20),
+                              offset: Offset(16, -20),
                               backgroundColor: context.appColorScheme.error,
                               textColor: context.appColorScheme.onError,
                               label: Text(
@@ -118,8 +113,6 @@ class MaterialAppNavBar extends StatelessWidget {
                               isLabelVisible: itemsCount > 0,
                               child: MaterialAppNavBarItem(
                                 icon: Icons.shopping_cart_checkout_rounded,
-                                activeIcon: Icons.shopping_cart_rounded,
-                                label: context.l10n.navCart,
                                 isSelected: currentIndex == 2,
                                 onTap: () => onTap(2),
                                 width: layout.navBarItemWidth,
@@ -131,8 +124,6 @@ class MaterialAppNavBar extends StatelessWidget {
                       ),
                       MaterialAppNavBarItem(
                         icon: Icons.support_agent_outlined,
-                        activeIcon: Icons.support_agent_rounded,
-                        label: context.l10n.navSupport,
                         isSelected: currentIndex == 3,
                         onTap: () => onTap(3),
                         width: layout.navBarItemWidth,
@@ -153,7 +144,6 @@ class MaterialAppNavBar extends StatelessWidget {
 class MaterialAppNavBarItem extends StatelessWidget {
   final IconData icon;
   final IconData? activeIcon;
-  final String label;
   final bool isSelected;
   final VoidCallback onTap;
   final double width;
@@ -162,7 +152,6 @@ class MaterialAppNavBarItem extends StatelessWidget {
     super.key,
     required this.icon,
     this.activeIcon,
-    required this.label,
     required this.isSelected,
     required this.onTap,
     required this.width,
@@ -171,29 +160,17 @@ class MaterialAppNavBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: label,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            mouseCursor: SystemMouseCursors.click,
-            onTap: onTap,
-            child: SizedBox(
-              width: width,
-              height: double.infinity,
-              child: Center(
-                child: Icon(
-                  isSelected ? (activeIcon ?? icon) : icon,
-                  color: isSelected ? context.appColorScheme.primary : context.appColorScheme.onSurface,
-                  size: iconSize,
-                ),
-              ),
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: width,
+        height: double.infinity,
+        child: Center(
+          child: Icon(
+            icon,
+            color: isSelected ? context.appColorScheme.primary : context.appColorScheme.onSurface,
+            size: iconSize,
           ),
         ),
       ),

@@ -15,16 +15,14 @@ class MaterialStaticPlaceHolder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          borderRadius: .circular(
-            cornerRadius ?? (width > height ? height * .1 : width * .1),
-          ),
-          color: color,
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: .circular(
+          cornerRadius ?? (width > height ? height * .1 : width * .1),
         ),
+        color: color,
       ),
     );
   }

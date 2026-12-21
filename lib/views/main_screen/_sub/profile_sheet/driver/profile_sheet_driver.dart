@@ -1,5 +1,3 @@
-import 'package:crabpay/core/app_routes/app_routes.dart';
-import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.dart';
@@ -9,6 +7,7 @@ import 'package:crabpay/views/main_screen/_sub/profile_sheet/view/material/mater
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileSheetDriver extends StatefulWidget {
   const ProfileSheetDriver({super.key});
@@ -36,7 +35,9 @@ class _ProfileSheetDriverState extends State<ProfileSheetDriver> {
 
   void _onSignOutPressed(BuildContext context) {
     context.read<AuthBloc>().add(AuthEventLogOut());
-    safePopOrGo(context, AppRoutes.home.path);
+    if (context.canPop()) {
+      context.pop();
+    }
   }
 
   @override

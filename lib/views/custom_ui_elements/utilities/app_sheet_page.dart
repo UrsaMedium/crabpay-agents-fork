@@ -11,7 +11,6 @@ Page<T> buildAppSheetPage<T>({
   bool showDragHandle = false,
   bool useSafeArea = false,
   bool isScrollControlled = true,
-  Color? backgroundColor,
 }) {
   return BottomSheetPage<T>(
     key: key,
@@ -19,6 +18,5 @@ Page<T> buildAppSheetPage<T>({
     showDragHandle: showDragHandle,
     useSafeArea: useSafeArea,
     isScrollControlled: isScrollControlled,
-    backgroundColor: backgroundColor,
   );
 }

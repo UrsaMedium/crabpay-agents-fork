@@ -3,7 +3,6 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
-import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/login_view/driver/login_view_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/login_view/material_login_view.dart';
@@ -51,7 +50,7 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
         if (didPop) {
           return;
         }
-        safePopOrGo(context, AppRoutes.home.path);
+        !Navigator.of(context).canPop() ? context.go(AppRoutes.home.path) : context.pop();
       },
       child: BlocProvider.value(
         value: _loginViewCubit,
@@ -102,7 +101,9 @@ class _LoginViewDriverState extends State<LoginViewDriver> {
               }
 
               void onBackButtonPressed() {
-                safePopOrGo(context, AppRoutes.home.path);
+                if (GoRouter.of(context).canPop()) {
+                  context.pop();
+                }
               }
 
               void onCorrectingCredentials() {

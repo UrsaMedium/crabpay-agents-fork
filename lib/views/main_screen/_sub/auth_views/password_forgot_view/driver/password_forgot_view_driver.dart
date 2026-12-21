@@ -1,5 +1,4 @@
 import 'package:crabpay/core/app_routes/app_routes.dart';
-import 'package:crabpay/core/app_routes/navigation_helpers.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
@@ -9,6 +8,7 @@ import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/m
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class PasswordForgotViewDriver extends StatefulWidget {
   static final routeName = AppRoutes.resetPassword.name;
@@ -68,7 +68,9 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
             }
 
             void onBackButtonPressed() {
-              safePopOrGo(context, AppRoutes.login.path);
+              if (GoRouter.of(context).canPop()) {
+                context.pop();
+              }
             }
 
             void onCorrectingCredentials() {

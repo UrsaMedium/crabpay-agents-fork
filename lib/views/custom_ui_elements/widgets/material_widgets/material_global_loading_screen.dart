@@ -1,4 +1,5 @@
-import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'dart:developer' as developer;
+
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/drivers/global_loading_screen_cubit.dart';
@@ -13,12 +14,16 @@ class GlobalLoadingScreen {
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
 
   void show() {
+    developer.log('loading is called');
     if (_isLoading.value) return;
+
     _isLoading.value = true;
   }
 
   void hide() {
+    developer.log('hiding is called');
     if (!_isLoading.value) return;
+
     _isLoading.value = false;
   }
 }
@@ -58,16 +63,17 @@ class _GlobalLoaderStackState extends State<GlobalLoaderStack> {
           final layout = context.select<GlobalLoadingScreenCubit, GlobalLoadingScreenLayout>(
             (cubit) => cubit.state.layout,
           );
-          return ValueListenableBuilder<bool>(
-            valueListenable: GlobalLoadingScreen()._isLoading,
-            builder: (context, loading, _) {
-              return Stack(
-                children: [
-                  ExcludeFocus(excluding: loading, child: widget.child),
-                  if (loading) _MaterialGlobalLoadingOverlay(layout: layout),
-                ],
-              );
-            },
+          return Stack(
+            children: [
+              widget.child,
+              ValueListenableBuilder(
+                valueListenable: GlobalLoadingScreen()._isLoading,
+                builder: (context, loading, _) {
+                  if (!loading) return const SizedBox.shrink();
+                  return _MaterialGlobalLoadingOverlay(layout: layout);
+                },
+              ),
+            ],
           );
         },
       ),
@@ -82,29 +88,25 @@ class _MaterialGlobalLoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AbsorbPointer(
-      absorbing: true,
-      child: Stack(
-        children: [
-          ModalBarrier(
-            dismissible: false,
-            color: context.appColorScheme.primary,
-          ),
-          Center(
-            child: SizedBox(
-              width: layout.indicatorSize,
-              height: layout.indicatorSize,
-              child: CircularProgressIndicator(
-                semanticsLabel: context.l10n.loading,
-                strokeWidth: layout.indicatorStrokeWidth,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  context.appColorScheme.onPrimary,
-                ),
+    return Stack(
+      children: [
+        ModalBarrier(
+          dismissible: false,
+          color: context.appColorScheme.primary,
+        ),
+        Center(
+          child: SizedBox(
+            width: layout.indicatorSize,
+            height: layout.indicatorSize,
+            child: CircularProgressIndicator(
+              strokeWidth: layout.indicatorStrokeWidth,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.appColorScheme.onPrimary,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

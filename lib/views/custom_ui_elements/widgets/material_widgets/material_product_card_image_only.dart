@@ -27,47 +27,35 @@ class ProductCardImageOnly extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = cornerRadius ?? (width > height ? height * .1 : width * .1);
-    final prefix = '${product.id}-';
-    final heroTag = tag.startsWith(prefix) ? tag : '$prefix$tag';
-    return Padding(
-      padding: .symmetric(horizontal: margin),
-      child: SizedBox(
+    final heroTag = '${product.id}-$tag';
+    return GestureDetector(
+      onTap: () => globalOpenProductCardCallBack(
+        context: context,
+        productId: product.id,
+        tag: heroTag,
+      ),
+      child: Container(
+        margin: .symmetric(horizontal: margin),
         height: height,
         width: width,
-        child: Semantics(
-          button: true,
-          label: product.name,
-          child: Material(
-            color: context.appColorScheme.surfaceContainer,
-            borderRadius: .circular(radius),
-            clipBehavior: .antiAlias,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(radius),
-              mouseCursor: SystemMouseCursors.click,
-              onTap: () => globalOpenProductCardCallBack(
-                context: context,
-                productId: product.id,
-                tag: heroTag,
-              ),
-              child: Hero(
-                tag: heroTag,
-                createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                child: CachedNetworkImage(
-                  imageUrl: ImageUrl.productSmall(product.imageUrl),
-                  fit: .cover,
-                  errorWidget: (context, error, stackTrace) => Container(
-                    color: context.appColorScheme.onInverseSurface,
-                    alignment: Alignment.center,
-                    child: Text(context.l10n.emptyKey),
-                  ),
-                  placeholder: (context, url) => MaterialShimeringPlaceHolder(
-                    width: width,
-                    height: height,
-                    cornerRadius: radius,
-                    color: context.appColorScheme.surfaceContainerHigh,
-                  ),
-                ),
-              ),
+        decoration: BoxDecoration(borderRadius: .circular(radius)),
+        clipBehavior: .antiAlias,
+        child: Hero(
+          tag: heroTag,
+          createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+          child: CachedNetworkImage(
+            imageUrl: ImageUrl.productSmall(product.imageUrl),
+            fit: .cover,
+            errorWidget: (context, error, stackTrace) => Container(
+              color: context.appColorScheme.onInverseSurface,
+              alignment: Alignment.center,
+              child: Text(context.l10n.emptyKey),
+            ),
+            placeholder: (context, url) => MaterialShimeringPlaceHolder(
+              width: width,
+              height: height,
+              cornerRadius: radius,
+              color: context.appColorScheme.surfaceContainerHigh,
             ),
           ),
         ),

@@ -1,15 +1,13 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_event.dart';
-import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
-import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
-import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/driver/main_screen_cubit.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/views/main_screen/view/material/material_main_screen_view.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -95,7 +93,7 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
     } else {
       final renderBox = _mainScreenCubit.state.profileIconButtonKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null) {
-        showAppFeedback(context, context.l10n.loginButtonError, isError: true);
+        Fluttertoast.showToast(msg: context.l10n.loginButtonError);
         return;
       }
       final position = renderBox.localToGlobal(Offset.zero);
@@ -113,12 +111,6 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
 
   void _onSettingsPressed(BuildContext context) {
     context.push(AppRoutes.settingsSheet.path);
-  }
-
-  void _onRefreshPressed(BuildContext context) {
-    context.read<DatabaseBloc>().add(DatabaseEventFetchAllProducts());
-    final user = context.read<AuthBloc>().state.currentUser;
-    context.read<CartBloc>().add(CartEventFetchCartItems(userId: user.id));
   }
 
   @override
@@ -158,7 +150,6 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
               pages: widget.children,
               onOrdersPressed: () => _onOrdersPressed(context),
               onSettingsPressed: () => _onSettingsPressed(context),
-              onRefreshPressed: kIsWeb ? () => _onRefreshPressed(context) : null,
             );
 
             if (kIsWeb) {

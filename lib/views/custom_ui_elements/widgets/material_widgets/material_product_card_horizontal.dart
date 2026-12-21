@@ -37,30 +37,12 @@ class ProductCardHorizontalDriver extends StatefulWidget {
 class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDriver> {
   late final ProductCardCubit _productCardCubit;
 
-  void _requestTintIfNeeded() {
-    final cached = context.read<DatabaseBloc>().state.cachedProductImageDominantColor?[widget.product.id];
-    if (cached == null) {
-      context.read<DatabaseBloc>().add(
-        DatabaseEventGetProductCardTintColor(product: widget.product),
-      );
-    }
-  }
-
   @override
   void initState() {
     _productCardCubit = ProductCardCubit(
       layoutCubit: context.read<AppLayoutCubit>(),
     );
-    _requestTintIfNeeded();
     super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant ProductCardHorizontalDriver oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.product.id != widget.product.id) {
-      _requestTintIfNeeded();
-    }
   }
 
   @override
@@ -84,15 +66,18 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
           final isEn = context.select<GlobalLanguageCubit, bool>(
             (cubit) => cubit.state.isEn,
           );
-          final prefix = '${widget.product.id}-';
-          final finalTag = widget.tag.startsWith(prefix) ? widget.tag : '$prefix${widget.tag}';
+          if (cardTintColor == null) {
+            context.read<DatabaseBloc>().add(
+              DatabaseEventGetProductCardTintColor(product: widget.product),
+            );
+          }
           return _MaterialProductCardHorizontal(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
             productName: widget.product.name,
             description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
             price: formatRubPrice(widget.product.adPrice),
-            tag: finalTag,
+            tag: widget.tag,
             height: widget.height,
             width: widget.width,
             cornerRadius: widget.cornerRadius ?? widget.height * .1,
@@ -131,14 +116,13 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
     required this.layout,
   });
 
+  static const _paddingCoef = .02;
+
   @override
   Widget build(BuildContext context) {
-    final imagePadding = layout.imagePadding;
+    final imagePadding = height * _paddingCoef;
     final imageSize = math.max(0.0, height - imagePadding * 2);
     final imageCornerRadius = math.max(0.0, cornerRadius - imagePadding);
-    final titleFont = math.max(13.0, height / 8);
-    final descriptionFont = math.max(12.0, height / 12);
-    final priceFont = math.max(13.0, height / 10);
     return Material(
       clipBehavior: .antiAlias,
       shape: RoundedRectangleBorder(borderRadius: .circular(cornerRadius)),
@@ -200,32 +184,30 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
                           maxLines: 1,
                           overflow: .ellipsis,
                           style: TextStyle(
-                            fontSize: titleFont,
+                            fontSize: height / 8,
                             fontWeight: .w700,
                             color: context.appColorScheme.onPrimaryContainer,
                           ),
                         ),
                       ),
-                      Flexible(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
-                          child: Text(
-                            description,
-                            maxLines: 3,
-                            overflow: .ellipsis,
-                            style: TextStyle(
-                              fontSize: descriptionFont,
-                              fontWeight: .w400,
-                              color: context.appColorScheme.onSurface.withValues(
-                                alpha: .7,
-                              ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: layout.textHorizontalPadding),
+                        child: Text(
+                          description,
+                          maxLines: 3,
+                          overflow: .ellipsis,
+                          style: TextStyle(
+                            fontSize: height / 12,
+                            fontWeight: .w400,
+                            color: context.appColorScheme.onSurface.withValues(
+                              alpha: .7,
                             ),
                           ),
                         ),
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: layout.textHorizontalPadding,
+                          horizontal: layout.compactTextHorizontalPadding,
                           vertical: layout.textVerticalPaddingMedium,
                         ),
                         child: Text(
@@ -233,7 +215,7 @@ class _MaterialProductCardHorizontal extends StatelessWidget {
                           maxLines: 1,
                           overflow: .ellipsis,
                           style: TextStyle(
-                            fontSize: priceFont,
+                            fontSize: height / 10,
                             fontWeight: .w900,
                             color: context.appColorScheme.onSurface,
                           ),
