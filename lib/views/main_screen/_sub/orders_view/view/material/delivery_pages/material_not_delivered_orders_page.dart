@@ -1,3 +1,4 @@
+import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_model.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/material_skeleton_order_placeholder.dart';
@@ -68,7 +69,7 @@ class _MaterialNotDeliveredOrdersPageState extends State<MaterialNotDeliveredOrd
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: .only(top: widget.layout.loadMoreSectionPadding.top*2),
+                    padding: .only(top: widget.layout.loadMoreSectionPadding.top * 2),
                     child: Builder(
                       builder: (context) {
                         final isLoadingMore = context.select<OrdersViewCubit, bool>(
@@ -85,7 +86,9 @@ class _MaterialNotDeliveredOrdersPageState extends State<MaterialNotDeliveredOrd
                               textStyle: TextStyle(fontSize: widget.layout.bodyFontSize),
                             ),
                             onPressed: hasMore ? widget.onLoadMoreNotDeliveredOrders : null,
-                            child: isLoadingMore ? CircularProgressIndicator() : Text(hasMore ? 'Load More' : 'That\'s it'),
+                            child: isLoadingMore
+                                ? CircularProgressIndicator()
+                                : Text(hasMore ? context.l10n.loadMore : context.l10n.thatsIt),
                           ),
                         );
                       },

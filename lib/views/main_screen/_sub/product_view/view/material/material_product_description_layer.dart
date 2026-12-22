@@ -4,7 +4,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effe
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/description_wrapper/description_wrapper_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
-import 'package:crabpay/views/main_screen/_sub/product_view/view/material/layer_size_reporter.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/layer_size_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

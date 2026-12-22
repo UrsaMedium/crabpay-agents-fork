@@ -2,7 +2,7 @@ import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/material_frosted_effect_engine/material_frosted_effect_engine.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/driver/support_threads_cubit.dart';
-import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/view/material/support_banner_hero.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/support_page/view/shared/support_banner_hero.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

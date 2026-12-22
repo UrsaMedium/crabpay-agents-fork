@@ -87,7 +87,7 @@ class MaterialStoreCategoryView extends StatelessWidget {
                   child: Hero(
                     tag: tag,
                     createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
-                    child: MaterialStoreSearchBarDriver(
+                    child: StoreSearchBarDriver(
                       products: products,
                       onSearchSubmitedCallBack: (prdcts) => onSearchSubmitedCallBack(prdcts),
                     ),

@@ -61,7 +61,7 @@ class MaterialStorePage extends StatelessWidget {
               ),
               Padding(
                 padding: layout.searchBarPadding,
-                child: MaterialStoreSearchBarDriver(
+                child: StoreSearchBarDriver(
                   products:
                       context.select<StorePageCubit, List<Product>?>(
                         (cubit) => cubit.state.products,

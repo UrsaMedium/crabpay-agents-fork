@@ -173,12 +173,13 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
     DateTime? fromDate,
     DateTime? toDate,
     String? orderId,
+    bool resetPagination = false,
   }) {
     _ordersViewCubit.setLoadingState(true);
     context.read<CartBloc>().add(
       CartEventFetchSearchedOrders(
         userId: context.read<AuthBloc>().state.currentUser.id,
-        pageToken: context.read<CartBloc>().state.deliveredOrders?.nextPageToken,
+        pageToken: resetPagination ? null : context.read<CartBloc>().state.searchedOrders?.nextPageToken,
         fromDate: fromDate,
         toDate: toDate,
         orderId: orderId,
@@ -201,6 +202,7 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
         context: context,
         fromDate: dateRange?.startDate,
         toDate: dateRange?.endDate,
+        resetPagination: true,
       );
     }
   }

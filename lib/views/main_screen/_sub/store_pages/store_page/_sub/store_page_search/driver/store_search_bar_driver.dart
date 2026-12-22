@@ -8,20 +8,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keyboard_detection/keyboard_detection.dart';
 
-class MaterialStoreSearchBarDriver extends StatefulWidget {
+class StoreSearchBarDriver extends StatefulWidget {
   final List<Product> products;
   final Function(List<Product>) onSearchSubmitedCallBack;
-  const MaterialStoreSearchBarDriver({
+  const StoreSearchBarDriver({
     super.key,
     required this.products,
     required this.onSearchSubmitedCallBack,
   });
 
   @override
-  State<MaterialStoreSearchBarDriver> createState() => _MaterialStoreSearchBarDriverState();
+  State<StoreSearchBarDriver> createState() => _StoreSearchBarDriverState();
 }
 
-class _MaterialStoreSearchBarDriverState extends State<MaterialStoreSearchBarDriver> {
+class _StoreSearchBarDriverState extends State<StoreSearchBarDriver> {
   KeyboardDetectionController? _keyboardDetectionController;
   late final TextEditingController _universalController;
   late final StoreSearchBarCubit _searchBarCubit;

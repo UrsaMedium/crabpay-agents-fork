@@ -98,13 +98,13 @@ class MaterialLoginView extends StatelessWidget {
                   decoration: InputDecoration(
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide(
-                        color: emailError != null ? context.appColorScheme.error : context.appColorScheme.primaryFixed,
+                        color: passwordError != null ? context.appColorScheme.error : context.appColorScheme.primaryFixed,
                       ),
                       borderRadius: inputBorderRadius,
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(
-                        color: emailError != null ? context.appColorScheme.error : context.appColorScheme.primaryFixed,
+                        color: passwordError != null ? context.appColorScheme.error : context.appColorScheme.primaryFixed,
                       ),
                       borderRadius: inputBorderRadius,
                     ),
