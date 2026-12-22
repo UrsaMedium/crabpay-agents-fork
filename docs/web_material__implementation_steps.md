@@ -49,8 +49,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 
 ---
 
-## Implementation Steps (Delete Top Step When Completed)
+## Implementation Steps (steps will be marked as DONE manually)
 
+### DONE
 ### Step 1 — App Root & Theme (`lib/views/app/`)
 **Reference files to inspect:**
 - `lib/views/app/view/material/material_crabpay_app.dart`
@@ -68,8 +69,8 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Omit `DynamicColorBuilder` on web; use CrabPay Material 3 light/dark seed theme (`Colors.red` matching `AppTheme`).
 - Preserve `onGenerateTitle` (`context.l10n.crabPayDemo`), `scaffoldMessengerKey: AppToast.scaffoldMessengerKey`, `routerConfig`, `locale` from `GlobalLanguageCubit`, `localizationsDelegates`, `supportedLocales`, `MaterialUiCompatibilityBridge`, `FrostedEffectProvider`, `GlobalLoaderStack`, and root `Overlay` (keep `GlobalKey<OverlayState>` stable in `StatefulWidget` state rather than recreating per build).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
----
+### DONE
+--- 
 
 ### Step 2 — Main Screen Shell (`lib/views/main_screen/`)
 **Reference files to inspect:**

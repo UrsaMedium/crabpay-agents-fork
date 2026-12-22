@@ -2,6 +2,7 @@ import 'package:crabpay/core/app_routes/app_router.dart';
 import 'package:crabpay/core/set_up/app_bootstrap.dart';
 import 'package:crabpay/core/set_up/app_providers.dart';
 import 'package:crabpay/views/app/view/material/material_crabpay_app.dart';
+import 'package:crabpay/views/app/view/web_material/web_material_crabpay_app.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
@@ -16,8 +17,7 @@ class CrabPayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      // TODO(platform-ui): Material Web UI
-      return MaterialCrabPayApp(routerConfig: appRouter);
+      return WebMaterialCrabPayApp(routerConfig: appRouter);
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // TODO(platform-ui): iOS (Cupertino) UI
