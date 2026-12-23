@@ -6,6 +6,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/main_screen/driver/main_screen_cubit.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/views/main_screen/view/material/material_main_screen_view.dart';
+import 'package:crabpay/views/main_screen/view/web_material/web_material_main_screen_view.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:crabpay/core/app_services/app_toast.dart';
@@ -152,6 +153,19 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
         },
         child: Builder(
           builder: (context) {
+            if (kIsWeb) {
+              return WebMaterialMainScreenView(
+                navigationShell: widget.navigationShell,
+                onPageSelected: (index) => _onPageSelected(index),
+                onPageSwiped: (index) => _onPageSwiped(index),
+                onProfileIconPressed: () => _onProfileIconPressed(context: context),
+                pageController: _pageController,
+                pages: widget.children,
+                onOrdersPressed: () => _onOrdersPressed(context),
+                onSettingsPressed: () => _onSettingsPressed(context),
+              );
+            }
+
             final materialAndroidView = MaterialMainScreenView(
               navigationShell: widget.navigationShell,
               onPageSelected: (index) => _onPageSelected(index),
@@ -163,10 +177,6 @@ class _MainScreenDriverState extends State<MainScreenDriver> {
               onSettingsPressed: () => _onSettingsPressed(context),
             );
 
-            if (kIsWeb) {
-              // TODO(platform-ui): Material Web UI
-              return materialAndroidView;
-            }
             if (defaultTargetPlatform == TargetPlatform.iOS) {
               // TODO(platform-ui): iOS (Cupertino) UI
               return materialAndroidView;

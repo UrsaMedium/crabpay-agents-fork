@@ -72,6 +72,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 --- 
 
+### DONE
 ### Step 2 — Main Screen Shell (`lib/views/main_screen/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/view/material/material_main_screen_view.dart`
@@ -93,8 +94,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Read `MainScreenCubit` state (`layout`, `page`, `isLoggedIn`, `isOnline`, `profileIconButtonKey`, `userCartItemAmount`, `amountOfPendingOrders`).
 - Keep `profileIconButtonKey` attached to the logged-out profile button, add localized tooltips/semantics (`navHome`, `navStore`, `navCart`, `navSupport`, `settings`, `profile`, `orders`) and pointer/hover cursor affordances for web.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 3 — Auth Views (`lib/views/main_screen/_sub/auth_views/`)
 **Reference files to inspect:**
