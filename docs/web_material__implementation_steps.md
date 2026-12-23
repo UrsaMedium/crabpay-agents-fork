@@ -263,6 +263,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
+### DONE
 ### Step 11 — Cart Page (`lib/views/main_screen/_sub/store_pages/cart_page/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/cart_page/material_cart_page_view.dart`
@@ -279,8 +280,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match props (`onACartItemDelete`, `onBuyPressed`, `onShowBottonSheet`, `reFresher`) and select cart/pending-order/total-price state from `CartPageCubit`.
 - Render items via `CartItemWidgetDriver` and keep empty, loading, and buy-panel states clean on Mobile Web.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 12 — Orders on Payment Sheet & Pending Order Dialog (`lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/`)
 **Reference files to inspect:**
