@@ -327,6 +327,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
+### DONE
 ### Step 14 — Support Thread Chat View (`lib/views/main_screen/_sub/store_pages/support_page/thread_view/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/support_page/thread_view/material_support_page_view.dart`
@@ -344,8 +345,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Reuse shared `SupportBannerHero` (from `support_page/view/shared/support_banner_hero.dart`) and render messages via `ChatBubbleDriver`.
 - Use localized `sendMessage` tooltip/semantics and keep composer input safe with mobile browser virtual keyboards.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 15 — Product View (`lib/views/main_screen/_sub/product_view/`)
 **Reference files to inspect:**
