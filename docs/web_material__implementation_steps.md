@@ -522,7 +522,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 21 — Shared Widgets: Cart Item, Chat Bubble & Language Switch (`lib/views/custom_ui_elements/widgets/`)
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/cart_item_widget/material_cart_item_widget.dart` + `cart_item_widget_driver.dart`
@@ -542,10 +542,10 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 **Key requirements:**
 - Match all props, layout models (`CartItemWidgetLayout`, `ChatBubbleLayout`), `ShimeringPlaceHolderDriver` usage, and semantics/tooltips (including keyboard focus + toggle on `WebMaterialLanguageSwitch` and selectable text on `WebMaterialChatBubble` if appropriate).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
-
+### DONE
 ### Step 22 — Shared Widgets: Description Wrapper & Widget Factory (`lib/views/custom_ui_elements/widgets/`) + Final Verification
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/description_wrapper/material_description_wrapper.dart` + `description_wrapper_driver.dart`
@@ -568,3 +568,4 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - **Final end-to-end verification after Step 22:**
   - Verify zero remaining `// TODO(platform-ui): Material Web UI` comments across `lib/`.
   - Run `dart format <changed_files>`, `flutter analyze`, `flutter build web`, and `flutter build apk --debug` (Android regression check).
+### DONE

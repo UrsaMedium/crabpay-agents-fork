@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/widget_factory/material_widget_factory.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/widget_factory/web_material_widget_factory.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -196,6 +197,17 @@ class _RadioConstructorState extends State<RadioConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
+          if (kIsWeb) {
+            return WebMaterialRadioField(
+              layout: layout,
+              fieldName: widget.feildName,
+              expectedData: widget.expectedData,
+              priceImages: widget.priceImages,
+              fieldDescription: widget.fieldDescription,
+              groupValue: _groupValue,
+              onChanged: radioReacts,
+            );
+          }
           final materialAndroidView = MaterialRadioField(
             layout: layout,
             fieldName: widget.feildName,
@@ -205,10 +217,6 @@ class _RadioConstructorState extends State<RadioConstructor> {
             groupValue: _groupValue,
             onChanged: radioReacts,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
@@ -277,6 +285,16 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
+          if (kIsWeb) {
+            return WebMaterialDropdownField(
+              layout: layout,
+              fieldName: widget.fieldName,
+              expectedData: widget.expectedData,
+              fieldDescription: widget.fieldDescription,
+              controller: _selectedItem,
+              onSelected: _onSelected,
+            );
+          }
           final materialAndroidView = MaterialDropdownField(
             layout: layout,
             fieldName: widget.fieldName,
@@ -285,10 +303,6 @@ class _DropdownMenuConstructorState extends State<DropdownMenuConstructor> {
             controller: _selectedItem,
             onSelected: _onSelected,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
@@ -357,6 +371,15 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
           final layout = context.select<WidgetFactoryCubit, WidgetFactoryLayout>(
             (cubit) => cubit.state.layout,
           );
+          if (kIsWeb) {
+            return WebMaterialInputField(
+              layout: layout,
+              fieldName: widget.fieldName,
+              fieldDescription: widget.fieldDescription,
+              controller: _textFieldController,
+              onChanged: _onChanged,
+            );
+          }
           final materialAndroidView = MaterialInputField(
             layout: layout,
             fieldName: widget.fieldName,
@@ -364,10 +387,6 @@ class _InputFieldConstructorState extends State<InputFieldConstructor> {
             controller: _textFieldController,
             onChanged: _onChanged,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
