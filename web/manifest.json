@@ -6,7 +6,7 @@
     "background_color": "#FFF8F7",
     "theme_color": "#F44336",
     "description": "CrabPay storefront and admin app.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

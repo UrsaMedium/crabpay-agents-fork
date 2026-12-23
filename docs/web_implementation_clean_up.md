@@ -40,7 +40,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ## Cleanup Steps (mark `PENDING` -> `DONE` manually after each session)
 
-### STATUS: PENDING
+### STATUS: DONE
 ### Step 1 — `web/` Shell Polish & `AppLocalStorage` Web Resilience
 
 **Files to inspect & edit:**
