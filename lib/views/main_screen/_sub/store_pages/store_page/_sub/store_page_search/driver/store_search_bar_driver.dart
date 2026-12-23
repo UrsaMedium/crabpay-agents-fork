@@ -3,6 +3,7 @@ import 'package:crabpay/core/utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/driver/store_search_bar_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/view/material_store_search_bar_view.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/view/web_material/web_material_store_search_bar_view.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -113,6 +114,20 @@ class _StoreSearchBarDriverState extends State<StoreSearchBarDriver> {
         final layout = context.select<StoreSearchBarCubit, StoreSearchBarLayout>(
           (cubit) => cubit.state.layout,
         );
+
+        if (kIsWeb) {
+          return WebMaterialStoreSearchBarView(
+            controller: _universalController,
+            products: widget.products,
+            layout: layout,
+            isSearchOpen: _isSearchOpen,
+            onOpenSearch: _onOpenSearch,
+            onCloseSearch: _onCloseSearch,
+            onClear: _onClear,
+            onSubmitted: _onSubmitted,
+            onProductSelected: (product, tag) => _onProductSelected(context, product, tag),
+          );
+        }
         final materialAndroidView = MaterialStoreSearchBarView(
           controller: _universalController,
           products: widget.products,
@@ -123,11 +138,6 @@ class _StoreSearchBarDriverState extends State<StoreSearchBarDriver> {
           onSubmitted: _onSubmitted,
           onProductSelected: (product, tag) => _onProductSelected(context, product, tag),
         );
-
-        if (kIsWeb) {
-          // TODO(platform-ui): Material Web UI
-          return materialAndroidView;
-        }
         if (defaultTargetPlatform == TargetPlatform.iOS) {
           // TODO(platform-ui): iOS (Cupertino) UI
           return materialAndroidView;
