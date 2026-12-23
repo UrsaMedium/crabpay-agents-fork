@@ -2,6 +2,8 @@ import 'package:crabpay/views/main_screen/_sub/orders_view/driver/crab_order_mod
 import 'package:crabpay/views/main_screen/_sub/orders_view/driver/cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/order_card/material_order_details.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/search/custom_syncfusion_date_range_dialog.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/order_card/web_material_order_details.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/search/web_material_date_range_dialog.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -11,8 +13,7 @@ Future<PickerDateRange?> showOrdersDateRangePickerDialog({
   required OrdersViewLayout layout,
 }) {
   if (kIsWeb) {
-    // TODO(platform-ui): Material Web UI
-    return openDateRangePicker(context, layout: layout);
+    return showWebMaterialOrdersDateRangePickerDialog(context: context, layout: layout);
   }
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     // TODO(platform-ui): iOS (Cupertino) UI
@@ -29,8 +30,7 @@ Future<void> showOrdersOrderDetailsDialog({
   required Function(String) onSupportSendMessagePressed,
 }) {
   if (kIsWeb) {
-    // TODO(platform-ui): Material Web UI
-    return showMaterialOrderDetailsDialog(
+    return showWebMaterialOrdersOrderDetailsDialog(
       context: context,
       order: order,
       layout: layout,

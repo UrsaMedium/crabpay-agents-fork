@@ -377,7 +377,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 16 — Orders View Dialogs & Shared Order Components (`lib/views/main_screen/_sub/orders_view/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/orders_view/view/material/material_skeleton_order_placeholder.dart`
@@ -403,8 +403,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Preserve exact return types (`Future<PickerDateRange?>` and `Future<void>`) and `onSupportSendMessagePressed` callback.
 - Use `ShimeringPlaceHolderDriver` for order image placeholders and safe `Navigator.of(context).pop(...)` / `context.pop(...)` behavior inside dialogs.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 17 — Orders View Shell & Tab Pages (`lib/views/main_screen/_sub/orders_view/`)
 **Reference files to inspect:**
