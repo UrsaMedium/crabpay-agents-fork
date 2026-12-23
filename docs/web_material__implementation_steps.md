@@ -306,7 +306,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 13 — Support Threads View (`lib/views/main_screen/_sub/store_pages/support_page/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/support_page/view/material/material_support_threads_view.dart`
@@ -324,7 +324,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match props (`onThreadPressed`, `onStartChatPressed`, `onRetry`) and read `SupportThreadsCubit` (`layout`, `threads`, `hasSession`, `isLoading`, `errorMessage`).
 - Handle loading, error (retry button), empty/no-session, and thread-list states cleanly.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
 ### Step 14 — Support Thread Chat View (`lib/views/main_screen/_sub/store_pages/support_page/thread_view/`)
