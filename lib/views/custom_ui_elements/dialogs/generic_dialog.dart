@@ -1,3 +1,4 @@
+import 'package:crabpay/views/custom_ui_elements/dialogs/web_material_generic_dialog.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
@@ -12,8 +13,7 @@ Future<T?> showAppGenericDialog<T>({
   required DialogOptionBulder optionBuilder,
 }) {
   if (kIsWeb) {
-    // TODO(platform-ui): Material Web UI
-    return _showMaterialAppGenericDialog<T>(
+    return showWebMaterialAppGenericDialog<T>(
       context: context,
       title: title,
       message: message,

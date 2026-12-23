@@ -1,4 +1,5 @@
 import 'package:crabpay/core/extensions/l10n_extension.dart';
+import 'package:crabpay/views/custom_ui_elements/dialogs/web_material_on_unauth_buy_to_register.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_events.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
@@ -10,8 +11,7 @@ import 'package:crabpay/core/app_services/app_toast.dart';
 
 Future<bool?> showOnUnauthBuyToRegister(BuildContext context) {
   if (kIsWeb) {
-    // TODO(platform-ui): Material Web UI
-    return _showMaterialOnUnauthBuyToRegister(context);
+    return showWebMaterialOnUnauthBuyToRegister(context);
   }
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     // TODO(platform-ui): iOS (Cupertino) UI
