@@ -139,7 +139,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
 ### DONE
 ---
-
+### DONE
 ### Step 5 — Profile Sheet (`lib/views/main_screen/_sub/profile_sheet/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/profile_sheet/view/material/material_profile_sheet.dart`
@@ -155,9 +155,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 **Key requirements:**
 - Match props (`layout`, `user`, `onSignOutPressed`) and preserve safe bottom padding, overflow handling for long emails, and 48x48 tap targets.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
-
+### DONE
 ### Step 6 — Settings Sheet (`lib/views/main_screen/_sub/settings_sheet/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/settings_sheet/view/material/material_settings_sheet.dart`
@@ -173,7 +173,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 **Key requirements:**
 - Match props (`layout`, `onGraphicsToggled`, `onLangChange`), read `GlobalGraphicBloc` and `GlobalLanguageCubit` via `context.select`, and render `LanguageSwitchDriver` (never `MaterialLanguageSwitch`).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
 ### Step 7 — Home Page (`lib/views/main_screen/_sub/store_pages/home_page/`)

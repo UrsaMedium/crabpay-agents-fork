@@ -5,6 +5,7 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_user.
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/profile_sheet/driver/profile_sheet_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/profile_sheet/view/material/material_profile_sheet.dart';
+import 'package:crabpay/views/main_screen/_sub/profile_sheet/view/web_material/web_material_profile_sheet.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -55,16 +56,20 @@ class _ProfileSheetDriverState extends State<ProfileSheetDriver> {
           final user = context.select<AuthBloc, AppAuthUser>(
             (bloc) => bloc.state.currentUser,
           );
+          if (kIsWeb) {
+            return WebMaterialProfileSheet(
+              layout: layout,
+              user: user,
+              onSignOutPressed: () => _onSignOutPressed(context),
+            );
+          }
+
           final materialAndroidView = MaterialProfileSheet(
             layout: layout,
             user: user,
             onSignOutPressed: () => _onSignOutPressed(context),
           );
 
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
