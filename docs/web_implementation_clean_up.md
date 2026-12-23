@@ -87,7 +87,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ---
 
-### STATUS: PENDING
+### STATUS: DONE
 ### Step 3 — Payment Flow Cleanup (Platform-Agnostic New-Page Launch, Loading & Error Handling)
 
 **Files to inspect & edit:**

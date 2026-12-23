@@ -218,6 +218,9 @@ class _WebBuyPanel extends StatelessWidget {
     final totalPrice = context.select<CartPageCubit, double?>(
       (cubit) => cubit.state.totalPrice,
     );
+    final isCheckingOut = context.select<CartPageCubit, bool>(
+      (cubit) => cubit.state.isCheckingOut,
+    );
     final buttonHeight = math.max(48.0, layout.buyPanelButtonHeight);
 
     return Positioned(
@@ -268,20 +271,29 @@ class _WebBuyPanel extends StatelessWidget {
             Padding(
               padding: layout.buyPanelButtonHorizontalPadding,
               child: ElevatedButton(
-                onPressed: (cartItemsToBuy == null || cartItemsToBuy.isEmpty) ? null : onBuyPressed,
+                onPressed: (isCheckingOut || cartItemsToBuy == null || cartItemsToBuy.isEmpty) ? null : onBuyPressed,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.appColorScheme.primary,
                   foregroundColor: context.appColorScheme.onPrimary,
                   minimumSize: Size(double.infinity, buttonHeight),
                 ),
-                child: Text(
-                  context.l10n.checkout,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: layout.buyPanelButtonFontSize,
-                  ),
-                ),
+                child: isCheckingOut
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: context.appColorScheme.primary,
+                        ),
+                      )
+                    : Text(
+                        context.l10n.checkout,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: layout.buyPanelButtonFontSize,
+                        ),
+                      ),
               ),
             ),
             if (pendingOrders.isNotEmpty)

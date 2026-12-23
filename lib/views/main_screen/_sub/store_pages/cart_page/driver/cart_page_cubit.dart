@@ -221,6 +221,7 @@ class CartPageState extends Equatable {
   final List<Product> products;
   final double? totalPrice;
   final CartPageLayout layout;
+  final bool isCheckingOut;
 
   const CartPageState({
     this.itemToDelete,
@@ -229,6 +230,7 @@ class CartPageState extends Equatable {
     this.totalPrice,
     this.pendingOrder,
     required this.layout,
+    this.isCheckingOut = false,
   });
 
   /// Builds the state with every derived layout value from [layout].
@@ -244,6 +246,7 @@ class CartPageState extends Equatable {
     List<PendingOrder>? pendingOrder,
     double? totalPrice,
     CartPageLayout? layout,
+    bool? isCheckingOut,
   }) => CartPageState(
     itemToDelete: itemToDelete ?? this.itemToDelete,
     cartItemsTuBuy: cartItemsTuBuy ?? this.cartItemsTuBuy,
@@ -251,6 +254,7 @@ class CartPageState extends Equatable {
     products: products ?? this.products,
     totalPrice: totalPrice ?? this.totalPrice,
     layout: layout ?? this.layout,
+    isCheckingOut: isCheckingOut ?? this.isCheckingOut,
   );
 
   @override
@@ -261,6 +265,7 @@ class CartPageState extends Equatable {
     pendingOrder,
     products,
     layout,
+    isCheckingOut,
   ];
 }
 
@@ -322,6 +327,8 @@ class CartPageCubit extends Cubit<CartPageState> {
   }
 
   void setDeletingItem(CartItem? itemToDelete) => emit(state.copyWith(itemToDelete: itemToDelete));
+
+  void setCheckingOut(bool value) => emit(state.copyWith(isCheckingOut: value));
 
   void flushCartItems() {
     emit(state.copyWith(cartItemsTuBuy: []));

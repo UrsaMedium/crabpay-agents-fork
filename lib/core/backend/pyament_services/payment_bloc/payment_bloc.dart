@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   PaymentBloc(PaymentOuterHandler paymentHandler) : super(PaymentStateSilence()) {
     on<PaymentEventPay>((event, emit) async {
+      if (state is PaymentStateLoading) return;
       developer.log('----');
       developer.log('CartEventOnPayCall fired');
       developer.log('----');
@@ -25,7 +26,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
           cartItemIds: cartItemIds,
           totalAmount: totalAmount,
         );
-        AppLocalStorage.savePaymentLink(paymentUrl);
+        await AppLocalStorage.savePaymentLink(paymentUrl);
         final Uri url = Uri.parse(paymentUrl);
         if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
           throw Exception('Failed to launch $paymentUrl');
@@ -33,7 +34,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
         emit(PaymentStateUserAtProvider());
       } catch (e) {
         developer.log('--- Payment error: $e');
-        rethrow;
+        emit(PaymentStateFailure(errorMessage: e.toString()));
       }
     });
 
@@ -49,7 +50,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
         emit(PaymentStateUserAtProvider());
       } catch (e) {
         developer.log('--- Payment error: $e');
-        rethrow;
+        emit(PaymentStateFailure(errorMessage: e.toString()));
       }
     });
   }

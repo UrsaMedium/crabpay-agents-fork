@@ -3,6 +3,7 @@ import 'package:crabpay/core/backend/pyament_services/payment_server_conf.dart';
 import 'package:http/http.dart' as http;
 
 class PaymentOuterHandler {
+  static const Duration _requestTimeout = Duration(seconds: 15);
   final String _vpsPaymentUrl;
   final http.Client? _httpClient;
 
@@ -12,8 +13,10 @@ class PaymentOuterHandler {
 
   Future<http.Response> _post(Uri url, {required Map<String, String> headers, required String body}) {
     final client = _httpClient;
-    if (client != null) return client.post(url, headers: headers, body: body);
-    return http.post(url, headers: headers, body: body);
+    if (client != null) {
+      return client.post(url, headers: headers, body: body).timeout(_requestTimeout);
+    }
+    return http.post(url, headers: headers, body: body).timeout(_requestTimeout);
   }
 
   Future<String> createPaymentLink({
@@ -31,8 +34,12 @@ class PaymentOuterHandler {
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['paymentUrl'];
+        final dynamic data = jsonDecode(response.body);
+        final dynamic paymentUrl = data is Map<String, dynamic> ? data['paymentUrl'] : null;
+        if (paymentUrl is String && paymentUrl.isNotEmpty) {
+          return paymentUrl;
+        }
+        throw Exception('Invalid payment link response');
       } else {
         throw Exception('Server returned an error: ${response.body}');
       }

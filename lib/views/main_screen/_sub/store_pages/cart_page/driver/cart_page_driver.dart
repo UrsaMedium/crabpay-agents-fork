@@ -9,6 +9,7 @@ import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/car
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_bloc.dart';
 import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_event.dart';
+import 'package:crabpay/core/backend/pyament_services/payment_bloc/payment_state.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/utilities.dart';
@@ -50,6 +51,9 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
       appLifecycleService: getIt<AppLifecycleService>(),
       layoutCubit: context.read<AppLayoutCubit>(),
     );
+    if (context.read<PaymentBloc>().state is PaymentStateLoading) {
+      _cartPageCubit.setCheckingOut(true);
+    }
     super.initState();
   }
 
@@ -73,6 +77,7 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
   }
 
   void _onBuyPressed(BuildContext context) async {
+    if (_cartPageCubit.state.isCheckingOut || context.read<PaymentBloc>().state is PaymentStateLoading) return;
     if (_cartPageCubit.state.totalPrice != 0 || (_cartPageCubit.state.cartItemsTuBuy?.isNotEmpty ?? false)) {
       if (context.read<AuthBloc>().state.currentUser.isAnonymous) {
         final mustRegisterMsg = context.l10n.youMustRegisterToBuy;
@@ -128,13 +133,33 @@ class _CartPageDriverState extends State<CartPageDriver> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return BlocListener<CartBloc, CartState>(
-      listenWhen: (previous, current) => previous.states == CartStates.loading && current.states != CartStates.loading,
-      listener: (context, state) {
-        if (!(_refreshCompleter?.isCompleted ?? true)) {
-          _refreshCompleter!.complete();
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CartBloc, CartState>(
+          listenWhen: (previous, current) => previous.states == CartStates.loading && current.states != CartStates.loading,
+          listener: (context, state) {
+            if (!(_refreshCompleter?.isCompleted ?? true)) {
+              _refreshCompleter!.complete();
+            }
+          },
+        ),
+        BlocListener<PaymentBloc, PaymentState>(
+          listener: (context, state) {
+            if (state is PaymentStateLoading) {
+              _cartPageCubit.setCheckingOut(true);
+              return;
+            }
+            _cartPageCubit.setCheckingOut(false);
+            if (state is PaymentStateUserAtProvider) {
+              if (kIsWeb) {
+                AppToast.show(msg: context.l10n.paymentOpenedInNewTab);
+              }
+            } else if (state is PaymentStateFailure) {
+              AppToast.show(msg: context.l10n.somethingWentWrong);
+            }
+          },
+        ),
+      ],
       child: BlocProvider.value(
         value: _cartPageCubit,
         child: Builder(

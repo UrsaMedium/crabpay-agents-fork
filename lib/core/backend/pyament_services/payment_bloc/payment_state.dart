@@ -8,4 +8,8 @@ class PaymentStateUserAtProvider extends PaymentState {}
 
 class PaymentStatePaid extends PaymentState {}
 
-class PaymentStateFailure extends PaymentState {}
+class PaymentStateFailure extends PaymentState {
+  final String? errorMessage;
+
+  PaymentStateFailure({this.errorMessage});
+}
