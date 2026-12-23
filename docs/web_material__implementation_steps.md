@@ -545,6 +545,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 
 ---
 
+
 ### Step 22 — Shared Widgets: Description Wrapper & Widget Factory (`lib/views/custom_ui_elements/widgets/`) + Final Verification
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/description_wrapper/material_description_wrapper.dart` + `description_wrapper_driver.dart`

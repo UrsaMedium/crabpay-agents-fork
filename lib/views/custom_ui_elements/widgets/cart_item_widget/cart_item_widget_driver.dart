@@ -6,6 +6,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/cart_item_widget/material_cart_item_widget.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/cart_item_widget/web_material_cart_item_widget.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/driver/cart_page_cubit.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -218,6 +219,19 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
           final isBeingDeleted = context.select<CartPageCubit, bool>(
             (cubit) => cubit.state.itemToDelete?.id == widget.cartItem.id,
           );
+          if (kIsWeb) {
+            return WebMaterialCartItemWidget(
+              cartItem: widget.cartItem,
+              isBeingDeleted: isBeingDeleted,
+              onACartItemDelete: widget.onACartItemDelete,
+              product: widget.product,
+              isExpanded: _isExpanded,
+              setExpanded: _setExpanded,
+              details: details,
+              surfaceTintColor: surfaceTintColor,
+              layout: layout,
+            );
+          }
           final materialAndroidView = MaterialCartItemWidget(
             cartItem: widget.cartItem,
             isBeingDeleted: isBeingDeleted,
@@ -229,10 +243,6 @@ class _CartItemWidgetDriverState extends State<CartItemWidgetDriver> {
             surfaceTintColor: surfaceTintColor,
             layout: layout,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
