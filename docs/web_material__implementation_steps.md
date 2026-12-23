@@ -348,7 +348,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 15 — Product View (`lib/views/main_screen/_sub/product_view/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart`
@@ -374,8 +374,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Render description via `DescriptionWrapperDriver`, form fields via `theAppWidgetBuilder`, and placeholders via `ShimeringPlaceHolderDriver`.
 - Ensure tapping layer headers works effortlessly on Mobile Web (not just touch drag gestures) and handle virtual keyboard viewport resizes cleanly.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 16 — Orders View Dialogs & Shared Order Components (`lib/views/main_screen/_sub/orders_view/`)
 **Reference files to inspect:**

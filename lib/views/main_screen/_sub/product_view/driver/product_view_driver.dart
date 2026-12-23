@@ -11,6 +11,7 @@ import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart';
+import 'package:crabpay/views/main_screen/_sub/product_view/view/web_material/web_material_product_view.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -387,6 +388,77 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
           final layout = context.select<ProductViewCubit, ProductViewLayout>(
             (cubit) => cubit.state.layout,
           );
+          if (kIsWeb) {
+            return WebMaterialProductView(
+              tag: heroTag,
+              layout: layout,
+              sheetProgress: _sheetController,
+              isDraggingSheet: _isDraggingSheet,
+              onBackButtonPressed: _onBackButtonPressed,
+              onFavoritePressed: () => _onFavoritePressed(context),
+              onSheetDragStart: _onSheetDragStart,
+              onSheetDragUpdate: _onSheetDragUpdate,
+              onSheetDragEnd: _onSheetDragEnd,
+              onSheetDragCancel: _onSheetDragCancel,
+              onHeroTapped: () {},
+              onDescriptionHeaderTapped: () {
+                final ProductViewState state = _cubit.state;
+                if (state.layer == ProductViewLayers.groundLayer) {
+                  _animateToLayer(
+                    state.geometry.hasDistinctDescriptionLayer
+                        ? ProductViewLayers.descriptionLayer
+                        : ProductViewLayers.buyLayer,
+                  );
+                } else if (state.layer == ProductViewLayers.buyLayer) {
+                  _animateToLayer(
+                    state.geometry.hasDistinctDescriptionLayer
+                        ? ProductViewLayers.descriptionLayer
+                        : ProductViewLayers.groundLayer,
+                  );
+                }
+              },
+              onBuyHeaderTapped: () {
+                final state = _cubit.state;
+                if (state.layer == ProductViewLayers.buyLayer) return;
+                if (state.hasReachedDescriptionEnd) {
+                  _animateToLayer(ProductViewLayers.buyLayer);
+                } else if (state.geometry.hasDistinctDescriptionLayer) {
+                  _animateToLayer(ProductViewLayers.descriptionLayer);
+                }
+              },
+              descriptionScrollController: _descriptionScrollController,
+              onDescriptionScroll: _onDescriptionScroll,
+              onBuyScroll: _onBuyScroll,
+              onViewportMetricsChanged: (viewportHeight, keyboardInset) {
+                if (!mounted || _cubit.isClosed) return;
+                _cubit.setViewportMetrics(
+                  viewportHeight: viewportHeight,
+                  keyboardInset: keyboardInset,
+                );
+              },
+              onDescHeaderSizeChanged: (size) {
+                if (!mounted || _cubit.isClosed) return;
+                _cubit.updateMeasuredHeights(descHeaderHeight: size.height);
+              },
+              onDescBodySizeChanged: (size) {
+                if (!mounted || _cubit.isClosed) return;
+                _cubit.updateMeasuredHeights(descBodyHeight: size.height);
+              },
+              onBuyHeaderSizeChanged: (size) {
+                if (!mounted || _cubit.isClosed) return;
+                _cubit.updateMeasuredHeights(buyHeaderHeight: size.height);
+              },
+              onBuyFieldsSizeChanged: (size) {
+                if (!mounted || _cubit.isClosed) return;
+                _cubit.updateMeasuredHeights(buyFieldsHeight: size.height);
+              },
+              onAddCartItemPressed: () => _onAddCartItemPressed(context),
+              onCartIconPressed: () => _onCartIconPressed(context),
+              onDeleteLastAddedItem: () => _onDeleteLastAddedItem(context),
+              onUserInput: (p0, p1) => _onUserInput(context: context, fieldName: p0, inputData: p1),
+              onPageTransitionEnd: _onPageTransitionEnd,
+            );
+          }
           final materialAndroidView = MaterialProductView(
             tag: heroTag,
             layout: layout,
@@ -455,10 +527,6 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
             onPageTransitionEnd: _onPageTransitionEnd,
           );
 
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
