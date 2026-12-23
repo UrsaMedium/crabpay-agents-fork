@@ -267,7 +267,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchCartItems');
+      AppToast.showErrorKey('failedToFetchCartItems');
       rethrow;
     }
   }
@@ -325,7 +325,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: pageInfo['endCursor'] as String?,
       );
     } catch (e) {
-      AppToast.show(msg: 'failedToLoadOrderHistory');
+      AppToast.showErrorKey('failedToLoadOrderHistory');
       rethrow;
     }
   }
@@ -427,7 +427,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: nextToken,
       );
     } catch (e) {
-      AppToast.show(msg: 'failedToFilterOrderHistory');
+      AppToast.showErrorKey('failedToFilterOrderHistory');
       rethrow;
     }
   }
@@ -485,7 +485,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
         nextPageToken: pageInfo['endCursor'] as String?,
       );
     } catch (e) {
-      AppToast.show(msg: 'failedToLoadOrderHistory');
+      AppToast.showErrorKey('failedToLoadOrderHistory');
       rethrow;
     }
   }
@@ -537,7 +537,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchCartItems');
+      AppToast.showErrorKey('failedToFetchCartItems');
       rethrow;
     }
   }
@@ -553,7 +553,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      AppToast.show(msg: 'failedToDeleteTheCart');
+      AppToast.showErrorKey('failedToDeleteTheCart');
       rethrow;
     }
   }
@@ -584,7 +584,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      AppToast.show(msg: 'failedToAddTheCart');
+      AppToast.showErrorKey('failedToAddTheCart');
       rethrow;
     }
   }
@@ -733,7 +733,7 @@ class OuterCartHandlerWithSupabase implements InnerCartHandler {
       final nodes = result.data?['cart_itemCollection']['edges'] as List? ?? [];
       return _dataCasting(nodes);
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchPendingOrders');
+      AppToast.showErrorKey('failedToFetchPendingOrders');
       rethrow;
     }
   }

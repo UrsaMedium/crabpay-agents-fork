@@ -99,7 +99,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       return products;
     } catch (e) {
       debugPrint('Failed to fetch: $e');
-      AppToast.show(msg: 'failedToFetchProducts');
+      AppToast.showErrorKey('failedToFetchProducts');
       return null;
     }
   }
@@ -195,7 +195,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
         );
       }).toList();
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchFields');
+      AppToast.showErrorKey('failedToFetchFields');
       rethrow;
     }
   }
@@ -228,7 +228,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
         );
       }).toList();
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchCurrencies');
+      AppToast.showErrorKey('failedToFetchCurrencies');
       rethrow;
     }
   }
@@ -249,7 +249,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final nodes = result.data?['featured_productCollection']['edges'] as List? ?? [];
       return nodes.map((e) => e['node']['featured_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchFeaturedProducts');
+      AppToast.showErrorKey('failedToFetchFeaturedProducts');
       rethrow;
     }
   }
@@ -268,7 +268,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      AppToast.show(msg: 'failedToAddUserPreference');
+      AppToast.showErrorKey('failedToAddUserPreference');
       rethrow;
     }
   }
@@ -288,7 +288,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       final nodes = result.data?['user_preferenceCollection']['edges'] as List? ?? [];
       return nodes.map((e) => e['node']['favorite_product_id'] as String?).whereType<String>().toList();
     } catch (e) {
-      AppToast.show(msg: 'failedToFetchUserPreference');
+      AppToast.showErrorKey('failedToFetchUserPreference');
       rethrow;
     }
   }
@@ -307,7 +307,7 @@ class OuterDatabaseHandlerWithSupabase implements InnerDatabaseHandler {
       );
       await _mutateAndCheck(options);
     } catch (e) {
-      AppToast.show(msg: 'failedToDeleteUserPreference');
+      AppToast.showErrorKey('failedToDeleteUserPreference');
       rethrow;
     }
   }

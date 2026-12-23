@@ -153,7 +153,7 @@ class OuterChatHandlerWithSupabase implements InnerChatHandler {
       });
     } catch (e) {
       debugPrint('Failed to get or create support thread: $e');
-      AppToast.show(msg: 'failedToGetOrCreate');
+      AppToast.showErrorKey('failedToGetOrCreate');
       rethrow;
     }
   }
@@ -188,7 +188,7 @@ class OuterChatHandlerWithSupabase implements InnerChatHandler {
       });
     } catch (e) {
       debugPrint('Failed to send message: $e');
-      AppToast.show(msg: 'failedToSendMessagePlease');
+      AppToast.showErrorKey('failedToSendMessagePlease');
       rethrow;
     }
   }

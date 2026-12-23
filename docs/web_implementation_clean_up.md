@@ -64,7 +64,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ---
 
-### STATUS: PENDING
+### STATUS: DONE
 ### Step 2 — Reliable Web Toasts (`AppToast`) & Localized Backend Error Messages
 
 **Files to inspect & edit:**
