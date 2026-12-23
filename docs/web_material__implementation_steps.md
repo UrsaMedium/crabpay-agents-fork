@@ -443,7 +443,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 18 — Shared Dialogs (`lib/views/custom_ui_elements/dialogs/`)
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/dialogs/generic_dialog.dart`
@@ -465,9 +465,10 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Use `StatefulWidget` dialog bodies in the text-input and register dialogs so `TextEditingController`s are cleanly disposed.
 - Support Enter-to-submit and responsive width constraints (`AppLayoutConfig().maxWidth`).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
+### DONE
 ### Step 19 — Shared Widgets: Product Cards (`lib/views/custom_ui_elements/widgets/`)
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/product_card/material_product_card.dart` + `product_card_driver.dart`
@@ -491,9 +492,10 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match every driver's constructor parameters, Hero tags, `ProductCardLayout`, tint fallback colors, and `ShimeringPlaceHolderDriver` usage.
 - Add web hover/focus feedback (`InkWell` / `MouseRegion` cursor) while preserving exact card dimensions.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
+### DONE
 ### Step 20 — Shared Widgets: Placeholders & Global Loading Overlay (`lib/views/custom_ui_elements/widgets/`)
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/static_place_holder/material_static_place_holder.dart` + `static_place_holder_driver.dart`
@@ -517,8 +519,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match all constructor props and dispose `AnimationController`s cleanly.
 - Respect `MediaQuery.disableAnimationsOf(context)` for reduced-motion accessibility on web.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 21 — Shared Widgets: Cart Item, Chat Bubble & Language Switch (`lib/views/custom_ui_elements/widgets/`)
 **Reference files to inspect:**

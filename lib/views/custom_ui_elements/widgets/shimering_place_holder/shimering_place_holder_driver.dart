@@ -1,4 +1,5 @@
 import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/material_shimering_place_holder.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/web_material_shimering_place_holder.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
@@ -26,6 +27,16 @@ class ShimeringPlaceHolderDriver extends StatefulWidget {
 class _ShimeringPlaceHolderDriverState extends State<ShimeringPlaceHolderDriver> {
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return WebMaterialShimeringPlaceHolder(
+        width: widget.width,
+        height: widget.height,
+        cornerRadius: widget.cornerRadius,
+        color: widget.color,
+        shimeringColor: widget.shimeringColor,
+        cycleLongevityFactor: widget.cycleLongevityFactor,
+      );
+    }
     final materialAndroidView = MaterialShimeringPlaceHolder(
       width: widget.width,
       height: widget.height,
@@ -34,10 +45,6 @@ class _ShimeringPlaceHolderDriverState extends State<ShimeringPlaceHolderDriver>
       shimeringColor: widget.shimeringColor,
       cycleLongevityFactor: widget.cycleLongevityFactor,
     );
-    if (kIsWeb) {
-      // TODO(platform-ui): Material Web UI
-      return materialAndroidView;
-    }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // TODO(platform-ui): iOS (Cupertino) UI
       return materialAndroidView;

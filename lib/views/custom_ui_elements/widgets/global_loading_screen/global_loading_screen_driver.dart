@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/global_loading_screen/material_global_loading_screen.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/global_loading_screen/web_material_global_loading_screen.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -137,11 +138,10 @@ class _GlobalLoaderStackState extends State<GlobalLoaderStack> {
                 valueListenable: GlobalLoadingScreen()._isLoading,
                 builder: (context, loading, _) {
                   if (!loading) return const SizedBox.shrink();
-                  final materialAndroidView = MaterialGlobalLoadingOverlay(layout: layout);
                   if (kIsWeb) {
-                    // TODO(platform-ui): Material Web UI
-                    return materialAndroidView;
+                    return WebMaterialGlobalLoadingOverlay(layout: layout);
                   }
+                  final materialAndroidView = MaterialGlobalLoadingOverlay(layout: layout);
                   if (defaultTargetPlatform == TargetPlatform.iOS) {
                     // TODO(platform-ui): iOS (Cupertino) UI
                     return materialAndroidView;
