@@ -406,7 +406,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 17 — Orders View Shell & Tab Pages (`lib/views/main_screen/_sub/orders_view/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/orders_view/view/material/main_orders_view/material_orders_view.dart`
@@ -440,8 +440,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Use localized `loadMore` / `thatsIt` strings and preserve all callbacks, loading/empty states, and tab/search transitions.
 - Do **not** alter `_onLoadMoreSearchedOrders` (line 181) during this step.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 18 — Shared Dialogs (`lib/views/custom_ui_elements/dialogs/`)
 **Reference files to inspect:**

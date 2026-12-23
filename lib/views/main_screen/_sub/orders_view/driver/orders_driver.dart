@@ -14,6 +14,10 @@ import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/deliver
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/main_orders_view/material_orders_view.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/main_screen/_sub/orders_view/view/material/search/material_searched_orders_page.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/delivery_pages/web_material_delivered_orders_page.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/delivery_pages/web_material_not_delivered_orders_page.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/main_orders_view/web_material_orders_view.dart';
+import 'package:crabpay/views/main_screen/_sub/orders_view/view/web_material/search/web_material_searched_orders_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -69,60 +73,83 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
   }) {
     Widget result;
     if (index == 0) {
-      final materialAndroidView = MaterialNotDeliveredOrdersPage(
-        layout: layout,
-        onLoadMoreNotDeliveredOrders: () => _onLoadMoreNotDeliveredOrders(context),
-        onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
-        onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
-      );
       if (kIsWeb) {
-        // TODO(platform-ui): Material Web UI
-        result = materialAndroidView;
-      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // TODO(platform-ui): iOS (Cupertino) UI
-        result = materialAndroidView;
+        result = WebMaterialNotDeliveredOrdersPage(
+          layout: layout,
+          onLoadMoreNotDeliveredOrders: () => _onLoadMoreNotDeliveredOrders(context),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
       } else {
-        // Material Android UI
-        result = materialAndroidView;
+        final materialAndroidView = MaterialNotDeliveredOrdersPage(
+          layout: layout,
+          onLoadMoreNotDeliveredOrders: () => _onLoadMoreNotDeliveredOrders(context),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          // TODO(platform-ui): iOS (Cupertino) UI
+          result = materialAndroidView;
+        } else {
+          // Material Android UI
+          result = materialAndroidView;
+        }
       }
     } else if (index == 1) {
-      final materialAndroidView = MaterialDeliveredOrdersPage(
-        layout: layout,
-        onLoadMoreDeliveredOrders: () => _onLoadMoreDeliveredOrders(context),
-        onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
-        onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
-      );
       if (kIsWeb) {
-        // TODO(platform-ui): Material Web UI
-        result = materialAndroidView;
-      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // TODO(platform-ui): iOS (Cupertino) UI
-        result = materialAndroidView;
+        result = WebMaterialDeliveredOrdersPage(
+          layout: layout,
+          onLoadMoreDeliveredOrders: () => _onLoadMoreDeliveredOrders(context),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
       } else {
-        // Material Android UI
-        result = materialAndroidView;
+        final materialAndroidView = MaterialDeliveredOrdersPage(
+          layout: layout,
+          onLoadMoreDeliveredOrders: () => _onLoadMoreDeliveredOrders(context),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          // TODO(platform-ui): iOS (Cupertino) UI
+          result = materialAndroidView;
+        } else {
+          // Material Android UI
+          result = materialAndroidView;
+        }
       }
     } else {
-      final materialAndroidView = MaterialSearchedOrdersPage(
-        layout: layout,
-        onLoadMoreSearchedOrders: (p0, p1, p2) => _onLoadMoreSearchedOrders(
-          context: context,
-          fromDate: p0,
-          toDate: p1,
-          orderId: p2,
-        ),
-        onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
-        onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
-      );
       if (kIsWeb) {
-        // TODO(platform-ui): Material Web UI
-        result = materialAndroidView;
-      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // TODO(platform-ui): iOS (Cupertino) UI
-        result = materialAndroidView;
+        result = WebMaterialSearchedOrdersPage(
+          layout: layout,
+          onLoadMoreSearchedOrders: (p0, p1, p2) => _onLoadMoreSearchedOrders(
+            context: context,
+            fromDate: p0,
+            toDate: p1,
+            orderId: p2,
+          ),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
       } else {
-        // Material Android UI
-        result = materialAndroidView;
+        final materialAndroidView = MaterialSearchedOrdersPage(
+          layout: layout,
+          onLoadMoreSearchedOrders: (p0, p1, p2) => _onLoadMoreSearchedOrders(
+            context: context,
+            fromDate: p0,
+            toDate: p1,
+            orderId: p2,
+          ),
+          onSupportSendMessagePressed: (message) => _onSupportSendMessagePressed(context, message),
+          onOpenCardDetails: (p0) => _onOpenCardDetails(context, p0),
+        );
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          // TODO(platform-ui): iOS (Cupertino) UI
+          result = materialAndroidView;
+        } else {
+          // Material Android UI
+          result = materialAndroidView;
+        }
       }
     }
     return result;
@@ -264,6 +291,23 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
                 (cubit) => cubit.state.layout,
               );
 
+              if (kIsWeb) {
+                return WebMaterialOrdersView(
+                  layout: layout,
+                  onBackButtonPressed: () => _onBackButtonPressed(context),
+                  pageBuilder: (context, index) => _pageBuilder(
+                    context: context,
+                    index: index,
+                    layout: layout,
+                  ),
+                  onPageSwiped: (index) => _onPageSwiped(index),
+                  pageController: _pageController,
+                  onPageSelected: (index) => _onPageSelected(index),
+                  changeSearchState: () => _changeSearchState(context),
+                  onSearchBarPressed: () => _onSearchBarPressed(context),
+                );
+              }
+
               final materialAndroidView = MaterialOrdersView(
                 layout: layout,
                 onBackButtonPressed: () => _onBackButtonPressed(context),
@@ -279,10 +323,6 @@ class _OrdersViewDriverState extends State<OrdersViewDriver> {
                 onSearchBarPressed: () => _onSearchBarPressed(context),
               );
 
-              if (kIsWeb) {
-                // TODO(platform-ui): Material Web UI
-                return materialAndroidView;
-              }
               if (defaultTargetPlatform == TargetPlatform.iOS) {
                 // TODO(platform-ui): iOS (Cupertino) UI
                 return materialAndroidView;
