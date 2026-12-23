@@ -5,7 +5,8 @@ import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_states.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/driver/password_forgot_view_cubit.dart';
-import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/material_password_forgot_view.dart';
+import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/view/material_password_forgot_view.dart';
+import 'package:crabpay/views/main_screen/_sub/auth_views/password_forgot_view/view/web_material_password_forgot_view.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -81,6 +82,18 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
               context.read<PasswordForgotViewCubit>().clearErrors();
             }
 
+            if (kIsWeb) {
+              return WebMaterialPasswordForgotView(
+                layout: layout,
+                emailController: _emailControler,
+                isSubmitting: isSubmitting,
+                emailError: emailError,
+                onBackButtonPressed: onBackButtonPressed,
+                onCorrectingCredentials: onCorrectingCredentials,
+                onSendResetLinkPressed: onSendResetLinkPressed,
+              );
+            }
+
             final materialAndroidView = MaterialPasswordForgotView(
               layout: layout,
               emailControler: _emailControler,
@@ -91,10 +104,6 @@ class _PasswordForgotViewDriverState extends State<PasswordForgotViewDriver> {
               onSendResetLinkPressed: onSendResetLinkPressed,
             );
 
-            if (kIsWeb) {
-              // TODO(platform-ui): Material Web UI
-              return materialAndroidView;
-            }
             if (defaultTargetPlatform == TargetPlatform.iOS) {
               // TODO(platform-ui): iOS (Cupertino) UI
               return materialAndroidView;

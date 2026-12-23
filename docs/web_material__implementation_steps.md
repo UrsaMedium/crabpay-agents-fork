@@ -97,7 +97,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 3 — Auth Views (`lib/views/main_screen/_sub/auth_views/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/auth_views/login_view/material_login_view.dart` + `driver/login_view_driver.dart` + `driver/login_view_cubit.dart`
@@ -118,7 +118,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match all constructor parameters and `isSubmitting` / `emailError` / `passwordError` handling from each driver (wire `passwordError` properly in `WebMaterialLoginView`).
 - Support web browser autofill (`AutofillGroup`, `AutofillHints.email` / `AutofillHints.password` / `AutofillHints.newPassword`), Enter-to-submit (`textInputAction` / `onSubmitted`), and disabled submit state while `isSubmitting` is true.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
 ### Step 4 — Sheet Page Route Interface (`lib/views/custom_ui_elements/widgets/bottom_sheet_page/`)
