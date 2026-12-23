@@ -3,6 +3,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_mo
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/view/material_store_category_view.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/view/web_material/web_material_store_category_view.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/driver/store_category_cubit.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -92,20 +93,30 @@ class _StoreCategoryViewDriverState extends State<StoreCategoryViewDriver> with 
           final layout = context.select<StoreCategoryCubit, StoreCategoryLayout>(
             (cubit) => cubit.state.layout,
           );
+          final displayedProducts = filteredProducts.isEmpty ? products : filteredProducts;
+
+          if (kIsWeb) {
+            return WebMaterialStoreCategoryView(
+              isKeyboardVisible: _isKeyboardVisible,
+              popToStore: _popToStore,
+              setCanPopState: (p0) => _setCanPopState(p0),
+              tag: widget.tag,
+              layout: layout,
+              products: displayedProducts,
+              onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
+            );
+          }
+
           final materialAndroidView = MaterialStoreCategoryView(
             isKeyboardVisible: _isKeyboardVisible,
             popToStore: _popToStore,
             setCanPopState: (p0) => _setCanPopState(p0),
             tag: widget.tag,
             layout: layout,
-            products: filteredProducts.isEmpty ? products : filteredProducts,
+            products: displayedProducts,
             onSearchSubmitedCallBack: (prdcts) => _onSearchSubmitedCallBack(prdcts),
           );
 
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;

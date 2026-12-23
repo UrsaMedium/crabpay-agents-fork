@@ -222,7 +222,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 9 — Store Search Bar (`lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/view/material_store_search_bar_view.dart`
@@ -239,9 +239,10 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Because `KeyboardDetection` is disabled on web (`!kIsWeb`), provide explicit close/clear/submit controls (pass `onCloseSearch: _onCloseSearch` from the existing `_onCloseSearch` method in `store_search_bar_driver.dart` inside the `if (kIsWeb)` branch).
 - Use localized hint/tooltips (`search`, `searchProductsHint`, `clearSearch`, `close`).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
+### DONE
 ### Step 10 — Store Category View (`lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/store_page/_sub/store_category_view/view/material_store_category_view.dart`
@@ -259,7 +260,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Note that `isKeyboardVisible` stays `false` on web; handle mobile browser keyboard insets gracefully via `MediaQuery.viewInsetsOf(context)` if needed, and keep an always-accessible back button (`popToStore`).
 - Render cards via `ProductCardDriver` and search via `StoreSearchBarDriver`.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
 ### Step 11 — Cart Page (`lib/views/main_screen/_sub/store_pages/cart_page/`)
