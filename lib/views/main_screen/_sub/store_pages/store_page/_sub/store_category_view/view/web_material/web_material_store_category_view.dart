@@ -35,8 +35,8 @@ class WebMaterialStoreCategoryView extends StatelessWidget {
     );
 
     return Center(
-      child: SizedBox(
-        width: layout.pageWidth,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: layout.pageWidth),
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           body: FrostedBackdropGroup(

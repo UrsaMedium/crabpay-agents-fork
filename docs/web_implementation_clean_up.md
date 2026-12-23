@@ -117,7 +117,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ---
 
-### STATUS: PENDING
+### STATUS: DONE (DO NOT IMPLEMENT- THIS STEP WAS CANCELED)
 ### Step 4 — Password Reset & Recovery Flow Completion (Dedicated Page, No Popups)
 
 **Files to inspect & edit/create:**
@@ -149,7 +149,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ---
 
-### STATUS: PENDING
+### STATUS: DONE
 ### Step 5 — Web 404 Error Page & Cold Deep-Link Hydration
 
 **Files to inspect & edit/create:**
@@ -175,7 +175,7 @@ Scope: **Android + Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`). Desktop we
 
 ---
 
-### STATUS: PENDING
+### STATUS: DONE
 ### Step 6 — Narrow Viewport Safety (< 320px), Unused ARB Cleanup & Final Verification
 
 **Files to inspect & edit:**

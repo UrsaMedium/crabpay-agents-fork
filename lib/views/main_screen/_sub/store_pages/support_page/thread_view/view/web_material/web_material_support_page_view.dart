@@ -54,8 +54,8 @@ class WebMaterialSupportPageView extends StatelessWidget {
     final resolvedTitle = threadTitle?.trim().isNotEmpty == true ? threadTitle!.trim() : context.l10n.supportThreadTitle;
 
     return Center(
-      child: SizedBox(
-        width: layout.pageWidth,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: layout.pageWidth),
         child: Scaffold(
           body: Padding(
             padding: layout.pageHorizontalPadding,

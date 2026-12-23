@@ -2,13 +2,17 @@ import 'dart:async';
 
 import 'package:crabpay/core/extensions/l10n_extension.dart';
 import 'package:crabpay/core/backend/authentication/auth_inner_circle/auth_bloc/auth_bloc.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/data_models/product_model.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_bloc.dart';
 import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_event.dart';
+import 'package:crabpay/core/backend/database/general_db/db_inner_circle/database_bloc/database_state.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/cart_bloc/cart_bloc_event.dart';
 import 'package:crabpay/core/backend/database/product_cart/cart_inner_circle/data_models/cart_item_model.dart';
 import 'package:crabpay/core/app_routes/app_routes.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
+import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/shimering_place_holder/shimering_place_holder_driver.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/driver/product_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/material/material_product_view_ground.dart';
 import 'package:crabpay/views/main_screen/_sub/product_view/view/web_material/web_material_product_view.dart';
@@ -41,6 +45,8 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
   double _dragStartProgress = 0.0;
   bool _isScrollHandoffActive = false;
   bool _canOpenBuyForCurrentGesture = false;
+  bool _isHydrating = false;
+  bool _hasRedirected = false;
   StreamSubscription<ProductViewState>? _cubitSubscription;
 
   ProductViewCubit get _cubit => _productViewCubit!;
@@ -53,20 +59,48 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
       vsync: this,
       value: 0.0,
     );
-    final theProduct = context
-        .read<DatabaseBloc>()
-        .state
-        .products
-        ?.where((aProduct) => aProduct.id == widget.productId)
-        .firstOrNull;
 
-    if (theProduct == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        context.go(AppRoutes.home.path);
-      });
+    final databaseState = context.read<DatabaseBloc>().state;
+    final products = databaseState.products;
+
+    if (products == null) {
+      if (kIsWeb && !_isDatabaseLoadFinished(databaseState)) {
+        _isHydrating = true;
+      } else {
+        _redirectToHomeOnce();
+      }
       return;
     }
+
+    final theProduct = products.where((aProduct) => aProduct.id == widget.productId).firstOrNull;
+
+    if (theProduct == null) {
+      _redirectToHomeOnce();
+      return;
+    }
+
+    _hydrateProduct(theProduct);
+  }
+
+  bool _isDatabaseLoadFinished(DatabaseState state) {
+    return state.products != null ||
+        state.states == DatabaseStates.notInitialized ||
+        state.states == DatabaseStates.productsNotFetched ||
+        state.states == DatabaseStates.fail;
+  }
+
+  void _redirectToHomeOnce() {
+    if (_hasRedirected) return;
+    _hasRedirected = true;
+    _isHydrating = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.go(AppRoutes.home.path);
+    });
+  }
+
+  void _hydrateProduct(Product theProduct, {bool updateViewportMetrics = false}) {
+    if (_productViewCubit != null || !mounted) return;
 
     context.read<CartBloc>().add(
       CartEventFetchProductCartItemAmount(
@@ -100,6 +134,33 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
           _sheetController.value = expectedProgress;
         }
       }
+    });
+
+    if (updateViewportMetrics && !_productViewCubit!.isClosed) {
+      _productViewCubit!.setViewportMetrics(
+        viewportHeight: MediaQuery.heightOf(context),
+        keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+      );
+    }
+  }
+
+  void _onDatabaseStateChanged(BuildContext context, DatabaseState state) {
+    if (!mounted || _productViewCubit != null) return;
+    final products = state.products;
+    if (products == null) {
+      if (_isDatabaseLoadFinished(state)) {
+        _redirectToHomeOnce();
+      }
+      return;
+    }
+    final theProduct = products.where((aProduct) => aProduct.id == widget.productId).firstOrNull;
+    if (theProduct == null) {
+      _redirectToHomeOnce();
+      return;
+    }
+    setState(() {
+      _isHydrating = false;
+      _hydrateProduct(theProduct, updateViewportMetrics: true);
     });
   }
 
@@ -379,8 +440,20 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<DatabaseBloc, DatabaseState>(
+      listener: _onDatabaseStateChanged,
+      child: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final cubit = _productViewCubit;
-    if (cubit == null) return const SizedBox.shrink();
+    if (cubit == null) {
+      if (kIsWeb && _isHydrating) {
+        return _buildWebHydrationPlaceholder(context);
+      }
+      return const SizedBox.shrink();
+    }
     return BlocProvider.value(
       value: cubit,
       child: Builder(
@@ -534,6 +607,47 @@ class _ProductViewDriverState extends State<ProductViewDriver> with SingleTicker
           // Material Android UI
           return materialAndroidView;
         },
+      ),
+    );
+  }
+
+  Widget _buildWebHydrationPlaceholder(BuildContext context) {
+    final colorScheme = context.appColorScheme;
+    final layout = context.select<AppLayoutCubit, AppLayoutState>((cubit) => cubit.state);
+
+    return ColoredBox(
+      color: colorScheme.surfaceContainerLow,
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: layout.width),
+            child: ListView(
+              padding: EdgeInsets.all(layout.screenEdgePadding),
+              children: [
+                ShimeringPlaceHolderDriver(
+                  width: double.infinity,
+                  height: layout.width * 0.55,
+                  cornerRadius: layout.cornerRadius,
+                  color: colorScheme.surfaceContainerHigh,
+                ),
+                const SizedBox(height: 16),
+                ShimeringPlaceHolderDriver(
+                  width: double.infinity,
+                  height: 24,
+                  cornerRadius: layout.cornerRadius / 2,
+                  color: colorScheme.surfaceContainerHigh,
+                ),
+                const SizedBox(height: 12),
+                ShimeringPlaceHolderDriver(
+                  width: double.infinity,
+                  height: 120,
+                  cornerRadius: layout.cornerRadius,
+                  color: colorScheme.surfaceContainerHigh,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

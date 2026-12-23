@@ -29,8 +29,8 @@ class WebMaterialStorePage extends StatelessWidget {
       (cubit) => cubit.state.layout,
     );
     return Center(
-      child: SizedBox(
-        width: layout.pageWidth,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: layout.pageWidth),
         child: Scaffold(
           body: Stack(
             alignment: Alignment.topRight,

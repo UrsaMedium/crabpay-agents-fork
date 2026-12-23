@@ -724,9 +724,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paymentOpenedInNewTab => 'Оплата открыта в новой вкладке';
 
   @override
-  String get openPaymentPage => 'Открыть страницу оплаты';
-
-  @override
   String get navHome => 'Главная';
 
   @override
@@ -755,9 +752,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sendMessage => 'Отправить сообщение';
-
-  @override
-  String get language => 'Язык';
 
   @override
   String get invalidEmailOrPassword => 'Неверный email или пароль';

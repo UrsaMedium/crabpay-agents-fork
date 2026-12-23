@@ -78,8 +78,8 @@ class WebMaterialProductView extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Center(
-      child: SizedBox(
-        width: layout.pageWidth,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: layout.pageWidth),
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           extendBody: true,

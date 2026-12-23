@@ -31,8 +31,14 @@ final List<RouteBase> otherRoutes = [
     name: AppRoutes.productCard.name,
     redirect: (context, state) {
       final productId = state.pathParameters['productId']?.trim() ?? '';
+      if (productId.isEmpty) {
+        return AppRoutes.home.path;
+      }
       final products = context.read<DatabaseBloc>().state.products;
-      final hasProduct = productId.isNotEmpty && products != null && products.any((product) => product.id == productId);
+      if (products == null) {
+        return kIsWeb ? null : AppRoutes.home.path;
+      }
+      final hasProduct = products.any((product) => product.id == productId);
       if (!hasProduct) {
         return AppRoutes.home.path;
       }

@@ -39,8 +39,8 @@ class WebMaterialSupportThreadsView extends StatelessWidget {
     );
 
     return Center(
-      child: SizedBox(
-        width: layout.pageWidth,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: layout.pageWidth),
         child: Scaffold(
           body: FrostedBackdropGroup(
             child: Stack(

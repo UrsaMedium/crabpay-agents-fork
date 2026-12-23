@@ -724,9 +724,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentOpenedInNewTab => 'Payment opened in a new tab';
 
   @override
-  String get openPaymentPage => 'Open payment page';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -755,9 +752,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendMessage => 'Send message';
-
-  @override
-  String get language => 'Language';
 
   @override
   String get invalidEmailOrPassword => 'Invalid email or password';

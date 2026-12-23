@@ -90,8 +90,11 @@ final List<RouteBase> mainScreenShellRoutes = [
                 name: AppRoutes.storeCategoryView.name,
                 redirect: (context, state) {
                   final tag = state.pathParameters['tag']?.trim() ?? '';
+                  if (tag.isEmpty) {
+                    return AppRoutes.store.path;
+                  }
                   final products = context.read<DatabaseBloc>().state.products;
-                  if (tag.isEmpty || (kIsWeb && products == null)) {
+                  if (kIsWeb && products != null && !products.any((product) => product.category == tag)) {
                     return AppRoutes.store.path;
                   }
                   return null;
