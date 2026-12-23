@@ -6,6 +6,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card_horizontal/material_product_card_horizontal.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/product_card_horizontal/web_material_product_card_horizontal.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -66,6 +67,21 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
               DatabaseEventGetProductCardTintColor(product: widget.product),
             );
           }
+          if (kIsWeb) {
+            return WebMaterialProductCardHorizontal(
+              id: widget.product.id,
+              imageUrl: widget.product.imageUrl,
+              productName: widget.product.name,
+              description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
+              price: formatRubPrice(widget.product.adPrice),
+              tag: widget.tag,
+              height: widget.height,
+              width: widget.width,
+              cornerRadius: widget.cornerRadius ?? widget.height * .1,
+              cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
+              layout: layout,
+            );
+          }
           final materialAndroidView = MaterialProductCardHorizontal(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
@@ -79,10 +95,6 @@ class _ProductCardHorizontalDriverState extends State<ProductCardHorizontalDrive
             cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
             layout: layout,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;

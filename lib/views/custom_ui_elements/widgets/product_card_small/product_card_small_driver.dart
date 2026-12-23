@@ -5,6 +5,7 @@ import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card/product_card_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card_small/material_product_card_small.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/product_card_small/web_material_product_card_small.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,6 +69,21 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
             );
           }
           final finalTag = '${widget.product.id}-${widget.tag}';
+          if (kIsWeb) {
+            return WebMaterialProductCardSmall(
+              id: widget.product.id,
+              imageUrl: widget.product.imageUrl,
+              productName: widget.product.name,
+              description: isEn ? widget.product.descriptionEng : widget.product.descriptionRu,
+              tag: finalTag,
+              width: widget.width,
+              margin: widget.margin,
+              cornerRadius: widget.cornerRadius ?? widget.width * .1,
+              cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
+              padding: widget.padding,
+              layout: layout,
+            );
+          }
           final materialAndroidView = MaterialProductCardSmall(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
@@ -81,10 +97,6 @@ class _ProductCardSmallDriverState extends State<ProductCardSmallDriver> {
             padding: widget.padding,
             layout: layout,
           );
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;

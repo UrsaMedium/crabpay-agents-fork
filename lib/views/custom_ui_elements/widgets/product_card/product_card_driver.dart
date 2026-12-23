@@ -8,6 +8,7 @@ import 'package:crabpay/core/global_language_driver.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/custom_ui_elements/utilities/ui_utilities.dart';
 import 'package:crabpay/views/custom_ui_elements/widgets/product_card/material_product_card.dart';
+import 'package:crabpay/views/custom_ui_elements/widgets/product_card/web_material_product_card.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -161,6 +162,20 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
               DatabaseEventGetProductCardTintColor(product: widget.product),
             );
           }
+          if (kIsWeb) {
+            return WebMaterialProductCard(
+              id: widget.product.id,
+              imageUrl: widget.product.imageUrl,
+              productName: widget.product.name,
+              description: isEn ? widget.product.shortDescriptionEng : widget.product.shortDescriptionRu,
+              price: formatRubPrice(widget.product.adPrice),
+              tag: widget.tag,
+              width: widget.width,
+              cornerRadius: widget.cornerRadius ?? widget.width * .1,
+              cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
+              layout: layout,
+            );
+          }
           final materialAndroidView = MaterialProductCard(
             id: widget.product.id,
             imageUrl: widget.product.imageUrl,
@@ -173,11 +188,6 @@ class _ProductCardDriverState extends State<ProductCardDriver> {
             cardTintColor: cardTintColor == null ? null : Color(cardTintColor),
             layout: layout,
           );
-
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
