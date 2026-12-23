@@ -121,6 +121,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
+### DONE
 ### Step 4 — Sheet Page Route Interface (`lib/views/custom_ui_elements/widgets/bottom_sheet_page/`)
 **Reference files to inspect:**
 - `lib/views/custom_ui_elements/widgets/bottom_sheet_page/material_bottom_sheet_page_gorouter_interface.dart`
@@ -136,7 +137,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match `BottomSheetPage<T>` constructor parameters (`key`, `name`, `arguments`, `restorationId`, `canPop`, `onPopInvoked`, `child`, `showDragHandle`, `useSafeArea`, `isScrollControlled`, `backgroundColor`).
 - Ensure clean dismiss-on-barrier-tap and safe scrolling/keyboard-inset handling on mobile browsers.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
 ### Step 5 — Profile Sheet (`lib/views/main_screen/_sub/profile_sheet/`)
