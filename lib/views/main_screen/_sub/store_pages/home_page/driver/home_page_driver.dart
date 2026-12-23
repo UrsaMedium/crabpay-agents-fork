@@ -7,6 +7,7 @@ import 'package:crabpay/core/backend/database/general_db/db_inner_circle/databas
 import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app_layout.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/home_page/driver/home_page_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_view.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/home_page/view/web_material/web_material_home_page_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,12 +69,11 @@ class _HomePageDriverState extends State<HomePageDriver> with AutomaticKeepAlive
             context.select<HomePageCubit, HomePageLayout>(
               (cubit) => cubit.state.layout,
             );
+            if (kIsWeb) {
+              return WebMaterialHomePageView(reFresher: () => _reFresher(context));
+            }
             final materialAndroidView = MaterialHomePageView(reFresher: () => _reFresher(context));
 
-            if (kIsWeb) {
-              // TODO(platform-ui): Material Web UI
-              return materialAndroidView;
-            }
             if (defaultTargetPlatform == TargetPlatform.iOS) {
               // TODO(platform-ui): iOS (Cupertino) UI
               return materialAndroidView;

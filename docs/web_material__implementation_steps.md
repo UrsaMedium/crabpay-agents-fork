@@ -176,6 +176,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
+### DONE
 ### Step 7 — Home Page (`lib/views/main_screen/_sub/store_pages/home_page/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/home_page/view/material/material_home_page_view.dart`
@@ -197,9 +198,10 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Render product cards through their shared drivers (`ProductCardDriver`, `ProductCardHorizontalDriver`, `ProductCardImageOnlyDriver`, etc.).
 - Ensure smooth vertical + horizontal scrolling on touch and wheel/trackpad web browsers.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
 
+### DONE
 ### Step 8 — Store Page (`lib/views/main_screen/_sub/store_pages/store_page/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/store_page/view/material/material_store_page.dart`
@@ -217,8 +219,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Read products and category visibility/layout state strictly from `StorePageCubit` (never `DatabaseBloc`).
 - Embed `StoreSearchBarDriver` and `ProductCardSmallDriver` (which will automatically pick web versions once wired).
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 9 — Store Search Bar (`lib/views/main_screen/_sub/store_pages/store_page/_sub/store_page_search/`)
 **Reference files to inspect:**
