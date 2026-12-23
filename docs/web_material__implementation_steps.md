@@ -283,7 +283,7 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 ### DONE
 ---
 
-
+### DONE
 ### Step 12 — Orders on Payment Sheet & Pending Order Dialog (`lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/`)
 **Reference files to inspect:**
 - `lib/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart`
@@ -303,8 +303,9 @@ Scope: **Mobile Web** (`AppLayoutConfig.maxWidth = 600.0`) + preserving Android 
 - Match all sheet props (`layout`, `orders`, `onPaymentLinkPressed`, `onOrderDetailsPressed`, `onOrderDeletePressed`) and dialog signature (`context`, `order`, `products`, `layout`).
 - Use `ShimeringPlaceHolderDriver` for image placeholders and ensure scrollable dialog/sheet content handles narrow mobile viewports cleanly.
 - Verification: `dart format`, `flutter analyze`, `flutter build web`.
-
+### DONE
 ---
+
 
 ### Step 13 — Support Threads View (`lib/views/main_screen/_sub/store_pages/support_page/`)
 **Reference files to inspect:**

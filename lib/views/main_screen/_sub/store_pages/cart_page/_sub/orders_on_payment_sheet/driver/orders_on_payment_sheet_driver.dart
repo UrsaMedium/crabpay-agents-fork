@@ -11,6 +11,7 @@ import 'package:crabpay/views/custom_ui_elements/utilities/app_layout_engine/app
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_cubit.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/driver/orders_on_payment_sheet_dialogs.dart';
 import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/material/material_orders_on_payment_sheet.dart';
+import 'package:crabpay/views/main_screen/_sub/store_pages/cart_page/_sub/orders_on_payment_sheet/view/web_material/web_material_orders_on_payment_sheet.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,6 +87,20 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
           final layout = context.select<OrdersOnPaymentSheetCubit, OrdersOnPaymentSheetLayout>(
             (cubit) => cubit.state.layout,
           );
+          if (kIsWeb) {
+            return WebMaterialOrdersOnPaymentSheet(
+              layout: layout,
+              orders: pendingOrders,
+              onPaymentLinkPressed: (paymentLink) => _onPaymentLinkPressed(context, paymentLink),
+              onOrderDetailsPressed: (order) => _onOrderDetailsPressed(
+                context,
+                context.read<DatabaseBloc>().state.products ?? [],
+                order,
+                layout,
+              ),
+              onOrderDeletePressed: (order) => _onOrderDelete(context, order),
+            );
+          }
           final materialAndroidView = MaterialOrdersOnPaymentSheet(
             layout: layout,
             orders: pendingOrders,
@@ -99,10 +114,6 @@ class _OrdersOnPaymentSheetDriverState extends State<OrdersOnPaymentSheetDriver>
             onOrderDeletePressed: (order) => _onOrderDelete(context, order),
           );
 
-          if (kIsWeb) {
-            // TODO(platform-ui): Material Web UI
-            return materialAndroidView;
-          }
           if (defaultTargetPlatform == TargetPlatform.iOS) {
             // TODO(platform-ui): iOS (Cupertino) UI
             return materialAndroidView;
